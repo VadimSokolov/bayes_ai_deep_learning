@@ -17,19 +17,17 @@ df <- data.frame(
 )
 ulab <- expression("log utility", "power utility" ~ (gamma == 2))
 ggplot(df, aes(x = w)) +
-  geom_line(aes(y = logu, color = "log utility", linetype = "log utility"), linewidth = 1.3) +
-  geom_line(aes(y = powu, color = "power utility (gamma=2)", linetype = "power utility (gamma=2)"), linewidth = 1.3) +
-  geom_vline(xintercept = c(0.5, 1, 1.5), linetype = "dashed", color = "black") +
-  scale_color_manual(values = c("log utility" = "blue", "power utility (gamma=2)" = "red"), labels = ulab) +
+  geom_line(aes(y = logu, color = "log utility", linetype = "log utility"), linewidth = 0.8) +
+  geom_line(aes(y = powu, color = "power utility (gamma=2)", linetype = "power utility (gamma=2)"), linewidth = 0.8) +
+  geom_vline(xintercept = c(0.5, 1, 1.5), linetype = "dashed", color = "gray40") +
+  scale_color_manual(values = c("log utility" = book_colors[1], "power utility (gamma=2)" = book_colors[2]), labels = ulab) +
   scale_linetype_manual(values = c("log utility" = "solid", "power utility (gamma=2)" = "dotdash"), labels = ulab) +
   labs(
-    title = "Concave Utility Functions",
     x = "Wealth (w)",
     y = "Utility",
     color = "Utility Type",
     linetype = "Utility Type"
   ) +
-  theme_minimal() +
   theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm"))
 
 w1 <- 0.5
@@ -63,6 +61,7 @@ results$RiskPremium <- E_W - results$CE
 
 knitr::kable(results,
   digits = 3,
+  format.args = list(nsmall = 3),
   col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium"),
   caption = "Impact of risk aversion on the valuation of a gamble with outcomes {0.5, 1.5}."
 )
@@ -80,13 +79,16 @@ print(c(E1 - E2, E3 - E4), digits = 3)
 0.02 * 90 + 0.98 * 90 # treat
 0.02 * 0 + (1 - 0.02) * 100 # do not treat
 
+# [fig-treatment-utility]
 p <- seq(0, 1, 0.01)
-plot(p, 100 * (1 - p), type = "l", xlab = "p", ylab = "E[U(a)]")
-abline(h = 90, col = "red")
+plot(p, 100 * (1 - p), type = "l", lwd = 2, xlab = "Probability of disease p", ylab = "Expected utility")
+abline(h = 90, lty = 2, lwd = 2)
+points(0.1, 90, pch = 19)
+text(0.12, 98, "p = 0.1", adj = 0, cex = 0.65)
 legend("bottomleft", legend = c(
   TeX("$E[U(a_N)]$"),
   TeX("$E[U(a_T)]$")
-), col = c("black", "red"), lty = 1, bty = "n")
+), lty = 1:2, lwd = 2)
 
 # P(D | T = 0) = P(T = 0 | D) P(D) / P(T = 0)
 pdt0 <- 0.05 * 0.02 / (0.05 * 0.02 + 0.99 * 0.98)
@@ -96,7 +98,8 @@ UN0 <- pdt0 * 0 + (1 - pdt0) * 100
 # E[U(a_T | T=0)]
 UT0 <- pdt0 * 90 + (1 - pdt0) * 90
 
-sprintf("P(D | T = 0) : %.4f, E[U(a_N | T=0)] : %.1f, E[U(a_T | T=0)] : %.1f", pdt0, UN0, UT0)
+sprintf("P(D | T = 0) : %.4f, E[U(a_N | T=0)] : %.1f, E[U(a_T | T=0)] : %.1f",
+  pdt0, UN0, UT0)
 
 # P(D | T = 1) = P(T = 1 | D) P(D) / P(T = 1)
 pdt <- 0.95 * 0.02 / (0.95 * 0.02 + 0.01 * 0.98)
@@ -105,14 +108,16 @@ UN1 <- pdt * 0 + (1 - pdt) * 100
 # E[U(a_T | T=1)]
 UT1 <- pdt * 90 + (1 - pdt) * 90
 
-sprintf("P(D | T = 1) : %.4f, E[U(a_N | T=1)] : %.1f, E[U(a_T | T=1)] : %.1f", pdt, UN1, UT1)
+sprintf("P(D | T = 1) : %.4f, E[U(a_N | T=1)] : %.1f, E[U(a_T | T=1)] : %.1f", pdt,
+  UN1, UT1)
 
 # P(T=1) = P(T=1 | D) P(D) + P(T=1 | D=0) P(D=0)
 pt <- 0.95 * 0.02 + 0.01 * 0.98
 # P(T=0) = P(T=0 | D) P(D) + P(T=0 | D=0) P(D=0)
 pt0 <- 0.05 * 0.02 + 0.99 * 0.98
 # Expected utility of the strategy
-sprintf("P(T=1) : %.4f, P(T=0) : %.4f, E[U(a)] : %.1f", pt, pt0, pt * UT1 + pt0 * UN0)
+sprintf("P(T=1) : %.4f, P(T=0) : %.4f, E[U(a)] : %.1f", pt, pt0,
+  pt * UT1 + pt0 * UN0)
 
 # ---- Marble Game -----------------------------------------------------------
 
@@ -203,15 +208,14 @@ ggplot(results_long, aes(
 )) +
   geom_line() +
   geom_hline(yintercept = 0, linetype = "dashed", alpha = 0.5) +
-  scale_color_manual(values = c("#F4A582", "#222222", "#C9A100", "#2166AC", "#9970AB")) +
+  scale_color_manual(values = book_colors[c(3, 1, 2, 4, 1)]) +
   scale_linetype_manual(values = c("solid", "dashed", "dotted", "longdash", "dotdash")) +
   scale_linewidth_manual(values = c(2.6, 1, 1, 1, 1)) +
   labs(
-    x = "Round", y = "Cumulative Payoff for A",
+    x = "Round", y = "Payoff to A",
     color = "Opponent Strategy", linetype = "Opponent Strategy",
     linewidth = "Opponent Strategy"
   ) +
-  theme_minimal() +
   theme(legend.position = "right", legend.key.width = unit(1.2, "cm"))
 
 # Average per-round payoff in the last 20 rounds

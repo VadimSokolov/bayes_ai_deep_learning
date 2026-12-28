@@ -20,12 +20,12 @@ cov_mat = outer(x, x, sqexpcov)
 library(MASS)
 set.seed(17)
 Y = mvrnorm(1, mean, cov_mat)
-plot(x, Y, type="l", xlab="x", ylab="y", ylim=c(-1.5,2), lwd=2, col="blue")
+plot(x, Y, type="l", xlab="x", ylab="y", ylim=c(-1.5,2), lwd=2)
 
 # [fig-gp-samples]
 set.seed(68) # Jagr
 Ys = mvrnorm(3, mean, cov_mat)
-matplot(x, t(Ys), type="l", ylab="Y", lwd=5)
+matplot(x, t(Ys), type="l", xlab="x", ylab="y", col=c(1,2,4), lty=1:3, lwd=2)
 
 # ---- Gaussian Process for $\sin$ Function ----------------------------------
 
@@ -49,12 +49,12 @@ YY = mvrnorm(100, mup, Sigmap)
 plot_gp = function(mup, Sigmap, X, Y, XX, YY, ...){
   q1 = mup + qnorm(0.05, 0, sqrt(diag(Sigmap)))
   q2 = mup + qnorm(0.95, 0, sqrt(diag(Sigmap)))
-  matplot(XX, t(YY), type="l", col="gray", lty=1, xlab="x", ylab="y", ...)
+  matplot(XX, t(YY), type="l", col="grey80", lty=1, lwd=0.5, xlab="x", ylab="y", ...)
   points(X, Y, pch=20, cex=if (par("din")[1] < 4) 1 else 2)
-  lines(XX, sin(XX), col="blue")
   lines(XX, mup, lwd=2)
-  lines(XX, q1, lwd=2, lty=2, col=2)
-  lines(XX, q2, lwd=2, lty=2, col=2)
+  lines(XX, sin(XX), col=4, lwd=1.5, lty="12")
+  lines(XX, q1, lwd=1.2, lty=2)
+  lines(XX, q2, lwd=1.2, lty=2)
 }
 
 # [fig-gp-sin]
@@ -131,7 +131,9 @@ predplot(X, Y, XX, YY, l.laGP, 1)
 # [fig-gp-sin-extrap]
 XX1 = matrix(seq(-4*pi, 6*pi + 0.5, length=q), ncol=1)
 predplot(X, Y, XX1, YY, l, sigma, ylim = c(-6, 6))
+abline(v = c(0, 2*pi), col = 3)
 predplot(X, Y, XX1, YY, l.laGP, 1, ylim = c(-6, 6))
+abline(v = c(0, 2*pi), col = 3)
 
 # ---- Gaussian Process for Motorcycle Accident Data -------------------------
 
@@ -148,9 +150,9 @@ q1 = qnorm(0.05, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q2 = qnorm(0.95, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q3 = qnorm(0.5, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 ggplot() + 
-  geom_point(aes(x=X,y=Y)) + 
+  geom_point(aes(x=X,y=Y), size=1) + 
   geom_line(aes(x=XX,y=q3)) + 
   geom_ribbon(aes(x=XX,ymin=q1, ymax=q2), alpha=0.2) +
   labs(x = "Time (ms)", y = "Acceleration (g)")
 
-hist(X, main = "", xlab = "Time (ms)")
+hist(X, main = "", xlab = "Time (ms)", col = 3)

@@ -35,7 +35,10 @@ which gives us the solution
 $$
 \hat{p} = \frac{1}{n}\sum_{i=1}^n y_i,
 $$
-which is the sample mean $\bar y$. The estimate of the intercept is its log-odds, $\hat{\beta}_0 = \log\left(\bar y/(1-\bar y)\right)$.
+which is the sample mean $\bar y$. The estimate of the intercept is its log-odds,
+$$
+\hat{\beta}_0 = \log\left(\frac{\bar y}{1-\bar y}\right).
+$$
 
 Unlike the least squares estimator or the unconditional case, the system of equations
 $$
@@ -55,7 +58,7 @@ $$
 P(y = K \mid x) = \frac{1}{1 + \sum_{i=1}^{K-1} \exp(f_{\beta_i}(x))}
 $$
 
-Some implementations of logistic regression use $K$ models, one for each class, and then use the softmax function to convert the outputs into probabilities. This is equivalent to the above approach, but it is more computationally expensive.
+Some implementations of logistic regression use $K$ models, one for each class, and then use the softmax function to convert the outputs into probabilities. This gives the same probabilities as the above approach, but the $K$ coefficient vectors are not identified (adding the same vector to all of them leaves the probabilities unchanged), and it is more computationally expensive.
 
 The vector of non-scaled outputs $(f_{\beta_1}(x),\ldots, f_{\beta_{K-1}}(x))$ is called the *logits*.
 
@@ -82,7 +85,7 @@ $$
 where $\Phi(\cdot)$ is the normal CDF.
 
 
-The term probit was coined in the 1930s by biologists studying the dosage-cure rate link [@bliss1934method]. We can fit a probit model using `glm` function in `R`.
+The term probit was coined in the 1930s by biologists studying the link between dosage and mortality [@bliss1934method]. We can fit a probit model using `glm` function in `R`.
 ```{r}
 #| echo: true
 set.seed(92)
@@ -98,10 +101,11 @@ xnew <- -1
 ``` 
 
 ```{r}
+#| fig-cap: Standard normal density. The shaded area is the probit model's predicted probability that $y=1$ at $x=-1$.
 u <- seq(-4, 4, length.out = 100)
 nd <- dnorm(u)
-plot(u, nd, type = "l", col = "red", xlab = "linear predictor", ylab = "density")
-polygon(c(-4, u[u < yt], yt, yt), c(0, nd[u < yt], dnorm(yt), 0), col = "blue")
+plot(u, nd, type = "l", lwd = 2, xlab = "Linear predictor", ylab = "Density")
+polygon(c(-4, u[u < yt], yt, yt), c(0, nd[u < yt], dnorm(yt), 0), col = 3)
 ```
 Our prediction is the shaded area which is equal to 0.195.
 
@@ -109,49 +113,63 @@ Our prediction is the shaded area which is equal to 0.195.
 Outside fields like behavioral economics, the logistic function is generally preferred over the probit model due to the interpretability of log-odds and its natural extension to multi-class problems.
 After rescaling, the PDF of the logistic distribution is very similar to the normal PDF.
 ```{r}
+#| fig-cap: Simulated binary outcomes and the fitted logit (solid) and probit (dashed) probabilities.
 logitModel <- glm(y ~ x, family = binomial(link = "logit"))
 pred_logit <- predict(logitModel, list(x = x), type = "response")
 pred_probit <- predict(probitModel, list(x = x), type = "response")
-plot(x, pred_probit, pch = 1, col = "red", cex = 0.9, ylab = "y")
-lines(x, pred_logit, type = "p", pch = 20, cex = 0.5, col = "blue")
-lines(x, y, type = "p", pch = 21, cex = 0.5, bg = "lightblue")
-legend("bottomright", pch = c(20, 1), legend = c("Logit", "Probit"), col = c("blue", "red"), y.intersp = 2, bty = "n")
+plot(x, y, pch = 1, cex = 0.6, xlab = "x", ylab = "P(y = 1)")
+lines(x, pred_logit, lwd = 2)
+lines(x, pred_probit, lwd = 2, lty = 2, col = 2)
+legend("right", legend = c("Logit", "Probit", "Data"), lty = c(1, 2, NA), lwd = c(2, 2, NA), pch = c(NA, NA, 1), col = c(1, 2, 1))
 ```
 
 The two fitted curves are almost identical, as the similarity of the two densities suggests.
 
 
 ::: {#exm-nba}
-## Example: NBA Point Spread
-We will use the NBA point spread data to illustrate the logistic regression. The data are available in the `NBAspread.csv` file. The data contain the point spread for 553 games of the NBA 2013 to 2014 season. The data also contains the outcome of the game, whether the favorite won or not. The point spread is the number of points by which the favorite is expected to win the game and is predicted by the bookmakers. We simply want to see how well the point spread predicts the outcome of the game.
+## College Basketball Point Spread
+We will use college basketball point spread data to illustrate the logistic regression. The data are available in the `NBAspread.csv` file. The data contain the point spread for 553 men's college basketball games of the 1994 and 1995 seasons. The data also contains the outcome of the game, whether the favorite won or not. The point spread is the number of points by which the favorite is expected to win the game and is predicted by the bookmakers. We simply want to see how well the point spread predicts the outcome of the game.
 
 ```{r}
 NBA <- read.csv("data/NBAspread.csv")
 n <- nrow(NBA)
-head(NBA)
+head(NBA[, c("favwin", "favscr", "undscr", "spread")])
 ```
+Here `favscr` and `undscr` are the scores of the favorite and the underdog.
+
 ```{r}
+#| label: fig-nba-spread
 #| layout-ncol: 2
 #| fig-width: 2.6
 #| fig-height: 1.8
-hist(NBA$spread[NBA$favwin == 1], breaks = seq(0, 40, 2), col = 5, main = "", xlab = "spread")
-hist(NBA$spread[NBA$favwin == 0], breaks = seq(0, 40, 2), add = TRUE, col = 6)
-legend("topright", legend = c("Favorite wins", "Favorite loses"), fill = c(5, 6), bty = "n", cex = 0.7)
-boxplot(NBA$spread ~ NBA$favwin, names = c("No", "Yes"), col = c(6, 5), horizontal = TRUE, ylab = "Favorite wins", xlab = "spread")
+#| fig-cap: Point spread and whether the favorite won.
+#| fig-subcap:
+#|   - Games by spread, wins up, losses down.
+#|   - Spread by whether the favorite won.
+wins <- hist(NBA$spread[NBA$favwin == 1], breaks = seq(0, 40, 2), plot = FALSE)
+losses <- hist(NBA$spread[NBA$favwin == 0], breaks = seq(0, 40, 2), plot = FALSE)
+losses$counts <- -losses$counts
+plot(wins, ylim = c(min(losses$counts), max(wins$counts)), col = "grey85", main = "", xlab = "Point spread", ylab = "Games", yaxt = "n")
+plot(losses, col = "grey35", add = TRUE)
+axis(2, at = pretty(c(losses$counts, wins$counts)), labels = abs(pretty(c(losses$counts, wins$counts))))
+legend("topright", legend = c("Favorite wins", "Favorite loses"), fill = c("grey85", "grey35"))
+boxplot(NBA$spread ~ NBA$favwin, names = c("No", "Yes"), col = c("grey35", "grey85"), medcol = c("white", "black"), horizontal = TRUE, ylab = "Favorite wins", xlab = "Point spread")
 ```
-Does the Vegas point spread predict whether the favorite wins or not? The histogram shows the distribution of point spreads for games where the favorite won (favwin = 1, light bars) versus games where the favorite lost (favwin = 0, dark bars). Let's fit a logistic regression model to quantify this relationship:
+Does the Vegas point spread predict whether the favorite wins or not? The histogram in @fig-nba-spread shows the distribution of point spreads for games where the favorite won (favwin = 1, light bars) versus games where the favorite lost (favwin = 0, dark bars). Let's fit a logistic regression model to quantify this relationship:
 ```{r}
 #| echo: true
 nbareg <- glm(favwin ~ spread - 1, family = binomial, data = NBA)
 nbareg %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 ```
 
 ```{r}
+#| fig-cap: Fitted probability that the favorite wins as a function of the point spread.
 s <- seq(0, 30, length = 100)
 fit <- exp(s * nbareg$coef[1]) / (1 + exp(s * nbareg$coef[1]))
-plot(s, fit, typ = "l", col = 4, lwd = 2, ylim = c(0.5, 1), xlab = "spread", ylab = "Probability favorite wins")
+plot(s, fit, typ = "l", col = 4, lwd = 2, ylim = c(0.5, 1), xlab = "Point spread", ylab = "Probability favorite wins")
 ```
 
 The $\beta$ measures how our log-odds change. For this model, we have $\beta = 0.156$, meaning that for every one point increase in the point spread, the log-odds of the favorite winning increases by 0.156.
@@ -191,7 +209,8 @@ where $\alpha$ is a threshold value. A typical choice is $\alpha = 0.5$.
 Now let's calculate the number of correct predictions using threshold $\alpha = 0.5$. `R` has a convenient `table` function that can summarize the counts of the predicted and actual values in a table. 
 ```{r}
 #| echo: true
-table(NBA$favwin, as.integer(predict(nbareg, type = "response") > 0.5), dnn = c("Actual", "Predicted"))
+table(NBA$favwin, as.integer(predict(nbareg, type = "response") > 0.5),
+  dnn = c("Actual", "Predicted"))
 ```
 The model gets `r round(422/(131+422), 3)` of the predictions correctly. This number is called *accuracy* of the model. Here it says little about the model: the model has no intercept and every spread is at least 1, so every fitted probability exceeds one half and the model predicts a win by the favorite in all 553 games. The accuracy is simply the share of favorites that won, which is the base rate of the discussion of imbalanced data below.
 
@@ -201,11 +220,11 @@ We will analyze the tennis dataset to show what is the decision boundary for the
 
 ::: {#exm-tennis}
 ## Logistic Regression for Tennis Classification
-Data science plays a major role in tennis; you can learn about recent AI tools developed by IBM from this [Yahoo! Finance Article](https://finance.yahoo.com/video/ibm-serving-ai-technology-tennis-150742376.html).
+Data science plays a major role in tennis; you can learn about AI tools that IBM developed for tennis from this [Yahoo! Finance Article](https://finance.yahoo.com/video/ibm-serving-ai-technology-tennis-150742376.html).
 
 We will analyze the [Tennis Major Tournament Match Statistics Data Set](https://archive.ics.uci.edu/ml/datasets/Tennis+Major+Tournament+Match+Statistics) from the UCI ML repository. The dataset has one row per match from four major tennis tournaments in 2013 (Australian Open, French Open, US Open, and Wimbledon).
 
-Let's look at a few columns of the randomly selected five rows of the data
+Let's look at a few columns of the randomly selected five rows of the data:
 ```{r}
 set.seed(11) # Messier
 d <- read.csv("data/tennis.csv")
@@ -213,27 +232,32 @@ d[sample(1:943, size = 5), c("Player1", "Player2", "Round", "Result", "gender", 
 ```
 
 
-We have data for 943 matches, and for each match we have 44 columns, including names of the players, their gender, surface type, and match statistics.  Let's look at the number of break points won by each player. We will plot BPW (break points won) by each player on the scatter plot and will mark each dot by the outcome (circle if player 1 won, triangle if player 2 won).
+We have data for 943 matches, and for each match we have 44 columns, including names of the players, their gender, surface type, and match statistics.  Let's look at the number of break points won by each player. We will plot BPW (break points won) by each player on the scatter plot (@fig-tennis-bpw) and will mark each dot by the outcome (circle if player 1 won, triangle if player 2 won).
 ```{r}
+#| label: fig-tennis-bpw
+#| fig-cap: Break points won by the two players in each match. Points are jittered with standard normal noise, so some fall below zero.
+#| fig-height: 2.8
 set.seed(10) # Lafleur
 n <- dim(d)[1]
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
-  pch = ifelse(d$Result == 1, 21, 24), col = d$Result + 2, cex = 0.6, bg = "yellow", lwd = 0.8,
-  xlab = "BPW by Player 1", ylab = "BPW by Player 2"
+  pch = ifelse(d$Result == 1, 1, 17), col = ifelse(d$Result == 1, "grey55", "black"), cex = 0.6, lwd = 0.8,
+  xlim = c(-3, 30), ylim = c(-3, 30), xlab = "Break points won by player 1", ylab = "Break points won by player 2"
 )
-legend("bottomright", c("P1 won", "P2 won"), col = c(3, 2), pch = c(21, 24), pt.bg = "yellow", bty = "n")
+legend("bottomright", c("P1 won", "P2 won"), col = c("grey55", "black"), pch = c(1, 17))
 ```
 
-We can see that the number of break points won is a clear predictor of the match outcome. This is expected: the player who breaks serve more often usually wins the match. Now, we want to understand the impact of winning a break point on the overall match outcome. We do it by building a logistic regression model
+We can see that the number of break points won is a clear predictor of the match outcome. This is expected: the player who breaks serve more often usually wins the match. Now, we want to understand the impact of winning a break point on the overall match outcome. We do it by building a logistic regression model:
 ```{r}
 #| echo: true
-which(is.na(d$BPW.1)) # there is one row with NA value for the BPW.1 value and we remove it
+# there is one row with NA value for the BPW.1 value and we remove it
+which(is.na(d$BPW.1))
 d <- d[-171, ]
 n <- dim(d)[1]
 m <- glm(Result ~ BPW.1 + BPW.2 - 1, data = d, family = "binomial")
 m %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 4)
 ```
 
 The predicted values are stored in the `fitted.values` field of the model object. Those are the probabilities of player 1 winning the match. We need to convert them to binary predictions  using $0.5$ as a threshold for our classification. 
@@ -243,14 +267,16 @@ table(d$Result, as.integer(m$fitted.values > 0.5), dnn = c("Actual", "Predicted"
 ```
 This table shows the number of correct and incorrect predictions for each class. The rows are the actual outcomes and the columns are the predicted outcomes. Since `table` orders the levels $0$ then $1$, the first row is the matches player 1 lost, so its first entry counts losses the model correctly predicted as losses. The second row is the matches player 1 won, and its second entry counts wins correctly predicted as wins. Thus, our model got (400+416)/942 = `r round(100*(400+416)/942, 1)`% of the predictions correctly! The accuracy is the ratio of the number of correct predictions to the total number of predictions.
 
-This table is called *confusion matrix*. Formally, it is defined as
+This table is called *confusion matrix*. Dividing each row by its total turns the counts into rates. With the negative class (NO) listed first, as in the output above (the positive class, YES, is a win by player 1), the four counts are
 
-                 Predicted: YES   Predicted: NO
-  ------------- ---------------- ---------------
-   Actual: YES      TPR             FNR 
-   Actual: NO       FPR             TNR 
+                Predicted: NO   Predicted: YES
+  ------------- --------------- ----------------
+   Actual: NO         TN               FP
+   Actual: YES        FN               TP
 
-: Confusion Matrix. TPR - True Positive Rate, FPR - False Positive Rate, TNR - True Negative Rate, FNR - False Negative Rate.
+: Confusion matrix. TN - true negatives, FP - false positives, FN - false negatives, TP - true positives.
+
+The true positive rate is TPR = TP/(TP+FN) and the false positive rate is FPR = FP/(FP+TN). The other two rates are FNR = 1 - TPR (false negative rate) and TNR = 1 - FPR (true negative rate).
 
 Fundamentally, logistic regression attempts to construct a linear boundary that separates the two classes. In our case, we have two predictors $x_1$ = BPW.1 and $x_2$ = BPW.2 and our model is
 $$
@@ -262,22 +288,25 @@ x_2 = \dfrac{-\beta_1}{\beta_2}x_1
 $$
 
 
-Let's see the line found by the `glm` function
-```{r, echo=4:6}
+Let's see the line found by the `glm` function (@fig-wta-line):
+```{r, echo=5:7}
+#| label: fig-wta-line
+#| fig-cap: The same matches (jittered again) with the line where the fitted probability that player 1 wins is one half.
+#| fig-height: 2.8
 set.seed(91) # Tavares
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
-  pch = ifelse(d$Result == 1, 21, 24), col = d$Result + 2, cex = 0.6, bg = "yellow", lwd = 0.8,
-  xlab = "BPW by Player 1", ylab = "BPW by Player 2"
+  pch = ifelse(d$Result == 1, 1, 17), col = ifelse(d$Result == 1, "grey55", "black"), cex = 0.6, lwd = 0.8,
+  xlim = c(-3, 30), ylim = c(-3, 30), xlab = "Break points won by player 1", ylab = "Break points won by player 2"
 )
-legend("bottomright", c("P1 won", "P2 won"), col = c(3, 2), pch = c(21, 24), pt.bg = "yellow", bty = "n")
+legend("bottomright", c("P1 won", "P2 won"), col = c("grey55", "black"), pch = c(1, 17))
 
 x <- seq(0, 30, length.out = 200)
 y <- -m$coefficients[1] * x / m$coefficients[2]
-lines(x, y, lwd = 2, col = "red")
+lines(x, y, lwd = 2)
 ```
 
 
-There are a couple of observations. First, the effect of a break point on the match outcome is significant; the effect of losing a break point is about the same as the effect of winning one. We also can interpret the effect of winning a break point in the following way. We will keep BPW.2 = 0 and will calculate what happens to the probability of winning when BPW.1 changes from 0 to 1. The odds of player 1 winning when BPW.1 = 0 are `exp(0)`, which is 1, meaning that the probability that P1 wins is 1/2. Now when BPW.1 = 1, the odds are
+There are a couple of observations. First, the effect of a break point on the match outcome is significant; the effect of losing a break point is about the same as the effect of winning one. We also can interpret the effect of winning a break point in the following way. We will keep BPW.2 = 0 and will calculate what happens to the probability of winning when BPW.1 changes from 0 to 1. The odds of player 1 winning when BPW.1 = 0 are `exp(0)`, which is 1, meaning that the probability that P1 wins is 1/2. The coefficient of BPW.1 is 0.4019 before rounding, so when BPW.1 = 1, the odds are
 ```{r}
 #| echo: true
 exp(0.4019)
@@ -286,7 +315,7 @@ We can calculate the probability of winning from the regression equation
 $$
 \dfrac{p}{1-p} = 1.5,~~~p = 1.5(1-p),~~~2.5p = 1.5,~~~p = 0.6
 $$
-Thus the probability of winning goes from 50% to 60%; we can use `predict` function to get this result
+Thus the probability of winning goes from 50% to 60%; we can use `predict` function to get this result:
 ```{r}
 #| echo: true
 predict.glm(m, newdata = data.frame(BPW.1 = c(0), BPW.2 = c(0)), type = "response")
@@ -301,7 +330,7 @@ predict.glm(m, newdata = data.frame(BPW.1 = c(3), BPW.2 = c(0)), type = "respons
 ```
 The probability of winning goes from 50% to `r round(100 * predict.glm(m, newdata = data.frame(BPW.1 = 3, BPW.2 = 0), type = "response"))`%, a gain of `r round(100 * predict.glm(m, newdata = data.frame(BPW.1 = 3, BPW.2 = 0), type = "response")) - 50` percentage points.
 
-Tennis is arguably the sport in which men and women are treated equally. Both men's and women's matches are shown during prime-time on TV, and they both have the same prize money. However, one of the comments you hear often is that women's matches are "less predictable", meaning that an upset (when the favorite loses) is more likely to happen in a women's match compared to men's matches. We can only look at this through the break points won during the match. We count upsets, the matches lost by the player whom the model favored (fitted probability above one half), that is, the player who won more break points (player 2 in the 42 ties).
+Tennis is arguably the sport in which men and women are treated equally. Both men's and women's matches are shown during prime-time on TV, and at the four majors they have the same prize money. However, one of the comments you hear often is that women's matches are "less predictable", meaning that an upset (when the favorite loses) is more likely to happen in a women's match compared to men's matches. We can only look at this through the break points won during the match. We count upsets, the matches lost by the player whom the model favored (fitted probability above one half), that is, the player who won more break points (player 2 in the 42 ties).
 ```{r}
 #| echo: true
 d$upset <- (fitted(m) > 0.5) != (d$Result == 1)
@@ -324,7 +353,7 @@ Using the Hong Kong horse racing data, we will illustrate the concept of ROC cur
 ::: {#exm-HorseRacing}
 ## Horse Race Betting
 
-This example uses data from the Hong Kong Jockey Club, one of the world's largest horse racing operations (see the [Benter case study](https://vsokolov.quarto.pub/benter) for comprehensive analysis).
+This example uses data from the Hong Kong Jockey Club, one of the world's largest horse racing operations.
 
 Studies of racetrack betting find a *favorite-longshot bias*: favorites win more often than the odds suggest, while longshots win less often [@thaler1988anomalies]. We check it for Hong Kong favorites with a logistic regression that predicts whether the favorite wins.
 
@@ -361,24 +390,26 @@ Our outcome variable is whether the favorite won (`win = 1`) or not (`win = 0`).
 glm.fit <- glm(win ~ public_prob, data = race_df, family = binomial)
 glm.fit %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 ```
 
 The positive coefficient on `public_prob` confirms that higher implied probability predicts higher actual win probability.
 
 ```{r}
 #| label: betting-prob-plot
+#| fig-cap: Fitted win probability of the favorite (solid) against the probability implied by the public odds. The dashed line is perfect calibration.
 
 x <- seq(0.15, 0.45, length.out = 100)
 y <- predict(glm.fit, newdata = data.frame(public_prob = x), type = "response")
 plot(x, y,
-  type = "l", col = "red", lwd = 2,
-  xlab = "Public Implied Probability", ylab = "P(Favorite Wins)"
+  type = "l", lwd = 2,
+  xlab = "Public implied probability", ylab = "P(favorite wins)", ylim = c(0.15, 0.47)
 )
 abline(a = 0, b = 1, lty = 2, col = "gray50") # Perfect calibration line
 legend("topleft",
   legend = c("Model prediction", "Perfect calibration"),
-  col = c("red", "gray50"), lty = c(1, 2), bty = "n"
+  col = c("black", "gray50"), lty = c(1, 2), lwd = c(2, 1)
 )
 ```
 
@@ -389,12 +420,12 @@ Now we build the confusion matrix. In betting, the threshold choice has financia
 #| label: betting-confusion
 pred <- predict(glm.fit, type = "response")
 confusion_matrix <- table(
-  Actual = factor(race_df$win, levels = c(0, 1)),
-  Predicted = factor(as.integer(pred > 0.3), levels = c(0, 1))
+  factor(race_df$win, levels = c(0, 1), labels = c("Actual: lost", "Actual: won")),
+  factor(as.integer(pred > 0.3), levels = c(0, 1), labels = c("Predicted: loses", "Predicted: wins"))
 )
 # Convert to rates
 cm_rates <- prop.table(confusion_matrix, margin = 1)
-cm_rates %>% kable(digits = 3)
+cm_rates %>% kable(digits = 3, caption = "Share of each row, threshold 0.3.")
 ```
 
 We use a threshold of 0.3 because the baseline win rate for favorites is around 30%. The ROC curve helps us understand the trade-off between correctly identifying winners (sensitivity) and avoiding false predictions on losers (specificity).
@@ -424,12 +455,12 @@ roc <- function(p, y, ...) {
 
 ```{r}
 #| label: betting-roc-plot
+#| fig-cap: ROC curve for predicting whether the favorite wins, with two cutoffs marked. The dashed line is random guessing.
 
 res <- roc(p = pred, y = race_df$win)
 plot(1 - res$specificity, res$sensitivity,
   type = "l", bty = "n",
-  xlab = "1 - Specificity", ylab = "Sensitivity",
-  main = "ROC: Predicting Favorite Wins", lwd = 3
+  xlab = "1 - Specificity", ylab = "Sensitivity", lwd = 2
 )
 abline(a = 0, b = 1, lty = 2, col = 8)
 
@@ -437,16 +468,16 @@ abline(a = 0, b = 1, lty = 2, col = 8)
 points(
   x = 1 - mean((pred < 0.3)[race_df$win == 0]),
   y = mean((pred > 0.3)[race_df$win == 1]),
-  cex = 1.5, pch = 24, col = "red", bg = "white", lwd = 2
+  cex = 1.2, pch = 24, col = 2, bg = "white", lwd = 2
 )
 points(
   x = 1 - mean((pred < 0.5)[race_df$win == 0]),
   y = mean((pred > 0.5)[race_df$win == 1]),
-  cex = 1.5, pch = 22, col = "blue", bg = "white", lwd = 2
+  cex = 1.2, pch = 22, col = 4, bg = "white", lwd = 2
 )
 legend("bottomright",
-  pch = c(24, 22), col = c("red", "blue"), pt.bg = "white", pt.lwd = 2,
-  legend = c("alpha=0.3", "alpha=0.5"), bty = "n", title = "cutoff"
+  pch = c(24, 22), col = c(2, 4), pt.bg = "white", pt.lwd = 2,
+  legend = expression(alpha == 0.3, alpha == 0.5), title = "Cutoff"
 )
 ```
 
@@ -464,17 +495,19 @@ glm.fit2 <- glm(win ~ public_prob + field_size + venue_ST,
 )
 glm.fit2 %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 ```
 
 The coefficient for `field_size` is positive and the coefficient for `venue_ST` (Sha Tin) is negative, but neither is significant (see the p-values in the table). Given the public probability, field size and venue add little, because the odds already reflect them. Does the venue coefficient change when field size is left out of the model?
 
-Let's check for confounding by examining field sizes at each venue:
+Let's check for confounding by examining field sizes at each venue (@fig-betting-confounding).
 ```{r}
-#| label: betting-confounding
+#| label: fig-betting-confounding
+#| fig-cap: Field size at the two racetracks. At Happy Valley 83% of the races have exactly 12 horses, so the box shrinks to a line.
 boxplot(field_size ~ factor(venue, levels = c("HV", "ST"), labels = c("Happy Valley", "Sha Tin")),
   data = race_df,
-  xlab = "Venue", ylab = "Field Size", col = c(2, 3)
+  xlab = "Venue", ylab = "Field size (horses)", col = c("grey85", "grey60")
 )
 glm.venue <- glm(win ~ public_prob + venue_ST, data = race_df, family = binomial)
 fs_mean <- tapply(race_df$field_size, race_df$venue, mean)
@@ -485,7 +518,7 @@ Sha Tin races have larger fields: `r sprintf("%.1f", fs_mean["ST"])` horses on a
 To see this more clearly, let's compare predictions across venues for races with the same field size:
 ```{r}
 #| label: betting-adjusted
-
+#| fig-cap: Predicted win probability of the favorite in ten-horse races at Happy Valley (solid) and Sha Tin (dashed).
 
 # Predictions for 10-horse races at each venue
 x_hv <- data.frame(
@@ -500,14 +533,14 @@ y_hv <- predict(glm.fit2, newdata = x_hv, type = "response")
 y_st <- predict(glm.fit2, newdata = x_st, type = "response")
 
 plot(x_hv$public_prob, y_hv,
-  type = "l", col = "red", lwd = 2,
-  xlab = "Public Implied Probability", ylab = "P(Favorite Wins)",
+  type = "l", lwd = 2,
+  xlab = "Public implied probability", ylab = "P(favorite wins)",
   ylim = c(0.2, 0.5)
 )
-lines(x_st$public_prob, y_st, col = "blue", lwd = 2, lty = 2)
+lines(x_st$public_prob, y_st, col = 2, lwd = 2, lty = 2)
 legend("topleft",
   legend = c("Happy Valley", "Sha Tin"),
-  col = c("red", "blue"), lwd = 2, lty = c(1, 2), bty = "n"
+  col = c(1, 2), lwd = 2, lty = c(1, 2)
 )
 ```
 
@@ -532,6 +565,7 @@ If we bet \$1 and win at decimal odds of 2.5, we gain \$1.50 profit. If we lose,
 Given this pay-off matrix, we can calculate the expected profit across different thresholds using our horse racing data.
 ```{r}
 #| label: betting-payoff
+#| fig-cap: Expected profit per race of a one dollar bet rule as a function of the threshold, under the fixed pay-off matrix.
 
 # Recalculate predictions using our betting model from the earlier example
 pred_bet <- predict(glm.fit2, type = "response")
@@ -548,10 +582,10 @@ profit <- base_rate * sensitivity * 1.5 - (1 - base_rate) * (1 - specificity) * 
 par(mar = c(2.5, 3, 0.7, 0.5))
 plot(alpha, profit,
   type = "l", xlab = expression("Threshold " * alpha), ylab = "", yaxt = "n",
-  lwd = 3, col = "red", cex.lab = 0.8
+  lwd = 2
 )
 axis(2, at = seq(-0.25, 0, by = 0.05), las = 1, mgp = c(1.5, 0.6, 0))
-title(ylab = "Expected Profit ($)", line = 2, cex.lab = 0.8)
+title(ylab = "Expected profit ($)", line = 2)
 abline(h = 0, lty = 2)
 ```
 To identify the most effective strategy, we evaluate the expected profit across all possible thresholds $\alpha$. The expected profit per race, when we bet \$1 on the favorite whenever the predicted probability exceeds $\alpha$, is calculated as a weighted average of the gains from true positives and the losses from false positives:
@@ -580,7 +614,7 @@ Logistic regression was used to analyze the career paths of about $459{,}000$ Li
     experience, and career transitions).
 2. Build a predictive model of the probability of becoming an executive
 3. Provide a tool for analysis of "what if" scenarios. For example, if
-    you are to get a master's degree, how your job perspectives change
+    you are to get a master's degree, how your job prospects change
     because of that.
 
 The study built a logistic regression model with $8$ key features (a.k.a.
@@ -594,10 +628,10 @@ Here $p$ is the probability of "success" (meaning the person reaches VP/CXO/Part
 - $x_1$: Metro region: whether a member has worked in  one of the top 10 largest cities in the U.S. or globally.
 - $x_2$: Gender: Inferred from member names: 'male', or 'female'
 - $x_3$: Graduate education type: whether a member has an MBA from a top U.S. program / a non-top program / a top non-U.S. program / another advanced degree
-- $x_4$: Undergraduate education type: whether a member has attended a school from the U.S. News national university rankings / a top 10 liberal arts college /a top 10 non-U.S. school       
-- $x_5$: Company count: \# different companies in which a member has worked   
+- $x_4$: Undergraduate education type: whether a member has attended a school from the U.S. News national university rankings / a top 10 liberal arts college /a top 10 non-U.S. school
+- $x_5$: Company count: \# different companies in which a member has worked
 - $x_6$: Function count: \# different job functions in which a member has worked
-- $x_7$: Industry sector count: \# different industries in which a member has worked  
+- $x_7$: Industry sector count: \# different industries in which a member has worked
 - $x_8$: Years of experience: \# years of work experience, including years in consulting, for a member.
 
 The following estimated $\hat\beta$s of features were obtained. With a sample size of 459,000 they are measured rather accurately. The coefficient 1.16 for graduate education type is that of the top U.S. MBA level.
@@ -645,7 +679,7 @@ Choices and Impact (Person B) are shown below in @fig-choice. When all these pos
 ## Imbalanced Data
 Often, you have many more observations with a specific label; such a sample is called imbalanced. For example, in fraud detection, legitimate transactions vastly outnumber fraudulent ones; in medical diagnosis, healthy patients often outnumber those with rare diseases; and in manufacturing, defective products are typically much rarer than non-defective ones.
 
-When dealing with imbalanced data, you should avoid using accuracy as a metric to choose a model. Consider a binary classification problem with 95% of samples labeled as class 1. A naive classifier that simply assigns label 1 to every input will achieve 95% accuracy, making it appear deceptively good while being completely useless for practical purposes.
+When dealing with imbalanced data, you should avoid using accuracy as a metric to choose a model. Consider a binary classification problem with 95% of samples labeled as class 0 and the rare class of interest labeled as class 1. A naive classifier that simply assigns label 0 to every input will achieve 95% accuracy, making it appear deceptively good while being completely useless for practical purposes.
 
 Instead, more appropriate evaluation metrics should be used. The Receiver Operating Characteristic (ROC) curve plots the true positive rate (sensitivity) against the false positive rate (1-specificity) at various classification thresholds. The Area Under the Curve (AUC) provides a single scalar value that measures the model's ability to distinguish between classes, regardless of the chosen threshold. An AUC of 0.5 indicates random guessing, while 1.0 represents perfect classification.
 
@@ -668,7 +702,7 @@ It is often beneficial to experiment with multiple techniques and evaluate their
 ## Kernel Trick
 While logistic regression is a powerful linear classifier, there are cases where the classes are not linearly separable in the original feature space. For example, one class might be encircled by another. In such situations, we need to extend our linear methods to handle non-linear decision boundaries.
 
-The kernel trick is a method of using a linear classifier to solve a non-linear problem. The idea is to map the data into a higher-dimensional space, where it becomes linearly separable. The trick is to use a kernel function $K(x_i,x_j)$ to calculate the inner product of two vectors in the higher dimensional space without explicitly calculating the mapping $\phi(x_i)$ and $\phi(x_j)$. The kernel function is defined as $K(x_i,x_j) = \phi(x_i)^\top\phi(x_j)$. The most popular kernel functions are the polynomial kernel $K(x_i,x_j) = (x_i^\top x_j)^d$ and Gaussian kernel $K(x_i,x_j) = \exp(-\gamma\|x_i-x_j\|^2)$. The kernel trick is used in Support Vector Machines (SVM) [@boser1992training] and Gaussian Processes (GP). 
+The kernel trick is a method of using a linear classifier to solve a non-linear problem. The idea is to map the data into a higher-dimensional space, where the classes may become linearly separable. The trick is to use a kernel function $K(x_i,x_j)$ to calculate the inner product of two vectors in the higher dimensional space without explicitly calculating the mapping $\phi(x_i)$ and $\phi(x_j)$. The kernel function is defined as $K(x_i,x_j) = \phi(x_i)^\top\phi(x_j)$. The most popular kernel functions are the polynomial kernel $K(x_i,x_j) = (x_i^\top x_j)^d$ and Gaussian kernel $K(x_i,x_j) = \exp(-\gamma\|x_i-x_j\|^2)$. The kernel trick is used in Support Vector Machines (SVM) [@boser1992training] and Gaussian Processes (GP). 
 
 ```{r}
 #| code-fold: true
@@ -707,7 +741,7 @@ gencircledata <- function(numSamples, radius, noise) {
 #| fig-height: 3
 set.seed(13) # Sundin
 d <- gencircledata(numSamples = 200, radius = 1, noise = 0.001)
-plot(d[, 2], d[, 3], col = d[, 1] + 1, pch = 19, xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
+plot(d[, 2], d[, 3], col = d[, 1] + 1, pch = ifelse(d[, 1] == 0, 19, 17), xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
 ```
 
 
@@ -763,7 +797,7 @@ Thus, instead of explicitly mapping the data via $\phi$ and then computing the i
 
 Since the kernel itself is the primary object of interest, rather than the mapping $\phi$, we aim to characterize kernels without explicitly relying on $\phi$. Mercer's Theorem provides the theoretical guarantee for this: it states that for any continuous, symmetric, positive semi-definite function $K(x, y)$ on a compact domain [@mercer1909functions], there exists a mapping $\phi$ into a possibly infinite-dimensional Hilbert space such that $K(x, y) = \langle \phi(x), \phi(y) \rangle$. This ensures we can implicitly work in a high-dimensional space just by defining a valid kernel function.
 
-Let's implement it
+Let's implement it; @fig-circle-map shows the data after the map.
 
 ```{r}
 #| echo: true
@@ -775,7 +809,9 @@ phi <- function(x1, x2) {
 }
 ```
 
-```{r scatterplot3d}
+```{r}
+#| label: fig-circle-map
+#| fig-cap: "The data of @fig-circle-data after the map, with the same symbols. The plane $z_1+z_3=0.4$ (dashed outline) separates the two classes, although some triangles are printed inside its outline: $z_1+z_3$ is at most 0.17 for the dots and at least 0.63 for the triangles."
 #| fig-width: 4
 #| fig-height: 3.6
 library("scatterplot3d")
@@ -783,12 +819,15 @@ library("scatterplot3d")
 # Apply the transformation
 transformed_data <- phi(d[, 2], d[, 3])
 par(xpd = TRUE)
-scatterplot3d(transformed_data,
-  color = ifelse(d[, 1] == 0, "red", "blue"), pch = ifelse(d[, 1] == 0, 19, 17), cex.symbols = 0.5,
+s3d <- scatterplot3d(transformed_data,
+  color = d[, 1] + 1, pch = ifelse(d[, 1] == 0, 19, 17), cex.symbols = 0.5,
   xlab = expression(z[1] == x[1]^2), ylab = expression(z[2] == sqrt(2) * x[1] * x[2]), zlab = expression(z[3] == x[2]^2),
-  main = "3D Scatter Plot of Transformed Data", angle = 40, scale.y = 0.8, mar = c(3, 2.6, 1.5, 2), cex.axis = 0.5,
+  angle = 40, scale.y = 0.8, mar = c(3, 2.6, 0.5, 2), cex.axis = 0.7, cex.lab = 0.7,
   grid = FALSE, box = FALSE
 )
+# the plane z1 + z3 = 0.4, drawn by its four corners
+corners <- s3d$xyz.convert(c(0, 0, 0.4, 0.4), c(-0.8, 0.8, 0.8, -0.8), c(0.4, 0.4, 0, 0))
+polygon(corners$x, corners$y, lty = 2)
 par(xpd = FALSE)
 ```
 
@@ -805,7 +844,7 @@ This framework makes it easy to move between problem types (continuous, binary, 
 The link function encodes how predictors move the mean response. Common choices include:
 
 | Link Function | Distribution | Use Case |
-|--------------|--------------|----------|
+|-------------------|-------------------------|------------------------------------------------------------|
 | logit | Bernoulli/binomial | logistic regression for binary outcomes |
 | probit | Bernoulli/binomial | Normal-CDF alternative for binary data |
 | log | Poisson, Gamma | count data and positive-valued responses |
@@ -834,7 +873,7 @@ Formally, the *deviance* of a fitted GLM is defined as
 $$
 D = 2\left[\ell(\text{saturated}) - \ell(\hat{\beta})\right],
 $$
-where $\ell(\text{saturated})$ is the log-likelihood of the saturated model and $\ell(\hat{\beta})$ is the log-likelihood of the fitted model with parameter estimates $\hat{\beta}$. The factor of 2 appears for historical reasons related to asymptotic chi-squared distributions and makes the deviance directly comparable to likelihood ratio test statistics.
+where $\ell(\text{saturated})$ is the log-likelihood of the saturated model and $\ell(\hat{\beta})$ is the log-likelihood of the fitted model with parameter estimates $\hat{\beta}$. The factor of 2 makes the difference of two deviances equal to the likelihood ratio test statistic, whose asymptotic distribution is chi-squared.
 
 For binary logistic regression, this becomes
 $$
@@ -852,7 +891,7 @@ This framework generalizes beyond logistic regression to all GLMs. For Poisson r
 $$
 D = 2\sum_{i=1}^n \left[y_i\log\left(\frac{y_i}{\hat{\mu}_i}\right) - (y_i - \hat{\mu}_i)\right].
 $$
-The specific formula changes with the exponential family distribution, but the interpretation remains consistent: deviance measures twice the log-likelihood gap between the fitted and saturated models, enabling principled comparison of nested specifications. This connects naturally to the model selection criteria in @sec-select, where penalized versions of deviance like AIC and BIC trade off fit against model complexity.
+The specific formula changes with the exponential family distribution. For families with a dispersion parameter, such as the Normal and the Gamma, software reports $D$ multiplied by the dispersion, and nested models are compared with an $F$ test. The interpretation remains consistent: deviance measures twice the log-likelihood gap between the fitted and saturated models, enabling principled comparison of nested specifications. This connects naturally to the model selection criteria in @sec-select, where penalized versions of deviance like AIC and BIC trade off fit against model complexity.
 
 ## Bayesian Logistic Regression with the Polya-Gamma Distribution {#sec-bayes-logistic}
 
@@ -941,7 +980,8 @@ bayesian_logit_pg <- function(y, X, n_iter = 5000, burn_in = 1000) {
   for (iter in 1:n_iter) {
     omega <- rpg(n, h = 1, z = X %*% beta)
     V_omega <- solve(t(X) %*% diag(omega) %*% X + beta_prior_prec)
-    m_omega <- V_omega %*% (t(X) %*% (y - 0.5) + beta_prior_prec %*% beta_prior_mean)
+    m_omega <- V_omega %*% (t(X) %*% (y - 0.5) +
+      beta_prior_prec %*% beta_prior_mean)
     beta <- mvrnorm(1, m_omega, V_omega)
     beta_samples[iter, ] <- beta
   }
@@ -972,14 +1012,14 @@ results <- bayesian_logit_pg(y, X, n_iter = 3000, burn_in = 500)
 posterior_means <- colMeans(results)
 posterior_sds <- apply(results, 2, sd)
 # Visualize posterior distributions
-par(mfrow = c(1, 3))
+par(mfrow = c(1, 3), cex = 1)
 for (j in 1:3) {
   hist(results[, j],
     breaks = 30, main = "", xlab = bquote(beta[.(j - 1)]),
-    col = "lightblue", border = "white", cex.axis = 0.75, cex.lab = 1.05
+    col = 5, border = "white"
   )
-  abline(v = beta_true[j], col = "red", lwd = 2, lty = 2)
-  abline(v = posterior_means[j], col = "blue", lwd = 2)
+  abline(v = beta_true[j], col = 2, lwd = 2, lty = 2)
+  abline(v = posterior_means[j], col = 1, lwd = 2)
 }
 par(mfrow = c(1, 1))
 ```
@@ -998,17 +1038,17 @@ In the example above we use the automatic function `rpg`.
 
 We now apply the Polya-Gamma methodology to the horse racing data from @exm-HorseRacing, where we predict whether the race favorite wins. The Bayesian approach provides posterior distributions for the coefficients, quantifying uncertainty in our predictions, which is essential when making betting decisions.
 
-The implementation uses Polya-Gamma augmentation to efficiently sample from the posterior distribution. The full R code for this analysis is available in `code/13-logistic-benter.R`, which implements the Gibbs sampler and generates all results shown below.
+The implementation uses Polya-Gamma augmentation to efficiently sample from the posterior distribution. The R script `code/13-logistic-benter.R` implements the Gibbs sampler and generates all results shown below.
 
-![Posterior distributions for horse racing logistic regression coefficients. The solid line is the posterior mean and the dotted lines bound the 95% credible interval; the maximum likelihood estimate (dashed) almost coincides with the posterior mean and is hidden behind the solid line. The Bayesian posteriors capture uncertainty around these point estimates.](fig/bayesian-betting-plot.png){#fig-bayesian-betting}
+![Posterior distributions for horse racing logistic regression coefficients. The solid line is the posterior mean and the dotted lines bound the 95% credible interval.](fig/diagrams/13-logistic-posterior.png){#fig-bayesian-betting width="100%"}
 
-The posterior distributions (@fig-bayesian-betting) are summarized below. @tbl-bayesian-betting-summary shows the posterior summaries compared to maximum likelihood estimates:
+The posterior distributions (@fig-bayesian-betting) are summarized below. Both predictors are standardized to mean 0 and standard deviation 1, so the coefficients are not on the scale of @exm-HorseRacing, and each coefficient has a $N(0, 100)$ prior. @tbl-bayesian-betting-summary shows the posterior summaries compared to maximum likelihood estimates:
 
 | Parameter | Mean | SD | 95% CI Lower | 95% CI Upper | MLE |
-|-----------|---------------|--------------|--------------|--------------|-----|
-| Intercept | -0.884 | 0.029 | -0.941 | -0.827 | -0.884 |
-| Public Prob (scaled) | 0.425 | 0.029 | 0.367 | 0.482 | 0.425 |
-| Field Size (scaled) | 0.032 | 0.029 | -0.025 | 0.090 | 0.032 |
+|:-------------------------------------|-----------:|-----------:|---------------:|---------------:|-----------:|
+| Intercept | $-0.884$ | 0.029 | $-0.941$ | $-0.827$ | $-0.884$ |
+| Public probability (scaled) | 0.425 | 0.029 | 0.367 | 0.482 | 0.425 |
+| Field size (scaled) | 0.032 | 0.029 | $-0.025$ | 0.090 | 0.032 |
 
 : Bayesian posterior summaries for horse racing logistic regression. {#tbl-bayesian-betting-summary}
 
@@ -1029,7 +1069,7 @@ The uniform ergodicity result assumes a proper Gaussian prior on $\beta$ [@choi2
 
 The Polya-Gamma methodology extends naturally to negative binomial regression through direct application of the same data-augmentation scheme. For multinomial logistic models, the approach can be extended through partial differences of random utility models [@fruhwirth-schnatter2010data; @polson2013bayesian]. The framework also allows random effects structures in mixed effects models. @windle2013efficient showed application to dynamic binary time series models through state-space formulations.
 
-Recent developments have expanded the methodology's applicability. @wenzel2018scalable combined Polya-Gamma augmentation with scalable variational inference for Gaussian process classification. @ye2023calibration demonstrated integration with neural network architectures by adding a Gaussian process layer with Polya-Gamma augmentation to deep neural retrieval models for improved calibration and uncertainty estimation.
+Later work has expanded the methodology's applicability. @wenzel2018scalable combined Polya-Gamma augmentation with scalable variational inference for Gaussian process classification. @ye2023calibration demonstrated integration with neural network architectures by adding a Gaussian process layer with Polya-Gamma augmentation to deep neural retrieval models for improved calibration and uncertainty estimation.
 
 The Polya-Gamma method is now a standard tool of Bayesian logistic regression (see @tiao2019polyagamma for a primer).
 

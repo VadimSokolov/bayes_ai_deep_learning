@@ -62,7 +62,7 @@ b) Conditions largely met: *independence* (separate forecasts, an assumption of 
 
 c) Violates *diversity* (all use the same algorithm) and *independence* (correlated errors). The aggregate amplifies the systematic bias of the algorithm rather than canceling errors.
 
-d) Partly met: *incentive alignment* (real money at stake) and *diversity* (different information sources). Anonymity does not give *independence* when prices are visible, since traders can react to one another. As in the Heaton and Polson market, the price reflects the proportion of capital on each side, not a probability-weighted average of beliefs, so a systematic subgroup bias can be embedded in it. The market can be accurate, but it is not the clean case of Galton's ox.
+d) Partly met: *incentive alignment* (real money at stake) and *diversity* (different information sources). Anonymity does not give *independence* when prices are visible, since traders can react to one another. If, as in the Heaton and Polson market, all participants stake their whole capital on one side, the price reflects the proportion of capital on each side, not a probability-weighted average of beliefs, so a systematic subgroup bias can be embedded in it. The market can be accurate, but it is not the clean case of Galton's ox.
 :::
 :::
 
@@ -73,7 +73,7 @@ Boscovich estimated the slope $\beta_1$ in the model $\text{Arc Length} = \beta_
 
 a) For two points $(x_1, y_1)$ and $(x_2, y_2)$, the pairwise slope is $s_{12} = (y_2 - y_1)/(x_2 - x_1)$. Show that the average of all pairwise slopes is *not* the same as the ordinary least squares (OLS) slope in general.
 b) Under what conditions would the two estimates coincide?
-c) Boscovich removed one outlying slope (the Cape-Rome pair, which was negative) before averaging. Does this make his estimator more robust than OLS? Compare the weight each gives to a pair of points with close $x$-values.
+c) Suppose that the one outlying slope (the Cape-Rome pair, which is negative) is removed before averaging. Does this make the estimator more robust than OLS? Compare the weight each gives to a pair of points with close $x$-values.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -82,7 +82,7 @@ a) The OLS slope is $\hat{\beta}_1 = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})
 
 b) They coincide on collinear data for every $n$. They coincide for all $y$ when $n = 2$ (a single pair) and when $n = 3$ with equally-spaced $x$-values, which can be verified directly from the OLS formula. For $n \ge 4$, including Boscovich's actual $n = 5$ case, equal spacing is *not* sufficient: OLS weights each pairwise slope by $(x_i - x_j)^2$, and equally-spaced points still have unequal pairwise distances, so the simple average of pairwise slopes generally differs from the OLS slope. For example, with $x = (1,2,3,4,5)$ and $y = (0,0,0,0,10)$, the mean pairwise slope is $2.083$ but the OLS slope is $2.0$.
 
-c) Not clearly. The unweighted average of pairwise slopes gives a pair of points with close $x$-values the same weight as a distant pair, whereas OLS weights each slope by $(x_i-x_j)^2$, so an error at an interior point moves the average of slopes more than OLS. Adding 100 toises to one arc changes the average of the ten slopes and the OLS slope, respectively, by $-0.0081$ and $-0.0035$ (Cape), $-0.0035$ and $+0.0007$ (Rome), and $+0.0105$ and $+0.0036$ (Paris). Dropping the negative slope after seeing it is a one-sided, data-dependent trim, which moves the estimate from $0.0667$ to $0.0780$, past the OLS value $0.0723$. The removed slope has an $x$-gap of only $1661$, so it is partly the close-pair effect and not a bad datum alone. Boscovich's later least absolute deviations method is the genuinely robust alternative (median regression).
+c) Not clearly. The unweighted average of pairwise slopes gives a pair of points with close $x$-values the same weight as a distant pair, whereas OLS weights each slope by $(x_i-x_j)^2$, so an error at an interior point moves the average of slopes more than OLS. Adding 100 toises to one arc changes the average of the ten slopes and the OLS slope, respectively, by $-0.0081$ and $-0.0035$ (Cape), $-0.0035$ and $+0.0007$ (Rome), and $+0.0105$ and $+0.0036$ (Paris). Dropping the negative slope after seeing it is a one-sided, data-dependent trim, which moves the estimate from $0.0667$ to $0.0780$, past the OLS value $0.0723$. The removed slope has an $x$-gap of only $1661$, so it is partly the close-pair effect and not a bad datum alone. The robust alternative is least absolute deviations without any condition on the deviations (median regression): its slope is $0.0800$, and adding 100 toises to the arc at the Cape, Rome or Paris does not change it. Boscovich's later method also minimizes absolute deviations but requires them to sum to zero. This forces the line through the mean point of the data, so one bad arc can still move its slope ($0.0692$) without bound.
 :::
 :::
 
@@ -229,7 +229,7 @@ $$
 $$
 The first term $\sigma^2/n$ is the classical variance reduction behind Galton's wisdom of crowds; it vanishes as $n \to \infty$. The second term $\frac{n-1}{n}\rho\sigma^2$ arises entirely from the *covariances between members* and does not vanish. It is the price of correlation.
 
-b) As $n \to \infty$, $\sigma^2/n \to 0$ and $\frac{n-1}{n} \to 1$, so $\Var{\bar X} \to \rho\sigma^2$. If $\rho = 0$ the limit is $0$: with genuinely independent members a large enough crowd drives the aggregate variance to zero, exactly Galton's result. If $\rho > 0$ the aggregate variance can never fall below the floor $\rho\sigma^2$, no matter how many members are recruited, so "more data" buys nothing beyond this floor. This is the quantitative statement behind the chapter's argument: aggregation is effective because of independence, and it degrades continuously as $\rho$ moves away from zero. (At $\sigma = 40$ and $n = 800$ the closed form gives $\Var{\bar X} = 481.4$ for $\rho = 0.3$, already essentially at the floor $\rho\sigma^2 = 480$; the residual $1.4$ is the last trace of the $1/n$ term.)
+b) As $n \to \infty$, $\sigma^2/n \to 0$ and $\frac{n-1}{n} \to 1$, so $\Var{\bar X} \to \rho\sigma^2$. If $\rho = 0$ the limit is $0$: with genuinely independent members a large enough crowd drives the aggregate variance to zero, the idealized form of Galton's crowd. If $\rho > 0$ the aggregate variance can never fall below the floor $\rho\sigma^2$, no matter how many members are recruited, so "more data" buys nothing beyond this floor. This is the quantitative statement behind the chapter's argument: aggregation is effective because of independence, and it degrades continuously as $\rho$ moves away from zero. (At $\sigma = 40$ and $n = 800$ the closed form gives $\Var{\bar X} = 481.4$ for $\rho = 0.3$, already essentially at the floor $\rho\sigma^2 = 480$; the residual $1.4$ is the last trace of the $1/n$ term.)
 
 c) Setting $\sigma^2/n_{\text{eff}} = \Var{\bar X} = \sigma^2 \dfrac{1 + (n-1)\rho}{n}$ and cancelling $\sigma^2$,
 $$
@@ -308,7 +308,7 @@ hist(medians, breaks = 30, main = "Distribution of Medians (1000 experiments)",
 abline(v = true_weight, col = "red", lwd = 2)
 ```
 
-The median is far more robust to outliers than the mean. The trimmed mean performs almost as well as the median. The standard deviation of the median is roughly $\sqrt{\pi/2} \cdot \sigma/\sqrt{n} \approx 4.4$, about 23 times smaller than a single guess.
+In a) the median (1195.9) is closest to 1,198, ahead of the trimmed mean (1195.1) and the mean (1195.0), but these differences are smaller than the sampling error of about 4. In b) the outliers move the mean to 1215.3, the median only to 1197.8 and the trimmed mean to 1198.4. The median is far more robust to outliers than the mean. The trimmed mean performs almost as well as the median. The standard deviation of the median is roughly $\sqrt{\pi/2} \cdot \sigma/\sqrt{n} \approx 4.4$, about 23 times smaller than a single guess.
 :::
 :::
 
@@ -318,8 +318,8 @@ The median is far more robust to outliers than the mean. The trimmed mean perfor
 The Boscovich meridian arc data relates arc length (toises) to $10^4\sin^2(\theta)$ where $\theta$ is latitude.
 
 a) Load the Boscovich data and compute all 10 pairwise slopes. Reproduce the average slope of approximately 0.067 (the chapter reports 0.0667).
-b) Remove the negative slope (Cape-Rome pair) and recompute the average. Compare with Boscovich's reported value of 0.078.
-c) Fit OLS regression and compare the slope to Boscovich's estimates. Plot all three fitted lines on the same graph.
+b) Remove the negative slope (Cape-Rome pair) and recompute the average. Compare with the value of 0.078 in the chapter.
+c) Fit OLS regression and compare the slope to the two averages. Plot all three fitted lines on the same graph.
 d) Compute the median of the 10 pairwise slopes. How does it compare to the mean and OLS?
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -362,6 +362,8 @@ legend("topleft", c("All slopes avg", "Trimmed avg", "OLS"),
 # d) Median of slopes
 cat("Median slope:", round(median(slopes), 4), "\n")
 ```
+
+The OLS slope, 0.0723, lies between the average of all ten slopes (0.0667) and the average without the negative one (0.0780). The median of the ten slopes is 0.0757, closer to OLS than the average is, because the size of the negative slope does not matter for the median.
 :::
 :::
 

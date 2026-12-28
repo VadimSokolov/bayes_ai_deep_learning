@@ -42,7 +42,7 @@ end
 local tex_template = [==[
 \newcommand{\baiYear}{@YEAR@}
 \newcommand{\baiDOI}{@DOI@}
-\newcommand{\baiISBN}{@ISBN@}
+\newcommand*{\baiISBN}{@ISBN@}
 \newcommand{\CopyrightPage}{%
   \clearpage
   \thispagestyle{empty}%

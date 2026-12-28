@@ -33,18 +33,18 @@ Brownian Motion, named after botanist Robert Brown who observed particles releas
 
 ```{r}
 #| echo: true
-#| fig-cap: "Brownian Motion"
+#| fig-cap: "Three sample paths of Brownian motion on [0, 1]."
 #| label: fig-brownian
 # Brownian Motion
 set.seed(92)
 t <- seq(0, 1, 0.001)
 bm <- function() c(0, cumsum(rnorm(1000, 0, sqrt(0.001))))
 plot(t, bm(),
-  type = "l", xlab = "t",
-  ylab = expression(B[t]), lwd = 2, ylim = c(-1.4, 2.1)
+  type = "l", xlab = "Time t", las = 1,
+  ylab = expression(B[t]), lwd = 1.2, ylim = c(-1.4, 2.1)
 )
-lines(t, bm(), lwd = 2, col = 2)
-lines(t, bm(), lwd = 2, col = 3)
+lines(t, bm(), lwd = 1.2, col = "grey55")
+lines(t, bm(), lwd = 1.2, col = 4, lty = 2)
 ```
 
 For any times $0 \leq t_1 < t_2 < \ldots < t_n$, the random variables $B(t_2) - B(t_1)$, $B(t_3) - B(t_2)$, \ldots, $B(t_n) - B(t_{n-1})$ are independent and the function $t \mapsto B_t$ is continuous almost surely.
@@ -64,7 +64,7 @@ Brownian motion also applies to biology (biomolecule movement), environmental sc
 
 ::: {#exm-mc-portfolio}
 ## Yahoo! Stock Prices and the Log-Normal Model
-Investing in volatile stocks can be very risky. The Internet stocks during the late 1990's were notorious for their volatility. For example, the leading Internet stock Yahoo! started 1999 at \$62, rose to \$122, then fell back to \$55 in August, only to end the year at  \$216.  Even more remarkable is the fact that by January 2000, Yahoo! had risen more than 100-fold  from its offering price of \$1.32 on April 12, 1996. In comparison, the Nasdaq 100, a benchmark market index, was up about 5-fold during the same period.
+Investing in volatile stocks can be very risky. The Internet stocks during the late 1990's were notorious for their volatility. For example, the leading Internet stock Yahoo! started 1999 at \$62, rose to \$122, then fell back to \$55 in August, only to end the year at  \$216.  Even more remarkable is the fact that by January 2000, Yahoo! had risen more than 100-fold  from its offering price of \$1.08 on April 12, 1996. In comparison, the Nasdaq 100, a benchmark market index, was up about 5-fold during the same period.
 
 Stock prices fluctuate somewhat randomly. Maurice Kendall, in his seminal 1953 paper on the random walk nature of stock and commodity prices [@kendall1953analysis], observed that "*The series looks like a wandering one, almost as if once a week the Demon of Chance drew a random number from a symmetrical population of fixed dispersion and added it to the current price to determine the next week's price.*" While a pure random walk model for Yahoo!'s stock price is in fact not reasonable since its price cannot fall below zero, an alternative model that appears to provide reasonable results assumes that the logarithm of the price follows a random walk, so that log returns are independent and identically distributed.  This alternative model is the basis for the rest of this example.
 
@@ -172,7 +172,7 @@ This approach mirrors the methodology used in financial markets, where option pr
 ::: {#exm-brownian}
 ## Brownian Motion Model for the Super Bowl
 
-In order to define the implied volatility of a sports game, we begin with  a distributional model for the evolution of the outcome in a sports game, which we develop from @stern1994brownian and @polson2015implied. The model specifies the distribution of the lead of team A over team B, $X_t$ for any $t$ as  a Brownian motion process. If $B_t$ denotes a standard Brownian motion with distributional property $B_t \sim N(0,t)$ and we incorporate drift, $\mu$, and volatility, $\sigma$, terms, then the evolution of the outcome $X_t$ that is given by:
+In order to define the implied volatility of a sports game, we begin with  a distributional model for the evolution of the outcome in a sports game, which we develop from @stern1994brownian and @polson2015implied. The model specifies the distribution of the lead of team A over team B, $X_t$ for any $t$ as  a Brownian motion process. If $B_t$ denotes a standard Brownian motion with distributional property $B_t \sim N(0,t)$ and we incorporate drift, $\mu$, and volatility, $\sigma$, terms, then the evolution of the outcome $X_t$ is given by:
 $$
  X_t=\mu t + \sigma B_t \sim N( \mu t , \sigma^2 t).
 $$
@@ -198,8 +198,8 @@ using the Sharpe ratio $\mu/\sigma$.
 
 
 If teams are evenly matched and $\mu/\sigma =0$ then $p=0.5$.
-For example, if the point spread $\mu=-4$ and volatility is $\sigma=10.6$, then the team has a $\mu/\sigma = -4/10.6 = - 0.38$ volatility point disadvantage.
-The probability of winning is $\Phi(-0.38) = 0.353 < 0.5$. If team A has an edge equal to half a volatility, so that $\mu/\sigma =0.5$, then $p= 0.69$.
+For example, if the point spread $\mu=-4$ and volatility is $\sigma=12.9$, then the team has a $\mu/\sigma = -4/12.9 = - 0.31$ volatility point disadvantage.
+The probability of winning is $\Phi(-0.31) = 0.378 < 0.5$. If team A has an edge equal to half a volatility, so that $\mu/\sigma =0.5$, then $p= 0.69$.
 
 Of particular interest here are conditional probability assessments made as the game progresses. For example,
 suppose that the current lead at time $t$ is $l$ points and so $X_t = l$. The model can then be used to update your assessment of the
@@ -217,35 +217,36 @@ $$
 $$
 From the conditional distribution
 $(X_1 \mid X_t=l) \sim N(l+\mu(1-t), \sigma^2 (1-t))$,  we can calculate the conditional probability of winning as the game evolves.
-The probability of team A winning at time $t$ given a current lead of $l$ point is: 
+The probability of team A winning at time $t$ given a current lead of $l$ points is: 
 $$
 p_t = P ( X_1 > 0 \mid X_t = l) = \Phi \left ( \frac{ l + \mu ( 1 - t)  }{ \sigma \sqrt{ ( 1-t) } } \right )
 $$
 
 
-![Score Evolution on a Discretized Grid.](fig/hal-vol-new.svg){#fig-score-evolution width=100%}
+![Score evolution on a discretized grid. Left: distribution of the final margin before the game, with the underdog's winning probability shaded. Right: a path of the lead to half-time and simulated paths for the second half.](fig/diagrams/07-sp-superbowl-vol.png){#fig-score-evolution width=100%}
 
-The left and right panels of @fig-score-evolution illustrate our methodology with an example. Suppose we are analyzing data for a Super Bowl game between teams A and B with team A favored.  The left panel presents the information available at the beginning of the game from the perspective of the underdog team B. If the initial point spread, or the market’s expectation of the expected outcome, is $-4$ and the volatility is $10.6$ (assumed given for the moment; more on this below), then the probability that the underdog team wins is $p = \Phi ( \mu /\sigma ) = \Phi ( - 4/ 10.6) = 35.3$\%.  This result relies on our assumption of a normal outcome distribution, as previously explained.  Another way of saying this is $\prob{X(1)>0}=0.353$  for an outcome distribution  $X(1) \sim N(-4, 10.6^2)$. The left panel illustrates this with the shaded area under the curve.
+The left and right panels of @fig-score-evolution illustrate our methodology with an example. Suppose we are analyzing data for a Super Bowl game between teams A and B with team A favored.  The left panel presents the information available at the beginning of the game from the perspective of the underdog team B. If the initial point spread, or the market’s expectation of the expected outcome, is $-4$ and the volatility is $12.9$ (assumed given for the moment; more on this below), then the probability that the underdog team wins is $p = \Phi ( \mu /\sigma ) = \Phi ( - 4/ 12.9) = 37.8$\%.  This result relies on our assumption of a normal outcome distribution, as previously explained.  Another way of saying this is $\prob{X(1)>0}=0.378$  for an outcome distribution  $X(1) \sim N(-4, 12.9^2)$. The left panel illustrates this with the shaded area under the curve.
 
 The right panel of @fig-score-evolution illustrates the information and potential outcomes at half-time. Here we show 
-the evolution of the actual score until half-time as the solid black line. From half-time onwards, we simulate a set of possible Monte Carlo paths to the end of the game. 
+a hypothetical path of the score until half-time as the solid black line. From half-time onwards, we simulate a set of possible Monte Carlo paths to the end of the game. 
 
 Specifically, we discretise the model with time interval $\Delta =1/200$ and simulate possible outcomes given the score at half-time. 
 The volatility  plays a key role in turning the point spread into a probability of winning, as 
 the greater the volatility of the distribution of the outcome, $X_1$, the greater the range of outcomes projected in the Monte Carlo simulation.
 Essentially the volatility provides a scale which calibrates the advantage implied by a given point spread.
 
-We can use this relationship to determine how volatility decays over the course of the game. The conditional distribution of the outcome given the score at time $t$ is $(X_1\mid X_t=l)$ with a variance of $\sigma^2(1-t)$ and volatility of $\sigma \sqrt{1-t}$. The volatility is a decreasing function of $t$, illustrating that the volatility dissipates over the course of a game. For example, if there is an initial volatility of $\sigma = 10.6$, then at half-time when $t=\frac{1}{2}$, 
-the volatility is $10.6 / \sqrt{2} = 7.5$ volatility points left.
+We can use this relationship to determine how volatility decays over the course of the game. The conditional distribution of the outcome given the score at time $t$ is $(X_1\mid X_t=l)$ with a variance of $\sigma^2(1-t)$ and volatility of $\sigma \sqrt{1-t}$. The volatility is a decreasing function of $t$, illustrating that the volatility dissipates over the course of a game. For example, if there is an initial volatility of $\sigma = 12.9$, then at half-time when $t=\frac{1}{2}$, 
+the volatility is $12.9 / \sqrt{2} = 9.1$ volatility points left.
 
-| $t$                 | 0    | $\frac{1}{4}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | 1 |
-|---------------------|------|---------------|---------------|---------------|---|
-| $\sigma \sqrt{1-t}$ | 10.6 | 9.18          | 7.50          | 5.3           | 0 |
+| $t$ | 0 | $\frac{1}{4}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | 1 |
+|:--|--:|--:|--:|--:|--:|
+| $\sigma\sqrt{1-t}$ | 12.9 | 11.17 | 9.12 | 6.45 | 0 |
 
 : Volatility Decay over Time. {#tbl-volatility-decay}
 
-To provide insight into the final outcome given the current score, @tbl-probability and @tbl-volatility-decay can be combined to measure the current outcome, $l$, in terms of standard deviations of the outcome.  
-For example, suppose that you have Team B, an underdog, so from their perspective $\mu = -4$ and at half-time team B has a lead of 15, $l= 15$. Team B's expected outcome as presented earlier is $l + \mu (1-t)$ or $15 - 4 \times \frac{1}{2} = 13$. If initial volatility is $\sigma = 10.60$    then the remaining volatility at half-time is $10.6/\sqrt{2} = 7.50$ and team B's expected outcome of $13$ in terms of standard deviations is $13/7.5 = 1.73$. Thus team B's expected outcome is at the 96th percentile of the distribution, $\Phi ( 1.73 ) = 0.96$, implying a 96% chance of winning.
+To provide insight into the final outcome given the current score, @tbl-probability and @tbl-volatility-decay can be combined to measure the current outcome, $l$, in terms of standard deviations of the outcome.
+
+For example, suppose that you have Team B, an underdog, so from their perspective $\mu = -4$ and at half-time team B has a lead of 15, $l= 15$. Team B's expected outcome as presented earlier is $l + \mu (1-t)$ or $15 - 4 \times \frac{1}{2} = 13$. If initial volatility is $\sigma = 12.9$    then the remaining volatility at half-time is $12.9/\sqrt{2} = 9.12$ and team B's expected outcome of $13$ in terms of standard deviations is $13/9.12 = 1.43$. Thus a tie is 1.43 standard deviations below team B's expected outcome, and $\Phi ( 1.43 ) = 0.92$ implies a 92% chance of winning.
 
 
 *Implied Volatility*
@@ -289,7 +290,7 @@ Going into Super Bowl XLVII, the San Francisco 49ers were favorites to win
 which was not surprising following their impressive season. 
 It was a fairly bizarre Super Bowl with a $34$ minute power outage affecting the game but ultimately an exciting finish with the Ravens 
 causing an upset victory $34-31$. We will build our model from the viewpoint of the Ravens.
-Hence $X_t$ will correspond to the Raven's score minus the San Francisco 49ers.
+Hence $X_t$ will correspond to the Ravens' score minus that of the San Francisco 49ers.
 @tbl-superbowl provides the score at the end of each quarter.
 
 | $t$      | 0 | $\frac{1}{4}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | 1  |
@@ -308,43 +309,43 @@ $$
 In reality, it was an exciting game with the Ravens upsetting the 49ers by $34-31$. Hence, the realised outcome is
 $X_1= 34-31=3$, with the point spread being beaten by $7$ points or the equivalent of a touchdown.
 
-![Super Bowl XLVII: Ravens vs 49ers: TradeSports contracts traded and dynamic probability of the Ravens winning.](fig/hal-superbowl.png){#fig-superbowl}
+![Super Bowl XLVII: Ravens vs 49ers: TradeSports contracts traded and dynamic probability of the Ravens winning. Top: the probability in percent, with the score, Ravens first, after each scoring play. Bottom: the number of contracts traded, in thousands.](fig/diagrams/07-sp-superbowl-market.png){#fig-superbowl width=100% fig-alt="Probability of a Ravens win over the course of the game, starting below 40 percent, above 90 percent early in the third quarter, dropping to about 30 percent late in the fourth quarter and ending near 100 percent. Scoring plays are marked on the line and trading volume is shown as bars in a lower panel."}
 
-To determine the markets' assessment of the probability that the Ravens would win at the beginning of the game, we use the *money-line* odds. These odds were quoted as San Francisco $-219$ and Baltimore Ravens $+155$. This implies that a bettor would have to place \$219 to win \$100 on the 49ers, and a bet of \$100 on the Ravens would lead to a win of \$155. We  can convert both of these money-lines to *implied probabilities* of each team winning, by the equations 
+To determine the markets' assessment of the probability that the Ravens would win at the beginning of the game, we use the *money-line* odds. These odds were quoted as San Francisco $-175$ and Baltimore Ravens $+155$. This implies that a bettor would have to place \$175 to win \$100 on the 49ers, and a bet of \$100 on the Ravens would lead to a win of \$155. We  can convert both of these money-lines to *implied probabilities* of each team winning, by the equations 
 $$
-p_{SF} = \frac{219}{100+219} = 0.686 \; \; \text{ and} \; \; p_{Ravens} = \frac{100}{100+155} = 0.392
+p_{SF} = \frac{175}{100+175} = 0.636 \; \; \text{ and} \; \; p_{Ravens} = \frac{100}{100+155} = 0.392
 $$
 The probabilities sum to one plus the market overround: 
 $$ 
-p_{SF} + p_{Ravens} = 0.686+0.392 = 1.078 
+p_{SF} + p_{Ravens} = 0.6364+0.3922 \approx 1.029 
 $$ 
-namely a $7.8$\% edge for the bookmakers. Put differently, if bettors place money proportionally  across both teams then the bookies *vig* will be
+namely a $2.9$\% edge for the bookmakers. Put differently, if bettors place money proportionally  across both teams then the bookies *vig* will be
 $$
-\text{Vig} = \dfrac{0.078}{0.078+1} = 0.072
+\text{Vig} = \dfrac{0.029}{0.029+1} = 0.028
 $$
-This means that the bookmaker is expected to make a profit of 7.2% of the total amount staked, no matter what happens to the outcome of the game.
+This means that the bookmaker is expected to make a profit of 2.8% of the total amount staked, no matter what happens to the outcome of the game.
 
 To account for this edge in our model, we use the mid-point of the spread to determine $p$ implying that
 $$
-p = \frac{1}{2} p_{Ravens} + \frac{1}{2} (1 - p_{SF} ) = 0.353
+p = \frac{1}{2} p_{Ravens} + \frac{1}{2} (1 - p_{SF} ) = 0.378
 $$
-From the Ravens perspective we have $p = \prob{X_1>0} =0.353$.
+From the Ravens perspective we have $p = \prob{X_1>0} =0.378$.
 
-@fig-superbowl shows the evolution of the markets' conditional probability of winning $p_t$ for the Ravens. The data are from the online betting website `TradeSports.com`. Starting at $p=0.353$, we see how dramatically the markets' assessment of the Ravens winning can fluctuate. Given their commanding lead at half-time, the probability rose as high as $0.90$. At the end of the fourth quarter when the 49ers nearly went into the lead with a touchdown, at one point the probability had dropped to $30$\%.
+@fig-superbowl shows the evolution of the markets' conditional probability of winning $p_t$ for the Ravens. The data are from the online betting website `TradeSports.com`. Starting at $p=0.378$, we see how dramatically the markets' assessment of the Ravens winning can fluctuate. Given their commanding lead at half-time, the probability rose as high as $0.90$. At the end of the fourth quarter when the 49ers nearly went into the lead with a touchdown, at one point the probability had dropped to $30$\%.
 
 Our main question of interest is then: *What implied volatility is consistent with market expectations?*
 
 To calculate the implied volatility of the Super Bowl we substitute the pair $(\mu,p)$ into our definition and solve for $\sigma_{IV}$. We obtain 
 $$ 
-\sigma_{IV} = \frac{\mu}{\Phi^{-1}(p)} = \frac{-4}{-0.377}  = 10.60
+\sigma_{IV} = \frac{\mu}{\Phi^{-1}(p)} = \frac{-4}{-0.311}  = 12.9
 $$
-where we have used $\Phi^{-1} ( p) =$ `qnorm(0.353)` $= -0.377$. So on a volatility scale, the $4$ point advantage assessed for the 49ers is under a $\frac{1}{2} \sigma$ favorite. This gives the 49ers a win probability of $p=\Phi(0.377)=0.647$, below $\Phi(\frac{1}{2})=0.69$. Another feature is that a $\sigma=10.6$ is historically low, as a typical volatility of an NFL game is $14$ [@stern1991probability]. In reality, the outcome $X_1=3$ was within one standard deviation of the model, which had an expectation of $\mu=-4$ and volatility $\sigma=10.6$. Another question of interest is
+where we have used $\Phi^{-1} ( p) =$ `qnorm(0.378)` $= -0.311$. So on a volatility scale, the $4$ point advantage assessed for the 49ers is under a $\frac{1}{2} \sigma$ favorite. This gives the 49ers a win probability of $p=\Phi(0.311)=0.622$, below $\Phi(\frac{1}{2})=0.69$. Another feature is that a $\sigma=12.9$ is a little low, as a typical volatility of an NFL game is $14$ [@stern1991probability]. In reality, the outcome $X_1=3$ was within one standard deviation of the model, which had an expectation of $\mu=-4$ and volatility $\sigma=12.9$. Another question of interest is
 
 What's the probability of the Ravens winning given their lead at half-time?
 
 <!-- To illustrate the dynamic nature of the odds and to infer a time-varying implied volatility we ask the question,    -->
 At half-time the Ravens were leading $21$ to $6$. This gives us $X(\frac{1}{2})=21-6=15$. 
-From the online betting market we also have traded contracts on `TradeSports.com` that yield a current probability of $p_{\frac{1}{2}} = 0.90$. Under the initial volatility $\sigma=10.6$ the probability would be $0.96$, as computed above, so the market was less certain than the model with constant volatility.
+From the online betting market we also have traded contracts on `TradeSports.com` that yield a current probability of $p_{\frac{1}{2}} = 0.90$. Under the initial volatility $\sigma=12.9$ the probability would be $0.92$, as computed above, so the market was slightly less certain than the model with constant volatility.
 <!-- Now we can ask  -->
 
 An alternative view is to assume that the market assesses time varying volatility and the prices fully reflect the underlying probability.
@@ -357,13 +358,13 @@ $$
 \sigma_{IV,t=\frac{1}{2}} = \frac{ l + \mu ( 1-t ) }{ \Phi^{-1} ( p_t )  \sqrt{1-t}} = \frac{15-2}{ \Phi^{-1}(0.9) / \sqrt{2} } \approx 14.3
 $$
 where `qnorm(0.9)=1.28`. 
-Notice that $14.3> 10.6$, our assessment of the implied volatility at the beginning of the game.
+Notice that $14.3> 12.9$, our assessment of the implied volatility at the beginning of the game.
 
 *What's a valid betting strategy?*
 
 Although the initial moneyline and point spread come from a much larger market than the online contracts, a bettor might instead take the volatility to stay near its typical level through the game.
-If a bettor believed that the volatility was closer to the historical average of $\sigma=14$ [@stern1991probability], rather than the implied $10.6$, then their assessment of
-the Ravens win probability would be lower than the $0.96$ obtained with $\sigma=10.6$. The remaining volatility would be $14/\sqrt{2} \approx 9.9$, yielding a Z-score of $13/9.9 \approx 1.31$. This corresponds to a win probability of $\Phi(1.31) \approx 0.905$. Compared to the market probability of $0.90$, this represents a small edge.
+If a bettor believed that the volatility was closer to the historical average of $\sigma=14$ [@stern1991probability], rather than the implied $12.9$, then their assessment of
+the Ravens win probability would be lower than the $0.92$ obtained with $\sigma=12.9$. The remaining volatility would be $14/\sqrt{2} \approx 9.9$, yielding a Z-score of $13/9.9 \approx 1.31$. This corresponds to a win probability of $\Phi(1.31) \approx 0.905$. Compared to the market probability of $0.90$, this represents a small edge.
 
 The Kelly criterion [@kelly1956new] yields the optimal betting fraction $f^*$:
 $$
@@ -376,7 +377,7 @@ For example, in this case if $\gamma =3$, we would bet $0.05/3 \approx 0.017$, o
 
 
 Finally, odds changes can be dramatic at the end of the fourth quarter, and this Super Bowl was no exception.
-With the score at $34$–$29$ and only a few minutes remaining, the 49ers were at first-and-goal. A few minutes after this, 
+With the score at $34$–$29$ and only a few minutes remaining, the 49ers were at first-and-goal. At that moment 
 the probability of the Ravens winning had dropped precipitously from over $90$\% to $30$\%, see @fig-superbowl.
 On San Francisco's final offensive play of the game, Kaepernick threw a pass on fourth down to Michael Crabtree, but Ravens cornerback Jimmy Smith appeared to hold the wide receiver during the incompletion. No call was given and the final result was a Ravens win.
 :::
@@ -414,14 +415,15 @@ simulate_poisson <- function(lambda, T_max) {
 
 ```{r}
 #| echo: false
-#| fig-cap: "Poisson Process Trajectories."
+#| fig-cap: "Three sample paths of a Poisson process with rate 5."
 #| label: fig-poisson
 paths <- lapply(1:3, function(i) simulate_poisson(lambda, T_max))
 plot(NULL, xlim = c(0, T_max), ylim = c(0, max(lengths(paths)) + 1),
-  xlab = "t", ylab = expression(N[t]))
+  xlab = "Time t", ylab = expression(N[t]), las = 1)
 for (i in 1:3) {
   x <- paths[[i]]
-  lines(c(0, x, T_max), c(0, seq_along(x), length(x)), type = "s", lwd = 2, col = i)
+  lines(c(0, x, T_max), c(0, seq_along(x), length(x)), type = "s", lwd = 1.5,
+    col = c("black", "grey55", palette()[4])[i], lty = c(1, 1, 2)[i])
 }
 ```
 
@@ -478,7 +480,7 @@ W_B(1) - W_{B,t} &\sim \text{Poisson}(\lambda^B(1-t)).
 \end{aligned}
 $$
 
-Now let $N^*(1-t)$ be the score difference of the sub-game which starts at time $t$ and ends at time 1, so that its duration is $(1-t)$. By construction, $N_1 = N_t + N^*(1-t)$. Since $N^*(1-t)$ and $N_t$ are differences of two Poisson process on two disjoint time periods, by the property of Poisson process, $N^*(1-t)$ and $N_t$ are independent. Hence, we can re-express equation (@eq-skellam) in terms of $N^*(1-t)$, and deduce
+Now let $N^*(1-t)$ be the score difference of the sub-game which starts at time $t$ and ends at time 1, so that its duration is $(1-t)$. By construction, $N_1 = N_t + N^*(1-t)$. Since $N^*(1-t)$ and $N_t$ are differences of two Poisson processes on two disjoint time periods, by the property of Poisson process, $N^*(1-t)$ and $N_t$ are independent. Hence, we can re-express equation (@eq-skellam) in terms of $N^*(1-t)$, and deduce
 
 $$
 N^*(1-t) = W^*_A(1-t) - W^*_B(1-t) \sim \text{Skellam}(\lambda^A_t,\lambda^B_t)
@@ -530,7 +532,7 @@ where $c=\sum_{i,j} \frac{1}{1+{odds}^*(i,j)}$ is a scale factor, $\ell=N_{A,t}-
 
 *Example: Everton vs West Ham (5 March 2016)*
 
-| Everton \ West Ham | 0   | 1   | 2   | 3   | 4   | 5   |
+| Everton / West Ham | 0   | 1   | 2   | 3   | 4   | 5   |
 |--------------------|------|------|------|------|------|------|
 | 0                  | 11/1 | 12/1 | 28/1 | 66/1 | 200/1| 450/1|
 | 1                  | 13/2 | 6/1  | 14/1 | 40/1 | 100/1| 350/1|
@@ -542,33 +544,33 @@ where $c=\sum_{i,j} \frac{1}{1+{odds}^*(i,j)}$ is a scale factor, $\ell=N_{A,t}-
 | 7                  | 250/1| 275/1| 375/1|      |      |      |
 | 8                  | 325/1| 475/1|      |      |      |      |
 
-: Original odds data from Ladbrokes before the game started. {#tbl-Table1}
+: Original odds data from Ladbrokes before the game started, 5 March 2016, as fractional odds (rows: Everton goals; columns: West Ham goals). {#tbl-Table1}
 
 @tbl-Table1 shows the raw data of odds right before the game. We need to transform odds data into probabilities. For example, for the outcome 0-0, 11/1 is equivalent to a probability of 1/12. Then we can calculate the marginal probability of every score difference from -4 to 5. We neglect those extreme scores with small probabilities and rescale the sum of event probabilities to one.
 
 
-| Score difference      | -4   | -3   | -2   | -1    | 0     | 1     | 2     | 3     | 4     | 5     |
-|----------------------|------|------|------|-------|-------|-------|-------|-------|-------|-------|
-| Market Prob. (%)     | 0.54 | 2.03 | 4.88 | 12.33 | 21.93 | 22.06 | 16.58 | 9.82  | 4.72  | 2.23  |
-| Skellam Prob. (%)    | 0.78 | 2.50 | 6.47 | 13.02 | 19.50 | 21.08 | 16.96 | 10.61 | 5.37  | 2.27  |
+| Score difference     | $-4$ | $-3$ | $-2$ | $-1$  | 0     | 1     | 2     | 3     | 4     | 5     |
+|:---------------------|-----:|-----:|-----:|------:|------:|------:|------:|------:|------:|------:|
+| Market (%)           | 0.54 | 2.03 | 4.88 | 12.33 | 21.93 | 22.06 | 16.58 | 9.82  | 4.72  | 2.23  |
+| Skellam (%)          | 0.78 | 2.50 | 6.47 | 13.02 | 19.50 | 21.08 | 16.96 | 10.61 | 5.37  | 2.27  |
 
 : Market-implied probabilities for the score differences versus Skellam-implied probabilities before the game. The estimated parameters $\hat\lambda^A=2.33$, $\hat\lambda^B=1.44$. {#tbl-Table2}
 
 @tbl-Table2 shows the model-implied probability for the outcome of score differences before the game, compared with the market-implied probability. As we see, the Skellam model appears to have longer tails.  The Skellam model allows for correlation between the two teams through the common component, which cancels in the difference. This differs from the modified Poisson model of @dixon1997modelling, which adjusts for dependence only between low scores. However, the trade-off of flexibility is that we only know the probability of score difference instead of the exact scores. 
 
-![The betting market data for Everton and West Ham is from [ladbrokes.com.](https://ladbrokes.com). Market implied probabilities (expressed as percentages) for three different results (Everton wins, West Ham wins and draw) are shown as three stacked bands, which vary dynamically as the game proceeds. The top band is Everton wins, the light middle band is draw and the bottom band is West Ham wins, which fills the column at the end. The vertical lines mark significant events in the game, such as goals and red cards. Five goals in this game are 13' Everton, 56' Everton, 78' West Ham, 81' West Ham and 90' West Ham.](fig/game2.png){#fig-game2 width=70%}
+![The betting market data for Everton and West Ham is from [ladbrokes.com](https://ladbrokes.com). Probabilities implied by the Skellam model fitted to the market odds (expressed as percentages) for three different results (Everton wins, West Ham wins and draw) are shown as three stacked bands, which vary dynamically as the game proceeds. The top band is Everton wins, the light middle band is draw and the bottom band is West Ham wins, which fills the column at the end. The vertical lines mark half time, the goals and the red card (E for Everton, W for West Ham). Five goals in this game are 13' Everton, 56' Everton, 78' West Ham, 81' West Ham and 90' West Ham.](fig/diagrams/07-sp-everton-market.png){#fig-game2 width=85% fig-alt="Stacked bands of the probabilities of an Everton win, a draw and a West Ham win by minute of the game, with vertical lines at half time, the goals and the red card. The West Ham band fills the column at the end."}
 
-@fig-game2 examines the behavior of the two teams and represents the market predictions on the final result. We see the probability change of win/draw/loss for important events during the game: goals and a red card. In such a dramatic game, the winning probability of Everton gets raised to 90\% before the first goal of West Ham in the 78th minute. The first two goals scored by West Ham in the space of 3 minutes completely reverses the probability of winning. The probability of draw gets raised to 90\% until we see the last-gasp goal of West Ham that decides the game. 
+@fig-game2 examines the behavior of the two teams and represents the market predictions on the final result. We see the probability change of win/draw/loss for important events during the game: goals and a red card. In such a dramatic game, the winning probability of Everton gets raised to 90\% before the first goal of West Ham in the 78th minute. The first two goals scored by West Ham in the space of 3 minutes completely reverse the probability of winning. The probability of draw gets raised to about 85\% until we see the last-gasp goal of West Ham that decides the game. 
 
-@fig-ivcompare plots the path of implied volatility throughout the course of the game. Instead of a downward sloping line, we see changes in the implied volatility as critical moments occur in the game. The implied volatility path provides a visualization of the conditional variation of the market prediction for the score difference. For example, when Everton lost a player by a red card penalty at 34th minute, our estimates $\hat\lambda^A_t$ and $\hat\lambda^B_t$ change accordingly. There is a drop in implied volatility, and our model captures the market expectation adjustment about the game prediction. The change in $\hat\lambda_A$ and $\hat\lambda_B$ are consistent with the findings of @vecer2009estimating where the scoring intensity of the penalized team drops while the scoring intensity of the opposing team increases. When a goal is scored in the 13th minute, we see the increase of $\hat\lambda^B_t$ and the market expects that the underdog team is pressing to come back into the game, an effect that has been well-documented in the literature. Another important effect that we observe at the end of the game is that as goals are scored (in the 78th and 81st minutes), the market expects a higher scoring rate per unit of remaining time, so that implied volatility rises relative to the constant-rate curves. 
+@fig-ivcompare plots the path of implied volatility throughout the course of the game. Instead of a downward sloping line, we see changes in the implied volatility as critical moments occur in the game. The implied volatility path provides a visualization of the conditional variation of the market prediction for the score difference. For example, when Everton lost a player by a red card penalty at 34th minute, our estimates $\hat\lambda^A_t$ and $\hat\lambda^B_t$ change accordingly. There is a drop in implied volatility, and our model captures the market expectation adjustment about the game prediction. The changes in $\hat\lambda^A_t/(1-t)$ and $\hat\lambda^B_t/(1-t)$ are consistent with the findings of @vecer2009estimating where the scoring intensity of the penalized team drops while the scoring intensity of the opposing team increases. When a goal is scored in the 13th minute, we see the increase of $\hat\lambda^B_t/(1-t)$ and the market expects that the underdog team is pressing to come back into the game, an effect that has been well-documented in the literature. Another important effect that we observe at the end of the game is that as goals are scored (in the 78th and 81st minutes), the market expects a higher scoring rate per unit of remaining time, so that implied volatility rises relative to the constant-rate curves. 
 
-![Thick line: the path of implied volatility throughout the game, i.e., $\sigma_{t}^{\text{upd}} = \sqrt{\hat\lambda^A_t+\hat\lambda^B_t}$. Thin lines (labeled 1 to 8): the path of implied volatility with constant $\lambda^A+\lambda^B$, i.e., $\sigma_{t}^{\text{const}} = \sqrt{(\lambda^A+\lambda^B)(1-t)}$. Here $(\lambda^A+\lambda^B) = 1, 2, \ldots, 8$.](fig/iv2.svg){#fig-ivcompare width=85%}
+![Thick line: the path of implied volatility throughout the game, i.e., $\sigma_{t}^{\text{upd}} = \sqrt{\hat\lambda^A_t+\hat\lambda^B_t}$. Thin lines (labeled 1 to 8): the path of implied volatility with constant $\lambda^A+\lambda^B$, i.e., $\sigma_{t}^{\text{const}} = \sqrt{(\lambda^A+\lambda^B)(1-t)}$. Here $(\lambda^A+\lambda^B) = 1, 2, \ldots, 8$.](fig/diagrams/07-sp-implied-vol.png){#fig-ivcompare width=85%}
 
-| t    | 0    | 0.11 | 0.22 | 0.33 | 0.44 | 0.50 | 0.61 | 0.72 | 0.83 | 0.94 | 1    |
+| $t$  | 0    | 0.11 | 0.22 | 0.33 | 0.44 | 0.50 | 0.61 | 0.72 | 0.83 | 0.94 | 1    |
 |:-------------------------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|
-| $\hat\lambda^A_t/(1-t)$ | 2.33 | 2.51 | 2.53 | 2.46 | 1.89 | 1.85 | 2.12 | 2.12 | 2.61 |  4.61 |  0    |
-| $\hat\lambda^B_t/(1-t)$ | 1.44 | 1.47 | 1.59 | 1.85 | 2.17 | 2.17 | 2.56 | 2.90 | 3.67 | 5.92 | 0    |
-| $(\hat\lambda^A_t+\hat\lambda^B_t)/(1-t)$ | 3.78  | 3.98  | 4.12  | 4.31  | 4.06  | 4.02  | 4.68  | 5.03  | 6.28 | 10.52  |0    |
+| $\hat\lambda^A_t/(1-t)$ | 2.33 | 2.51 | 2.53 | 2.46 | 1.89 | 1.85 | 2.12 | 2.12 | 2.61 |  4.61 |  –    |
+| $\hat\lambda^B_t/(1-t)$ | 1.44 | 1.47 | 1.59 | 1.85 | 2.17 | 2.17 | 2.56 | 2.90 | 3.67 | 5.92 | –    |
+| $(\hat\lambda^A_t+\hat\lambda^B_t)/(1-t)$ | 3.78  | 3.98  | 4.12  | 4.31  | 4.06  | 4.02  | 4.68  | 5.03  | 6.28 | 10.52  | –    |
 | $\sigma_{t}^{\text{upd}}$ | 1.94 | 1.88 | 1.79 | 1.70 | 1.50 | 1.42 | 1.35 | 1.18 | 1.02 | 0.76 | 0    |
 
 : The calibrated $\{\hat\lambda^A_t, \hat\lambda^B_t\}$ divided by $(1-t)$ and the updating implied volatility $\sigma_{t}^{\text{upd}} = \sqrt{\hat\lambda^A_t+\hat\lambda^B_t}$ of @fig-ivcompare during the game. $\{\lambda^A_t, \lambda^B_t\}$ are the net scoring rates for the rest of the game, which shrink as $t$ increases to 1. Dividing them by $(1-t)$ gives rates for a whole game, which are in general time-varying. {#tbl-lambda}
@@ -588,7 +590,7 @@ The Lévy measure $\nu$ of any Lévy process satisfies $\int_{\mathbb{R}\setminu
 $$
 X_t = \mu t + \sigma B_t + J_t
 $$
-where $\mu$ is the drift coefficient, $B_t$ is standard Brownian motion with volatility $\sigma$, and $J_t$ represents the jump component. For a compound Poisson approximation with jump rate $\lambda$ and i.i.d. jump sizes $Z_i$:
+where $\mu$ is the drift coefficient, $B_t$ is standard Brownian motion, $\sigma$ is the volatility, and $J_t$ represents the jump component. For a compound Poisson approximation with jump rate $\lambda$ and i.i.d. jump sizes $Z_i$:
 $$
 J_t = \sum_{i=1}^{N_t} Z_i
 $$
@@ -619,14 +621,14 @@ The practical application of this decomposition led to the development of jump-d
 ::: {#newton-southsea}
 ## Newton and the South Sea Bubble
 
-The South Sea Bubble of 1720 stands as one of history's most spectacular financial disasters, demonstrating that even the greatest scientific minds can fall victim to speculative mania. The South Sea Company, established in 1711 ostensibly to trade with South America, proposed an audacious scheme: it would assume England's national debt in exchange for company shares and exclusive trading privileges. By early 1720, the company's directors launched an unprecedented campaign of stock manipulation, spreading rumors of fabulous wealth, bribing politicians and royalty, and offering generous credit terms that allowed investors to purchase shares with only a small down payment. The stock price soared from about £126 at the start of 1720 to a peak of £950 in July, a 7.5-fold increase in six months (@fig-south-sea-prices; Gregorian dates). Sir Isaac Newton, then Master of the Royal Mint, sold most of his South Sea holdings early in 1720 at a profit that @odlyzko2019newton estimates at about £20,000, not the £7,000 usually told, but he was drawn back into the market as shares continued to climb. The loss that he took in the crash is traditionally put at £20,000, roughly ten years of his earnings at the Mint (somewhat over £2,000 a year around 1720), and Odlyzko's reconstruction of his dealings suggests that this understates it. He was not ruined, however: he died rich, with an estate of about £30,000 [@odlyzko2019newton]. Asked about the rise of the stock, Newton is said to have answered that he could not calculate the madness of the people, the earliest known form of a remark that later retellings extended to the motions of the heavenly bodies [@odlyzko2019newton].
+The South Sea Bubble of 1720 stands as one of history's most spectacular financial disasters, demonstrating that even the greatest scientific minds can fall victim to speculative mania. The South Sea Company, established in 1711 ostensibly to trade with South America, proposed an audacious scheme: it would assume England's national debt in exchange for company shares and exclusive trading privileges. By early 1720, the company's directors launched an unprecedented campaign of stock manipulation, spreading rumors of fabulous wealth, bribing politicians and royalty, and offering generous credit terms that allowed investors to purchase shares with only a small down payment. The stock price soared from about £126 at the start of 1720 to a peak of £950 in July, a 7.5-fold increase in six months (@fig-south-sea-prices; Gregorian dates). Sir Isaac Newton, then Master of the Royal Mint, sold most of his South Sea holdings early in 1720 at a profit that @odlyzko2019newton estimates at about £20,000, not the £7,000 usually told, but he was drawn back into the market as shares continued to climb (@fig-south-sea). The loss that he took in the crash is traditionally put at £20,000, roughly ten years of his earnings at the Mint (somewhat over £2,000 a year around 1720), and Odlyzko's reconstruction of his dealings suggests that this understates it. He was not ruined, however: he died rich, with an estate of about £30,000 [@odlyzko2019newton]. Asked about the rise of the stock, Newton is said to have answered that he could not calculate the madness of the people, the earliest known form of a remark that later retellings extended to the motions of the heavenly bodies [@odlyzko2019newton].
 
 
-![South Sea Bubble. Chart by Marc Faber, editor and publisher of *The Gloom, Boom & Doom Report*. Its annotation "Newton exits broke" overstates his loss: he lost heavily but died rich (see the text).](fig/south-sea.jpeg){#fig-south-sea width=50%}
+![South Sea Bubble. Chart by Marc Faber, editor and publisher of *The Gloom, Boom & Doom Report*. Its annotation "Newton exits broke" overstates his loss: he lost heavily but died rich (see the text).](fig/south-sea.jpeg){#fig-south-sea width=75% fig-alt="Price of South Sea stock from December 1718 to December 1721, rising from just above 100 to about 950 in mid 1720 and falling back to about 100, with arrows marking Newton's purchases and sales."}
 
 In the midst of this frenzy, Parliament passed the Bubble Act in June 1720, less than three weeks before South Sea stock reached its peak. While ostensibly designed to protect investors from fraudulent schemes, the Act was supported by South Sea Company directors seeking to eliminate competition from rival ventures attracting investor capital [@harris1994bubble]. The Act required all joint-stock companies to obtain expensive royal charters and imposed severe penalties on unauthorized companies, effectively giving the South Sea Company a monopoly on investor enthusiasm. Paradoxically, by forcing the shutdown of smaller speculative ventures and drying up alternative investments, the Act may have hastened the bubble's collapse by causing investors to question the sustainability of the broader market euphoria. The Act remained law until its repeal in 1825, and how far it restricted the development of joint-stock companies in Britain is debated [@harris1994bubble]. The episode offers enduring lessons about financial markets: price bubbles exhibit the characteristics of non-stationary stochastic processes with time-varying volatility and jump risk, leverage amplifies both gains and losses, regulatory interventions can create unintended consequences, and even rational agents can behave irrationally when caught in speculative manias, all phenomena that modern stochastic models attempt to capture.
 
-The plot of the prices (@fig-south-sea-prices), from the database of @frehen2013new, reveals the interconnected nature of early 18th-century financial manias and demonstrates the stochastic features that modern models attempt to capture. The South Sea Bubble exhibits the classic pattern of explosive growth followed by catastrophic collapse: the price fell by 18% in one day on 28 September 1720 (Gregorian calendar, from £535 to £440), against a median absolute daily change of 1.25% in that year, a jump that continuous Brownian motion alone cannot explain. The contagion spread across markets: the Bank of England, Royal African Company, and Old East India Company all show synchronized price movements during 1720, rising in sympathy with the South Sea speculation before experiencing their own sharp corrections. The Mississippi Company, John Law's concurrent bubble in France, is not plotted here, but its price peaked in January 1720, six months before the South Sea peak. The four series rise and fall together. These price paths exhibit all three components of the Lévy-Itô decomposition: drift during the accumulation phase, continuous Brownian fluctuations throughout, and sudden jumps in both directions, such as the rise of 27% on 3 April and the fall of 18% on 28 September for South Sea. The prices are not stationary, however, so the decomposition, which assumes stationary increments, is an idealization here.
+The plot of the prices (@fig-south-sea-prices), from the database of @frehen2013new, reveals the interconnected nature of early 18th-century financial manias and demonstrates the stochastic features that modern models attempt to capture. The South Sea Bubble exhibits the classic pattern of explosive growth followed by catastrophic collapse: the price fell by 18% in one day on 28 September 1720 (Gregorian calendar, from £535 to £440), against a median absolute daily change of 1.25% in that year, a jump that continuous Brownian motion alone cannot explain. The contagion spread across markets: the Bank of England, Royal African Company, and Old East India Company all show synchronized price movements during 1720, rising in sympathy with the South Sea speculation before experiencing their own sharp corrections. The Mississippi Company, John Law's concurrent bubble in France, is not plotted here, but its price peaked in January 1720, six months before the South Sea peak. The four series rise and fall together. These price paths exhibit all three components of the Lévy-Itô decomposition: drift during the accumulation phase, continuous Brownian fluctuations throughout, and sudden jumps in both directions, such as the rise of 27% on 3 April and the fall of 18% on 28 September for South Sea. The increments are not stationary, however, since the size of the daily changes grows during the bubble, so the decomposition, which assumes stationary increments, is an idealization here.
 
 ```{r}
 #| label: fig-south-sea-prices
@@ -636,18 +638,22 @@ The plot of the prices (@fig-south-sea-prices), from the database of @frehen2013
 d <- read.csv("data/sea_bubble.csv", header = TRUE)
 d$date <- as.Date(d$Gregorian.Date, format = "%d-%m-%Y")
 # head(d)
-par(mar = c(5, 4, 1, 1), bty = "n")
-plot(d$date, d[, 5], type = "l", xlab = "Date", ylab = "Prices", main = "", col = 2, lty = 1, lwd = 2, ylim = c(0, 1000))
-lines(d$date, d[, 2], col = 3, lty = 2, lwd = 2)
-lines(d$date, d[, 3], col = 4, lty = 3, lwd = 2)
-lines(d$date, d[, 4], col = 5, lty = 4, lwd = 2)
-legend("topleft", legend = c("South Sea Company", "Bank of England", "Royal African Company", "Old East India Company"), col = c(2, 3, 4, 5), lty = 1:4, lwd = 2, bty = "n")
+d <- d[order(d$date), ]
+plot(d$date, d[, 5], type = "n", xlab = "", ylab = "Share price (pounds)", ylim = c(0, 1000), xaxt = "n", las = 1)
+ticks <- seq(as.Date("1719-10-01"), by = "3 months", length.out = 5)
+axis.Date(1, at = ticks, format = "%b %Y")
+cols <- c("black", "grey55", palette()[4], palette()[4])
+for (i in 1:4) {
+  ok <- !is.na(d[, c(5, 2, 3, 4)[i]])
+  lines(d$date[ok], d[ok, c(5, 2, 3, 4)[i]], col = cols[i], lty = c(1, 1, 2, 3)[i], lwd = c(2.5, 1.5, 1.5, 1.8)[i])
+}
+legend("topleft", legend = c("South Sea Company", "Bank of England", "Royal African Company", "Old East India Company"), col = cols, lty = c(1, 1, 2, 3), lwd = c(2.5, 1.5, 1.5, 1.8))
 ```
 :::
 
 ## Stochastic Volatility: Financial Economics
 
-Financial markets exhibit time-varying volatility: periods of calm trading alternate with episodes of extreme price movements. The October 1987 crash dramatically illustrated the limitations of constant volatility models: the Dow Jones index fell 23% in a single day, an event that had probability essentially zero under the lognormal model assumed by the Black-Scholes framework. This observation motivated the development of stochastic volatility models that allow uncertainty itself to evolve randomly over time. The crash was precipitated by "portfolio insurance," an automated strategy that sold equities as markets declined, creating a self-reinforcing downward spiral. The cause remains disputed.
+Financial markets exhibit time-varying volatility: periods of calm trading alternate with episodes of extreme price movements. The October 1987 crash dramatically illustrated the limitations of constant volatility models: the Dow Jones index fell 23% in a single day, an event that had probability essentially zero under the lognormal model assumed by the Black-Scholes framework. This observation motivated the development of stochastic volatility models that allow uncertainty itself to evolve randomly over time. One explanation is that the crash was precipitated by "portfolio insurance," an automated strategy that sold equities as markets declined, creating a self-reinforcing downward spiral. The cause remains disputed.
 
 Robert Merton, who was a student of Samuelson, proposed a major extension to the work of Bachelier by introducing jumps to the model. The additive jump term addresses the issues of asymmetry and heavy tails in the distribution. Merton's jump model [@merton1976option], combined with stochastic volatility, has a discrete-time version for log-returns, $y_t$, with jump times, $J_t$, jump sizes, $Z_t$, and spot stochastic volatility, $V_t$, given by the dynamics
 \begin{align*}
@@ -660,7 +666,7 @@ where $\prob{J_t =1} = \lambda$, $S_t$ denotes a stock or asset price, and $y^t 
 The Lévy-Itô decomposition provides the theoretical foundation for modeling asset prices. Recall that any Lévy process can be decomposed into three fundamental components: deterministic drift, continuous Brownian fluctuations, and discrete jumps. In finance, this decomposition maps naturally to observed price dynamics:
 
 - *Drift* ($\mu t$): The expected return on the asset, reflecting long-term growth trends
-- *Brownian component* ($\sigma B_t$): Continuous price fluctuations driven by the steady arrival of market information  
+- *Brownian component* ($\sigma B_t$): Continuous price fluctuations driven by the steady arrival of market information
 - *Jump component* ($\sum_{i=1}^{N_t} Z_i$): Sudden price movements triggered by earnings announcements, regulatory changes, or macroeconomic shocks
 
 Traditional models like Black-Scholes use only the first two components, assuming constant volatility $\sigma$. However, empirical evidence overwhelmingly shows that volatility itself is stochastic and exhibits its own patterns: it clusters (high volatility follows high volatility), it mean-reverts to long-run averages, and it can experience sudden jumps during crises.
@@ -743,7 +749,7 @@ The first term captures diffusive volatility from continuous fluctuations, while
 
 The 2008 financial crisis revealed another important feature: volatility itself experiences sudden jumps. The VIX index (a measure of market volatility expectations) rose sharply in the weeks after the Lehman Brothers collapse. To capture this, we extend the model to allow jumps in both returns and volatility.
 
-![Stochastic Volatility Model.](fig/sv.png){#fig-sv width=50%}
+![Volatility and returns with a common jump $J_t$ (SVCJ).](fig/diagrams/07-sp-svcj.png){#fig-sv width=65%}
 
 The graphical structure of this model is shown in @fig-sv, illustrating how the latent volatility process $v_t$ evolves over time and influences the observed returns $y_t$, with jumps $J_t$ affecting both processes simultaneously.
 
@@ -760,7 +766,7 @@ where:
 - $Z_t \mid W_t \sim N(\mu_Z + \rho_J W_t, \sigma_Z^2)$ allows jump sizes to be correlated
 - $W_t$, exponential with mean $\mu_W$, ensures volatility jumps are positive
 
-The correlation parameter $\rho_J < 0$ captures the empirical finding that large negative return jumps are typically accompanied by large positive volatility jumps. For example, during the March 2020 COVID-19 crash, the S&P 500 fell sharply while the VIX spiked to record levels.
+The correlation parameter $\rho_J < 0$ allows large negative return jumps to come with large positive volatility jumps. For example, during the March 2020 COVID-19 crash, the S&P 500 fell sharply while the VIX spiked to record levels.
 
 An even more flexible specification, the *stochastic volatility with independent jumps* (SVIJ) model, allows jumps in returns and volatility to occur independently, governed by separate Poisson processes with intensities $\lambda_Z$ and $\lambda_W$. This provides maximum flexibility but requires more data to estimate reliably.
 
@@ -784,7 +790,7 @@ In that study the estimated average annualized volatility across models is remar
 
 The diminishing role of return jumps as we add volatility jumps reflects an important finding: much of what appears as "jumps in returns" in simpler models is actually driven by *jumps in volatility*. When volatility suddenly spikes, even Brownian motion can generate large price movements that might be misidentified as jumps.
 
-In the same study, the mean reversion parameter $\kappa_v$ also varies across specifications. In the SVCJ and SVIJ models, $\kappa_v$ roughly doubles compared to the SV model, indicating that volatility reverts more quickly when jumps account for sudden large moves. The volatility-of-volatility parameter $\sigma_v$ correspondingly falls, as jumps handle the extreme variations.
+In the same study, the mean reversion parameter $\kappa_v$ also varies across specifications. In the SVCJ and SVIJ models, $\kappa_v$ roughly doubles compared to the SVJ model, indicating that volatility reverts more quickly when jumps in volatility account for sudden large moves. The volatility-of-volatility parameter $\sigma_v$ correspondingly falls, as jumps handle the extreme variations.
 
 ### Bayesian Inference for Stochastic Volatility Models
 
@@ -792,7 +798,7 @@ Estimating stochastic volatility models presents a significant challenge: the vo
 
 The Bayesian approach via MCMC provides an elegant solution by treating the latent volatilities and jump indicators as parameters to be sampled alongside model parameters. The Clifford-Hammersley theorem structures the algorithm efficiently.
 
-For the basic SV model with parameter vector $\theta = (\mu, \alpha_v, \beta_v, \sigma_v^2)$ and latent volatilities $v = (v_1, \ldots, v_T)$, the joint posterior factors as:
+For the basic SV model with parameter vector $\theta = (\mu, \alpha_v, \beta_v, \sigma_v^2)$ and latent volatilities $v = (v_0, v_1, \ldots, v_T)$, the joint posterior factors as:
 
 $$
 p(\theta, v \mid y) \propto p(y \mid v, \theta) p(v \mid \theta) p(\theta)

@@ -24,7 +24,7 @@ In both cases, $\rho_{0.5}(u) = 0.5|u|$. Minimizing $\sum_i |y_i - q|$ yields th
 
 b) For $\tau = 0.25$:
 - Slope for $u > 0$: $\tau = 0.25$ (penalizes underestimation less)
-- Slope for $u < 0$: $|\tau - 1| = 0.75$ (penalizes overestimation more)
+- Slope for $u < 0$: $\tau - 1 = -0.75$, of size $0.75$ (penalizes overestimation more)
 
 The asymmetry pushes the minimizer toward the lower tail (25th percentile).
 
@@ -184,7 +184,7 @@ Use the chapter's own parameters: prior $\theta \sim N(0,5)$ (so $\mu = 0$, $\al
 a) Compute $t$, the posterior mean $\mu_*$, and the posterior variance $\sigma_*^2$ using $\mu_* = (\sigma^2\mu + n\alpha^2\bar y)/t$ and $\sigma_*^2 = \alpha^2\sigma^2/t$.
 b) Compute the distortion parameters $\lambda_1$ and $\lambda$.
 c) Verify the distortion identity numerically at $p = 0.05$ and $p = 0.10$. For each $p$, find $\theta_p$ solving $1-\Phi(\theta_p;\mu,\alpha^2) = p$ (i.e., $\theta_p = \mu + \alpha\Phi^{-1}(1-p)$), then check that $1-\Phi(\theta_p;\mu_*,\sigma_*^2)$ agrees with $g(p) = \Phi(\lambda_1\Phi^{-1}(p)+\lambda)$.
-d) The general quantile Bayes' rule states $Q_{\theta \mid Y=y}(u) = Q_\theta(s)$ where $s = Q_{F(\theta) \mid Y=y}(u)$. In a sentence or two, explain why the Wang distortion $g$ is exactly this composition specialized to the normal-normal case, and why a quantile neural network can still represent it once conjugacy is lost.
+d) The general quantile Bayes' rule states $Q_{\theta \mid Y=y}(u) = Q_\theta(s)$ where $s = Q_{F(\theta) \mid Y=y}(u)$. In a sentence or two, explain why, in the normal-normal case, this change of level satisfies $1-u = g(1-s)$ with $g$ the Wang distortion, and why a quantile neural network can still represent it once conjugacy is lost.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -209,7 +209,7 @@ c) For $p=0.05$: $\Phi^{-1}(0.95) = 1.645$, so $\theta_{0.05} = 0+2.236(1.645) =
 
 For $p=0.10$: $\Phi^{-1}(0.90) = 1.282$, so $\theta_{0.10} = 2.236(1.282) = 2.866$. Then $z = (2.866-2.941)/0.313 = -0.241$, so $1-\Phi(-0.241) = 0.595$. And $g(0.10) = \Phi(7.141(-1.282)+9.393) = \Phi(0.241) = 0.595$. Again the two agree.
 
-d) The general rule says the posterior quantile at level $u$ equals the prior quantile function evaluated at a transformed level $s$, where $s$ is obtained by pushing $u$ through the conditional distribution of $F(\theta)$ given the data. In the normal-normal model, $\theta$ is normally distributed under both the prior and the posterior, and any two normal representations of the same quantity are related by an affine map of their standardized ($z$-score) coordinates; composing that affine map with $\Phi$ and $\Phi^{-1}$ produces the closed-form $g$ above. Outside conjugate families this transformation has no closed form: it can be learned from simulated $(\theta^{(i)}, y^{(i)})$ pairs, which is exactly the role a quantile neural network plays in @sec-qnn-generative and @sec-qnn-meu.
+d) The general rule says the posterior quantile at level $u$ equals the prior quantile function evaluated at a transformed level $s$, where $s$ is the quantile of $F(\theta)$ given the data at level $u$. In the normal-normal model, $\theta$ is normally distributed under both the prior and the posterior, and any two normal representations of the same quantity are related by an affine map of their standardized ($z$-score) coordinates; composing that affine map with $\Phi$ and $\Phi^{-1}$ gives $s = \Phi\big((\sigma_*\Phi^{-1}(u)+\mu_*-\mu)/\alpha\big)$. Solving for the posterior tail probability $1-u$ gives $1-u = \Phi\big(\lambda_1\Phi^{-1}(1-s)+\lambda\big) = g(1-s)$, the Wang distortion of the prior tail probability $1-s$. Outside conjugate families this transformation has no closed form: it can be learned from simulated $(\theta^{(i)}, y^{(i)})$ pairs, which is exactly the role a quantile neural network plays in @sec-qnn-generative and @sec-qnn-meu.
 :::
 :::
 
@@ -259,7 +259,7 @@ c) The quantile function $F^{-1}(\tau)$ uniquely determines the distribution of 
 
 d) In the noise outsourcing theorem, any posterior $p(\theta \mid y)$ can be represented as $\theta = H(y, \tau)$ where $\tau \sim U(0,1)$.
 
-e) Trend filtering with an $\ell_1$ penalty on second differences produces piecewise linear estimates.
+e) On an equally spaced grid, trend filtering with an $\ell_1$ penalty on second differences produces piecewise linear estimates.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -340,7 +340,7 @@ cat("Widest gap at displacement:", round(disp_grid[which.max(gap)]), "\n")
 cat("Gap width:", round(max(gap), 1), "mpg\n")
 ```
 
-The narrowing gap at higher displacement indicates that fuel efficiency becomes less variable for the larger engines of these 32 cars, while smaller engines have more heterogeneous efficiency. On the log-log scale of the chapter the gap widens instead, so the scale matters.
+The gap is widest at the smallest displacement, 71 cubic inches, where it is about 10 mpg, and it falls to about 4 mpg at the largest, 472 (`quantreg::rq`, which reaches the exact minimum, gives 10.8 and 3.8 mpg). The narrowing gap at higher displacement indicates that fuel efficiency becomes less variable for the larger engines of these 32 cars, while smaller engines have more heterogeneous efficiency. On the log-log scale of the chapter the gap widens instead, so the scale matters.
 :::
 :::
 

@@ -5,4 +5,6 @@
 \cleardoublepage
 \phantomsection
 \addcontentsline{toc}{chapter}{Index}
+% Lines of the index are not justified: in the narrow columns that pulls the words far apart.
+\AddToHook{env/theindex/begin}{\raggedright}
 \printindex

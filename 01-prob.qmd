@@ -1,6 +1,6 @@
 {{< include ./misc/common.qmd >}}
 
-> "*It is remarkable that a science which began with the consideration of games of chance should have become the most important object of human knowledge...*"---Pierre-Simon Laplace, 1812
+> "*It is remarkable that a science which began with the consideration of games of chance should have become the most important object of human knowledge...*" (Pierre-Simon Laplace, 1812)
 
 
 # Probability and Uncertainty {#sec-prob}
@@ -10,7 +10,7 @@ Probability deals with randomness and provides a language to communicate uncerta
 Assigning probabilities to events is a challenging problem. Often, the probability will be applied to analyze the results of experiments (observed data). Consider the coin-tossing example. Say event $A$ represents a Head. Then, to empirically estimate the probability of event $A$, $P(A)$, we can repeat the tossing experiment $N$ times and count $n$, the number of times $A$ occurred.
 
 ```{r}
-#| fig-cap: "Graph of the proportion of heads after $N$ trials."
+#| fig-cap: "Proportion of heads after $N$ trials. The dashed line marks 0.5."
 #| echo: true
 
 set.seed(89)
@@ -18,7 +18,7 @@ N <- 30
 y <- rbinom(N, 1, 0.5)
 plot(cumsum(y) / seq_along(y), type = "l",
      xlab = "Number of Trials", ylab = "Proportion of Heads", ylim = c(0, 1))
-abline(h = 0.5, col = "red")
+abline(h = 0.5, lty = 2)
 ```
 We can see that as $N$ grows, the curve settles near $0.5$. This is the law of large numbers. When $N$ is large, $n/N$ will be close to $P(A)$.  The probability as a limit definition is natural and was proposed by von Mises. 
 $$
@@ -31,7 +31,7 @@ We can use a relaxed definition due to Bernoulli and define probability as simpl
 
 An alternative operational definition of probability was proposed by Frank Ramsey [-@ramsey1926truth] and later refined by Bruno de Finetti [-@definetti1937foresight]. Rather than relying on long-run frequencies, this approach defines probability through the lens of rational betting behavior. The key insight is that your probability assignment for an event should correspond to the odds at which you would be willing to bet on that event.
 
-de Finetti and Ramsey school of thought takes probability as subjective, namely personal to the observer. De Finetti famously concluded that *"Probability does not exist."* Measuring uncertainty is personal to the observer. It's not like mass which is a property of an object. If two different observers have differing "news," then there is an opportunity for them to bet (exchange contracts), thus leading to an assessment of probability.
+The de Finetti and Ramsey school of thought takes probability as subjective, namely personal to the observer. De Finetti famously concluded that *"Probability does not exist."* Measuring uncertainty is personal to the observer. It's not like mass which is a property of an object. If two different observers have differing "news," then there is an opportunity for them to bet (exchange contracts), thus leading to an assessment of probability.
 
 For many events, most people will agree on their probabilities, for example, $P(\text{Heads}) = 0.5$. In the subjective view of probability, we can measure or elicit a personal probability as a "willingness to play". Namely, will you be willing to bet \$1 so you can get \$2 if the coin lands Tail and \$0 if Head occurs?  The subjective view of probability also leads to subjective expected utility theory. You cannot separate the two. For more details, see @sec-Decisions.
 
@@ -77,7 +77,7 @@ $$
 $$
     P(A \text{ or } B)\le P(A)+P(B). 
 $$
-4.  *Inclusion–exclusion principle*: This principle extends subadditivity to the case where $A$ and $B$ are not necessarily mutually exclusive.
+4.  *Inclusion–exclusion principle*: This principle extends additivity to the case where $A$ and $B$ are not necessarily mutually exclusive.
 $$
     P(A\text{ or } B)=P(A)+P(B)-P(A\text{ and }B). 
 $$
@@ -100,9 +100,7 @@ Bayes' rule is a fundamental rule of probability that allows us to calculate con
 
 Bayes' rule simply provides a disciplined probability accounting of how probabilities get updated in light of evidence. A rational agent requires that their subjective probabilities must obey the principle of coherence. Namely in announcing the set of probabilities, they cannot undergo a sure loss. This is enough to provide a similar framework to the axiomatic approach of Kolmogorov.
 
-Arguably the most important rule is Bayes' rule for conditional probability.
-
-The rise of artificial intelligence has renewed the prominence of Bayesian inference in modern learning algorithms. One of the key properties of probabilities is that they are updated as you learn new information. Conditional means given its personal characteristics or the personal situation. Personalization algorithms used by many online services rely on this concept. One can argue that all probabilities are conditional in some way. The process of Bayesian updating is central to how machines learn from observed data. Rational human behavior ought to adhere to Bayes' rule, although there is much literature documenting the contrary.
+The rise of artificial intelligence has renewed the prominence of Bayesian inference in modern learning algorithms. One of the key properties of probabilities is that they are updated as you learn new information. Conditional means given the personal characteristics or the personal situation. Personalization algorithms used by many online services rely on this concept. One can argue that all probabilities are conditional in some way. The process of Bayesian updating is central to how machines learn from observed data. Rational human behavior ought to adhere to Bayes' rule, although there is much literature documenting the contrary.
 
 <!-- ## Bernoulli's Problem
 Bernoulli considered the following problem. Suppose that we observe $m$ successes and $n$ failures of an event $A$, out of total $N=m+n$ trials. How do we assign a probability to the event $A$? A classic definition of the probability (due to Jacob Bernoulli) is the ratio of number of favorable outcomes $m$ to the total number of outcomes $N$, which is the sum of $m$ and the number of unfavorable outcomes $n$ 
@@ -166,7 +164,7 @@ One of the main sources of prediction markets is bookmakers who take bets on out
 
 ![Presidential Odds 2016.](fig/hilary.png){#fig-odds}
 
-Ahead of time, we can assign probabilities of winning to each candidate. According to the bookmakers' odds, the candidate with the highest chance to win is Hillary Clinton. The best odds on Clinton are $1/3$; this means that you have to risk \$3 to win \$1 offered by Matchbook. Odds dynamically change as new information arrives. There is also competition between the Bookmakers and the Market is adapting to provide the best possible odds. Ladbrokes is the largest UK bookie, and Betfair is an online exchange. A bookmaker sets their odds trying to get equal public action on both sides, otherwise they are risking to stay out of business.
+Ahead of time, we can assign probabilities of winning to each candidate. According to the bookmakers' odds, the candidate with the highest chance to win is Hillary Clinton. The best odds on Clinton are $1/3$; this means that you have to risk \$3 to win \$1 offered by Matchbook. Odds dynamically change as new information arrives. There is also competition between the Bookmakers and the Market is adapting to provide the best possible odds. Ladbrokes is one of the largest UK bookies, and Betfair is an online exchange. A bookmaker sets their odds trying to get equal public action on both sides, otherwise they risk going out of business.
 :::
 
 ::: {#exm-derby}
@@ -174,25 +172,31 @@ Ahead of time, we can assign probabilities of winning to each candidate. Accordi
 
 The Kentucky Derby happens once a year, the first Saturday in May. In horse racing, the odds are set by the betting public. The racetrack collects all the bets, takes a fee (18\%), and then redistributes the pool to the winning tickets. The race is $1 \frac{1}{4}$ miles (2 kilometers) and is the first time the three-year old horses have raced the distance.
 
-There was a long period where favorites rarely won. Only six favorites have won in the 35 year period from 1979 to 2013. Recently, favorites have won many times in a row. The market is getting better at predicting who's going to win. Here's the data
+There was a long period where favorites rarely won. Only six favorites have won in the 35 year period from 1979 to 2013:
 
 | Horse Name         | Year | Odds  |
 |--------------------|------|-------|
 | Spectacular Bid    | 1979 | 3/5   |
 | Fusaichi Pegasus   | 2000 | 2.3/1 |
-| Street Sense       | 2007 | 9/2   |
-| Big Brown          | 2008 | 5/2   |
+| Smarty Jones       | 2004 | 4.1/1 |
+| Street Sense       | 2007 | 4.9/1 |
+| Big Brown          | 2008 | 2.4/1 |
+| Orb                | 2013 | 5.4/1 |
 
-Recently, favorites have had a lot more success		
+: Kentucky Derby favorites who won, 1979 to 2013.
+
+From 2014 to 2017 the favorite won every year:
 
 | Horse Name         | Year | Odds  |
 |--------------------|------|-------|
 | California Chrome  | 2014 | 5/2   |
-| American Pharoah   | 2015 | 2/1   |
-| Nyquist            | 2016 | 3.3/1 |
-| Always Dreaming    | 2017 | 5.2/1 |
+| American Pharoah   | 2015 | 2.9/1 |
+| Nyquist            | 2016 | 2.3/1 |
+| Always Dreaming    | 2017 | 4.7/1 |
 
-The most famous favorite to win is Secretariat (1973), who won with odds of 3/2 in a record time of 1 minute 59 and 2/5 seconds. Monarchos was the only other horse that in 2001 had broken two minutes at odds of 11.5/1.
+: Winning favorites, 2014 to 2017.
+
+The most famous favorite to win is Secretariat (1973), who won with odds of 3/2 in a record time of 1 minute 59 and 2/5 seconds. The only other winner to break two minutes was Monarchos in 2001, at odds of 10.5/1.
 :::
 ::: {#exm-harville}
 ## Exacta Betting and the Harville Formula
@@ -202,7 +206,7 @@ How can probability help you with betting on the race? There are many different 
 For example, you can place bets as follows:
 
 - *Win*: "$2 win horse 1"
-- *Straight Exacta*: "$2 exacta 1 *with* 2"  
+- *Straight Exacta*: "$2 exacta 1 *with* 2"
 - *Exacta Box*: "$2 exacta box 1 *and* 2" You win with *either* order: 2 bets = $4.
 
 Consider a hypothetical race where *Sovereignty* wins at 9/1 odds, and *Journalism* comes second at 7/2 odds. For a $2 bet on *Sovereignty* to Win at 9/1, the payout would be $\$2 \cdot 9 + 2 = \$20$ (the 9/1 win plus your initial $2 bet returned).
@@ -305,7 +309,7 @@ Hence, the probability is $2/3$ and not the intuitive $1/2$.
 
 ::: {#exm-Patriots}
 ## NFL: New England Patriots Coin Toss
-Let's consider another example and calculate the probability of winning 19 coin tosses out of 25. The NFL team New England Patriots won 19 of 25 consecutive coin tosses around the 2014 and 2015 seasons. What is the probability of this happening?
+Let's consider another example and calculate the probability of winning 19 coin tosses out of 25. The NFL team New England Patriots won 19 of 25 consecutive coin tosses around the 2014 and 2015 seasons. What is the probability of winning exactly 19?
 
 Let $X$ be a random variable equal to $1$ if the Patriots win and $0$ otherwise. It's reasonable to assume $P(X = 1) = \frac{1}{2}$. The probability of observing the sequence in which there is 1 on the first 19 positions, and 0 afterwards is $(1/2)^{25}$. We can code a typical sequence as, 
 $$
@@ -334,7 +338,7 @@ $$
 P(A) = \frac{1}{1 + O(A)}.
 $$
 
-The odds against the Patriots winning the sequence are then about 188 to 1
+The odds against the Patriots winning the sequence are then about 188 to 1.
 ```{r}
 #| echo: true
 p <- 177100 * 0.5^25
@@ -344,7 +348,7 @@ p <- 177100 * 0.5^25
 
 ::: {#exm-Pete}
 ## Hitting Streak
-Pete Rose of the Cincinnati Reds set a National League record by hitting safely in $44$ consecutive games. How likely is such a long sequence of safe hits to be observed? If you were a bookmaker, what odds would you offer on such an event? This means that he safely reached first base after hitting the ball into fair territory, without the benefit of an error or a fielder's choice at least once in every one of those 44 games. Here are a couple of facts we know about him:
+Pete Rose of the Cincinnati Reds set the modern National League record by hitting safely in $44$ consecutive games. How likely is such a long sequence of safe hits to be observed? If you were a bookmaker, what odds would you offer on such an event? This means that he safely reached first base after hitting the ball into fair territory, without the benefit of an error or a fielder's choice at least once in every one of those 44 games. Here are a couple of facts we know about him:
 
 1.  Rose was a $300$ hitter, he hit safely 3 times out of 10 attempts
 2.  Each at bat is assumed to be independent, i.e., the current at bat doesn't affect the outcome of the next.
@@ -381,6 +385,8 @@ Sample averages can have paradoxical behavior. This is related to the field of c
 | Derek Jeter   | 12/48   | 0.250 | 183/582 | 0.314 | 195/630  | 0.310 |
 | David Justice | 104/411 | 0.253 | 45/140  | 0.321 | 149/551  | 0.270 |
 
+: Batting averages (hits/at bats and average) of Derek Jeter and David Justice, 1995 and 1996.
+
 This situation is known as *Simpson's paradox* [@simpson1951interpretation], and it arises through confounding. It occurs when two separate and different populations are aggregated to give misleading conclusions. The example shows that if $A,B,C$ are events, it is possible to have the three inequalities
 \begin{align*}
 &P( A \mid B \text{ and } C ) > P( A \mid B \text{ and } \bar C )\\
@@ -412,7 +418,7 @@ The probability of at least two people sharing a birthday is then the complement
 $$
 P(\text{At least one shared birthday}) = 1 - P(\text{no match}).
 $$ 
-Solving for $P(\text{match})=1/2$ leads to a square root law $N=1.2\sqrt{c}$, if $c=365$ then $N=23$, and if $c=121$ (near birthday match), then $N=13$.
+Solving for $P(\text{match})=1/2$ leads to a square root law $N=1.2\sqrt{c}$, if $c=365$ then $N=23$, and if $c=121$ (birthdays at most one day apart), then $N=14$.
 
 The unintuitive nature of this result is a consequence of the fact that there are many potential pairs of people in the group, and the probability of at least one pair sharing a birthday increases quickly as more people are added.
 :::
@@ -490,7 +496,7 @@ $$
 ![Uniform Distribution: Probability of temperature being between 25 and 27.](fig/uniform.svg){width=60%}
 
 
-The Cumulative Distribution Function for a continuous random variable, it is defined similarly to discrete RV CDF as
+The cumulative distribution function for a continuous random variable is defined similarly to the CDF of a discrete one as
 $$
 F(x) = P(X \leq x) = \int_{-\infty}^x p(t)dt
 $$
@@ -515,19 +521,23 @@ The CDF, $F(x)$, is obtained by integrating the PDF:
 So, the CDF of this uniform distribution is a linear function that increases from 0 to 1 as $x$ goes from 0 to 1.
 
 
-Graphically, the CDF of a continuous random variable is a continuous curve. It starts at 0, increases as $x$ increases, and eventually reaches 1. Figure below shows the empirical CDF of uniform and normal draws, respectively.
+Graphically, the CDF of a continuous random variable is a continuous curve. It starts at 0, increases as $x$ increases, and eventually reaches 1. @fig-prob-ecdf shows the empirical CDF of uniform and normal draws, respectively.
 ```{r}
 #| echo: true
+#| label: fig-prob-ecdf
 #| layout-ncol: 2
 #| fig-width: 2.6
 #| fig-height: 1.8
-#| fig-cap:
-#|   - "Empirical CDF of 500 uniform draws"
-#|   - "Empirical CDF of 500 normal draws"
+#| fig-cap: "Empirical CDFs of 500 random draws."
+#| fig-subcap:
+#|   - "Uniform draws"
+#|   - "Normal draws"
 
 set.seed(33) # Patrick Roy
-plot(ecdf(runif(500)), main = "", ylab = expression(F[n](x)), col = "lightblue", pch = 21, bg = "grey")
-plot(ecdf(rnorm(500)), main = "", ylab = expression(F[n](x)), col = "lightblue", pch = 21, bg = "grey")
+plot(ecdf(runif(500)), main = "", ylab = expression(F[n](x)), do.points = FALSE,
+  verticals = TRUE)
+plot(ecdf(rnorm(500)), main = "", ylab = expression(F[n](x)), do.points = FALSE,
+  verticals = TRUE)
 ```
 :::
 
@@ -537,7 +547,7 @@ The inverse distribution method uses samples of uniform random variables to gene
 &  \text{Step 1}\text{: Draw }U\sim U\left[  0,1\right]  \ \\
 &  \text{Step 2}\text{: }\text{Set }X=F^{-1}\left(  U\right)  ,
 \end{align*}
-where $F^{-1}\left(  U\right)  =\inf\left\{  x:F\left(  x\right)  =U\right\}$.
+where $F^{-1}\left(  U\right)  =\inf\left\{  x:F\left(  x\right)  \geq U\right\}$.
 
 This inversion method provides i.i.d. draws from $F$ provided that $F^{-1}\left(  U\right)$ can be exactly calculated. For example, the CDF of an exponential random variable with parameter $\mu$ is $F\left(  x\right) =1-\exp\left(  -\mu x\right)$, which can easily be inverted. When $F^{-1}$ cannot be analytically calculated, approximate inversions can be used. For example, suppose that the density is a known analytical function. Then, $F\left(  x\right)$ can be computed to an arbitrary degree of accuracy on a grid, and inversions can be approximately calculated, generating an approximate draw from $F$. With all approximations, there is a natural trade-off between computational speed and accuracy. One example where efficient approximations are possible are inversions involving normal distributions, which is useful for generating truncated normal random variables. Outside of these limited cases, the inverse transform method does not provide a computationally attractive approach for drawing random variables from a given distribution function. In particular, it does not work well in multiple dimensions.
 
@@ -558,28 +568,28 @@ Transformations are widely used to simulate both univariate and multivariate ran
 
 
 ## Expectation and Variance (Reward and Risk)
-An expected value of a random variable, denoted by $\E{X}$ is a weighted average. Each possible value of a random variable is weighted by its probability. For example, Google Maps uses expected value when calculating travel times. We might compute two different routes by their expected travel time. Typically, a forecast or expected value is all that is required; these expected values can be updated in real time as we travel. Say I am interested in the travel time from Arlington to Annandale, Virginia. The histogram below shows the travel times observed for a work day evening and were obtained from [Uber](https://movement.uber.com/). 
+An expected value of a random variable, denoted by $\E{X}$ is a weighted average. Each possible value of a random variable is weighted by its probability. For example, Google Maps uses expected value when calculating travel times. We might compute two different routes by their expected travel time. Typically, a forecast or expected value is all that is required; these expected values can be updated in real time as we travel. Say I am interested in the travel time from Arlington to Annandale, Virginia. The histogram below shows the travel times observed for a work day evening, which were obtained in 2019 from Uber Movement, a service that Uber has since closed. 
 
 ::: {#exm-Uber}
 ## Uber
-Let's look at the histogram of travel times from Arlington to Annandale, Virginia
+Let's look at the histogram of travel times from Arlington to Annandale, Virginia.
 ```{r} 
-#| fig-cap: "Travel times in the evening."
+#| fig-cap: "Evening travel times from Arlington to Annandale, Virginia (22 observations)."
 d <- read.csv("data/dc_travel_time.csv")
 # use evening travel times (column 18) and convert from seconds to minutes
 evening_tt <- d[, 18] / 60
 day_tt <- d[, 15] / 60
 evening_tt <- evening_tt[!is.na(evening_tt)] # remove missing observations
-hist(evening_tt, freq = F, main = "", xlab = "Travel Time [min]", nclass = 20, col = "lightblue")
+hist(evening_tt, breaks = seq(18, 30, 2), freq = FALSE, main = "", xlab = "Travel time (min)", col = "grey80")
 ```
 
-From this dataset, we can empirically estimate the probabilities of observing different values of travel times
+From this dataset, we can empirically estimate the probabilities of observing different values of travel times:
 ```{r ex-travel}
 bins <- hist(evening_tt, breaks = 3, plot = F)
-knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Travel Time", "Probability"), digits = c(1, 2), format.args = list(digits = 3))
+knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Bin midpoint (min)", "Probability"), caption = "Empirical probabilities of evening travel times in 5-minute bins.", digits = c(1, 2), format.args = list(digits = 3))
 ```
 
-There is a small chance (5%) I can get to Annandale in 17.5 minutes, which probably happens on a holiday, and a non-trivial chance (18%) to travel for 27.5 minutes, possibly due to a sports game or bad weather. Most of the time (77%), our travel time is 22.5 minutes. However, when Uber shows you the travel time, it uses the expected value as a forecast rather than the full distribution. Specifically, you will be given an expected travel time of 23 minutes. 
+There is a small chance (5%) I can get to Annandale in 20 minutes or less, which probably happens on a holiday, and a non-trivial chance (18%) to travel for 25 to 30 minutes, possibly due to a sports game or bad weather. Most of the time (77%), our travel time is between 20 and 25 minutes. We represent each bin by its midpoint: 17.5, 22.5 and 27.5 minutes. However, when Uber shows you the travel time, it uses the expected value as a forecast rather than the full distribution. Specifically, you will be given an expected travel time of 23 minutes. 
 ```{r}
 #| echo: true
 0.05 * 17.5 + 0.77 * 22.5 + 0.18 * 27.5
@@ -662,10 +672,8 @@ Key portfolio rules: The expected value and variance follow the relations
 \E{aX + bY} = &      a\E{X}+b\E{Y}\\
 \Var{ aX + bY }  = & a^2 \Var{X} + b^2 \Var{Y} + 2 ab \Cov{X,Y },
 \end{align*} 
-with *covariance* defined by
-$$
-\Cov{X,Y} = \E{ ( X- \E{X} )(Y- \E{Y})}.
-$$
+with the covariance defined above.
+
 Expectation and variance help us to understand the long-run behavior. When we make long-term decisions, we need to use the expectations to avoid biases.
 
 The covariance is related to the correlation by $\Cov{X,Y} = \Cor{X,Y} \sqrt{\Var{X}\,\Var{Y}}$.
@@ -676,11 +684,10 @@ The covariance is related to the correlation by $\Cov{X,Y} = \Cor{X,Y} \sqrt{\Va
 Tortoise and Hare are selling cars. Say $X$ is the number of cars sold, and probability distributions, means, and variances are given by the following table
 
 
-            $X$                      Mean     Variance           sd
----------- ----- ----- ----- ----- --------- ----------- ------------------
-             0     1     2     3    $\E{X}$   $\Var{X}$   $\sqrt{\Var{X}}$
- Tortoise    0    0.5   0.5    0      1.5       0.25            0.5
-   Hare     0.5    0     0    0.5     1.5       2.25            1.5
+|          | $X=0$ | $X=1$ | $X=2$ | $X=3$ | $\E{X}$ | $\Var{X}$ | $\sd{X}$ |
+|:---------|:-----:|:-----:|:-----:|:-----:|:-------:|:---------:|:--------:|
+| Tortoise |   0   |  0.5  |  0.5  |   0   |   1.5   |   0.25    |   0.5    |
+| Hare     |  0.5  |   0   |   0   |  0.5  |   1.5   |   2.25    |   1.5    |
 
 Let's calculate Tortoise's expectations and variances
 \begin{align*} 
@@ -715,7 +722,7 @@ $$
 \end{aligned}
 $$
 
-Notice that the portfolio variance (0.25) equals Tortoise's own variance and is far below Hare's (2.25), even though the two assets share the same expected return. This demonstrates the power of diversification: by combining investments with negative covariance, we can reduce overall risk while maintaining the same expected return. The negative covariance indicates that when Tortoise performs well, Hare tends to perform poorly, and vice versa, creating a natural hedge. Tilting the weights toward the steadier asset would lower the variance further still.
+Notice that the portfolio variance (0.25) equals Tortoise's own variance and is far below Hare's (2.25), even though the two assets share the same expected return. This is the idea of diversification: by combining investments with negative covariance, we can reduce overall risk while maintaining the same expected return. The negative covariance indicates that when Tortoise performs well, Hare tends to perform poorly, and vice versa, creating a natural hedge. Tilting the weights toward the steadier asset would lower the variance further still.
 
 :::
 
@@ -839,7 +846,7 @@ Here ${n \choose x}$ is the combinatorial function,
 $$
 {n \choose x} = \frac{n!}{x!(n-x)!},
 $$ 
-Here the combinatorial function ${n \choose x}$ counts the number of ways of getting $x$ successes in $n$ trials and $n!=n(n-1)(n-2)\ldots 2 \cdot 1$ counts the number of permutations of $n$ observations without replacement.
+which counts the number of ways of getting $x$ successes in $n$ trials and $n!=n(n-1)(n-2)\ldots 2 \cdot 1$ counts the number of permutations of $n$ observations without replacement.
 
 Plot below shows the probability mass function of a Binomial distribution with $n = 20$ and $p = 0.3$.
 
@@ -899,26 +906,25 @@ for $k = 0, 1, 2, 3, \ldots$, where $\lambda$ is both the mean and variance of t
 Plot below shows the probability mass function of a Poisson distribution with $\lambda = 1, 5, 10$.
 
 ```{r}
-#| fig-cap: "Probability Mass Function of a Poisson Distribution."
+#| fig-cap: "Probability mass function of the Poisson distribution with $\\lambda = 1, 5, 10$."
 # Create x values
 x <- 0:20
 
 # Plot the first distribution
 plot(x, dpois(x, lambda = 1),
-  type = "b", col = "blue", lwd = 2, lty = 1, pch = 16,
+  type = "b", col = 1, lwd = 2, lty = 1, pch = 16,
   xlab = "Number of Events", ylab = "Probability",
-  main = "Poisson Distribution for Different Lambda Values",
   ylim = c(0, 0.4)
 )
 
 # Add the other distributions
-lines(x, dpois(x, lambda = 5), col = "red", lwd = 2, lty = 2, pch = 17, type = "b")
-lines(x, dpois(x, lambda = 10), col = "darkgreen", lwd = 2, lty = 3, pch = 15, type = "b")
+lines(x, dpois(x, lambda = 5), col = 2, lwd = 2, lty = 2, pch = 17, type = "b")
+lines(x, dpois(x, lambda = 10), col = 4, lwd = 2, lty = 3, pch = 15, type = "b")
 
 # Add legend
 legend("topright",
   legend = expression(lambda == 1, lambda == 5, lambda == 10),
-  col = c("blue", "red", "darkgreen"), lwd = 2, lty = 1:3, pch = c(16, 17, 15), bty = "n", cex = 0.8
+  col = c(1, 2, 4), lwd = 2, lty = 1:3, pch = c(16, 17, 15)
 )
 ```
 
@@ -945,7 +951,7 @@ $$
 So there is approximately a 10.1% chance that exactly 5 customers will arrive in the next hour.
 :::
 
-The Poisson distribution can be derived as a limiting case of the binomial distribution when $n$ is large and $p$ is small, such that $np = \lambda$ remains constant. This connection makes the Poisson distribution particularly useful for modeling rare events in large populations.
+The connection to the Binomial distribution makes the Poisson distribution particularly useful for modeling rare events in large populations.
 
 ### Normal Distribution
 The Normal distribution is a continuous probability distribution that is widely used in statistics and probability theory. It is also known as the Gaussian distribution or the bell curve. The Normal distribution is characterized by its symmetric bell-shaped curve and is defined by two parameters: the mean ($\mu$) and the variance ($\sigma^2$).
@@ -968,7 +974,7 @@ a) What is the probability that a randomly selected male is between 67 and 73 in
 Using the Normal distribution with $\mu = 70$ and $\sigma = 3$:
 
 ```{r}
-#| fig-cap: "Normal Distribution (mu = 70, sigma = 3) with Highlighted Area."
+#| fig-cap: "Normal distribution with $\\mu = 70$ and $\\sigma = 3$. The shaded area is $P(67 < X < 73)$."
 #| label: fig-normal-height
 
 # Define parameters
@@ -981,24 +987,24 @@ y <- dnorm(x, mean = mu, sd = sigma)
 
 # Plot the normal curve
 plot(x, y,
-  type = "l", lwd = 2, col = "blue", ylim = c(0, 0.16),
+  type = "l", lwd = 2, ylim = c(0, 0.16),
   xlab = "Height (inches)", ylab = "Density", main = ""
 )
 
 # Add vertical lines at 67 and 73, ending at the curve
-segments(c(67, 73), 0, c(67, 73), dnorm(c(67, 73), mean = mu, sd = sigma), col = "red", lty = 2, lwd = 2)
+segments(c(67, 73), 0, c(67, 73), dnorm(c(67, 73), mean = mu, sd = sigma), col = 2, lty = 2, lwd = 2)
 
 # Highlight the area between 67 and 73
 x_area <- seq(67, 73, length.out = 100)
 y_area <- dnorm(x_area, mean = mu, sd = sigma)
 polygon(c(67, x_area, 73), c(0, y_area, 0),
-  col = rgb(0, 0, 1, alpha = 0.3), border = NA
+  col = gray(0.5, alpha = 0.3), border = NA
 )
 
 # Add labels
-text(66, 0.01, "67", col = "red", cex = 1.2)
-text(74, 0.01, "73", col = "red", cex = 1.2)
-text(70, 0.15, "P(67 < X < 73)", cex = 1.2, col = "darkblue")
+text(66, 0.01, "67", cex = 0.7)
+text(74, 0.01, "73", cex = 0.7)
+text(70, 0.15, "P(67 < X < 73)", cex = 0.7)
 ```
 
 The bell curve in @fig-normal-height shows the probability density function of a random variable $X \sim N(70,3^2)$, a Normal distribution with mean 70 and standard deviation 3. The Normal distribution is symmetric around the mean, and the mean, median, and mode are all equal. The probability of a randomly selected male being between 67 and 73 inches tall is the area under the curve between 67 and 73 inches and is approximately 0.6827.
@@ -1071,7 +1077,7 @@ $$
 
 The *marginal probability* of a subset of a collection of random variables is the probability distribution of the variables contained in the subset without reference to the values of the other variables. Say we have two random variables $X$ and $Y$, the marginal probability $P(X)$ is the probability distribution of $X$ when the values of $Y$ are not taken into consideration. This can be calculated by summing the joint probability distribution over all values of $Y$. The converse is also true: the marginal distribution can be obtained for $Y$ by summing over the separate values of $X$.
 
-Marginal probability is different from conditional probability. Marginal probability is the probability of a single event occurring, independent of other events. A conditional probability, on the other hand, is the probability that an event occurs given that another specific event has already occurred.
+Marginal probability is different from conditional probability. Marginal probability is the probability of a single event, whatever happens with the others. A conditional probability, on the other hand, is the probability that an event occurs given that another specific event has already occurred.
 
 ::: {#exm-salary}
 ## Salary-Happiness
@@ -1079,7 +1085,7 @@ Marginal probability is different from conditional probability. Marginal probabi
 Let's look at an example. Suppose that we want to model the relationship between two quantities, salary $Y$ and happiness $X$. Imagine that a survey gives the joint distribution described by the following "happiness index" table as a function of salary. The numbers are made up for illustration.
 
 ```{r, include=F}
-survey <- matrix(c(0.03, 0.12, 0.07, 0.02, 0.13, 0.11, 0.01, 0.13, 0.14, 0.01, 0.09, 0.14), ncol = 3)
+survey <- matrix(c(0.03, 0.12, 0.07, 0.02, 0.13, 0.11, 0.01, 0.13, 0.14, 0.01, 0.09, 0.14), ncol = 3, byrow = TRUE)
 rownames(survey) <- c("Y = low (0)", "Y = medium (1)", "Y = high (2)", "Y = very high (3)")
 colnames(survey) <- c("X = 0 (low)", "X = 1 (medium)", "X = 2 (high)")
 ```
@@ -1090,11 +1096,11 @@ knitr::kable(survey, caption = "Joint distribution of salary ($Y$, rows) and hap
 
 Each cell of the table is the joint probability, e.g., 14% of people have a very high income level and are very happy. In a real survey, such joint probabilities would be calculated by counting and taking proportions.
 
-Now, if we want to answer the question, what is the percent of high earners in the population. For that, we need to calculate what is called a *marginal probability* $P(y = 2)$. We can calculate the proportion of high earners $P(y = 2)$ by summing up the entries in the third row of the table, which is `r 0.07 +  0.01 + 0.09` in our case.
+Now, suppose we want to know the percent of high earners in the population. For that, we need to calculate what is called a *marginal probability* $P(y = 2)$. We can calculate the proportion of high earners $P(y = 2)$ by summing up the entries in the third row of the table, which is `r 0.01 + 0.13 + 0.14` in our case.
 
 ```{r}
 #| results: hide
-0.07 + 0.01 + 0.09
+0.01 + 0.13 + 0.14
 ```
 
 Formally, marginal probability over $y$ is calculated by summing the joint probability over the other variable, $x$, 
@@ -1119,7 +1125,7 @@ Another question of interest is whether happiness depends on income level. To an
 
 The conditional probability $p(x\mid y)$ also has an interpretation as updating your probability over $X$ after you have learned the new information about $Y$. In this sense, probability is also the language of how you change opinions in light of new evidence. The proportion of happy people among high earners is given by the conditional probability $P(X=2\mid Y=2)$ and can be calculated by dividing the proportion of those who are high earners and highly happy by the proportion of high earners
 $$
-P(X=2\mid Y=2) = \dfrac{P(X=2,Y=2)}{P(Y=2)} = \dfrac{0.09}{0.17} = `r 0.09/0.17`.
+P(X=2\mid Y=2) = \dfrac{P(X=2,Y=2)}{P(Y=2)} = \dfrac{0.14}{0.28} = `r 0.14/0.28`.
 $$
 
 Now, if we compare it with the proportion of highly happy people, $P(X = 2) = `r sum(survey[,3])`$, we see that, on average you are more likely to be happy given your income is high.
@@ -1150,7 +1156,7 @@ Formally, for any event $A$, the identity
 $$
 P(A)  =\frac{1}{1+\text{odds}(A)}\text{ or }\text{odds}(A)=\frac{1-P(A)}{P(A)},
 $$
-where $\bar A$ is the complement of $A$, links odds and probabilities. Throughout, we use $P$ as a generic term to denote probabilities when there is no specific reference to an underlying distribution or density. If a horse in a race has odds of 2, commonly expressed as 2:1 (read two to one), then the probability the horse wins is $1/3$. The basic idea of using betting odds to elicit probabilities is simple and intuitive: ask an individual to place odds on various mutually exclusive events, and use these odds to calculate the probabilities. Odds are *fair* if higher odds would induce a person to take the bet, and lower odds would induce the person to take the other side of the bet.
+links odds and probabilities. We write $\bar A$ for the complement of $A$. Throughout, we use $P$ as a generic term to denote probabilities when there is no specific reference to an underlying distribution or density. If a horse in a race has odds of 2, commonly expressed as 2:1 (read two to one), then the probability the horse wins is $1/3$. The basic idea of using betting odds to elicit probabilities is simple and intuitive: ask an individual to place odds on various mutually exclusive events, and use these odds to calculate the probabilities. Odds are *fair* if higher odds would induce a person to take the bet, and lower odds would induce the person to take the other side of the bet.
 
 In constructing a collection of betting odds over various events, de Finetti and Ramsey argued that not all odds are rational (i.e., consistent or coherent). For example, the sum of the probability of each horse winning a race cannot be greater than one. If a person has inconsistent beliefs, then he "*could have a book made against him by a cunning bettor and would then stand to lose in any event*" [@ramsey1926truth]. This situation is called a Dutch book arbitrage, and a rational theory of probability should rule out such inconsistencies. By avoiding Dutch books, Ramsey and de Finetti showed that the degrees of beliefs elicited from coherent odds satisfy the standard axioms of probability theory, such as the restriction that probabilities are between zero and one, finite additivity, and the laws of conditional probability. The converse also holds: probabilities satisfying the standard axioms generate odds excluding Dutch-book arbitrages. Absence of arbitrage is natural in finance and economics and is a primary assumption for many foundational results in asset pricing. In fact, the derivations given below have a similar flavor to those used to prove the existence of a state price density assuming discrete states.
 
@@ -1161,7 +1167,7 @@ To derive the rules, consider the first axiom of probability: for any event $A$,
 G(A)   &  =S_{A}-P(A) S_{A}-P(\bar A)  S_{\bar A}\\
 G(\bar A)   &  =S_{\bar A}-P(A) S_{A}-P(\bar A)  S_{\bar A}.
 \end{align*} 
-To see this, note that the bettor receives $S_{A}$ and pays $P(A) S_{A}$ for a bet on event $A$. The bookie can always choose to place a zero stake on $\bar A$ occurring, which implies that $G(A) =S_{A}-P(A) S_{A}$ and $G\left(\bar A\right) =-P(A) S_{A}$. Coherence or the absence of arbitrage implies that you cannot gain or lose in both states, thus $G(A) G(\bar A) \leq 0$. Substituting, $\left( 1-P(A) \right) P(A) \geq0$ or $0\leq P(A) \leq 1$, which is the first axiom of probability. The second axiom, that the set of all possible outcomes has probability $1$, is similarly straightforward to show.
+To see this, note that the bettor receives $S_{A}$ and pays $P(A) S_{A}$ for a bet on event $A$. The bettor can always choose to place a zero stake on $\bar A$ occurring, which implies that $G(A) =S_{A}-P(A) S_{A}$ and $G\left(\bar A\right) =-P(A) S_{A}$. Coherence or the absence of arbitrage implies that you cannot gain or lose in both states, thus $G(A) G(\bar A) \leq 0$. Substituting, $\left( 1-P(A) \right) P(A) \geq0$ or $0\leq P(A) \leq 1$, which is the first axiom of probability. The second axiom, that the set of all possible outcomes has probability $1$, is similarly straightforward to show.
 
 The third axiom is that probabilities add, that is, for two disjoint events $A_{1}$ and $A_{2}$, $P(A) =P\left( A_{1} \text{ or } A_{2}\right) =P\left( A_{1}\right) +P\left( A_{2}\right)$. Assuming stakes sizes of $S_{A}$, $S_{A_{1}},$ and $S_{A_{2}}$ (and zero stakes on their complements) there are three possible outcomes. If neither $A_{1}$ nor $A_{2}$ occurs, the gain is
 $$

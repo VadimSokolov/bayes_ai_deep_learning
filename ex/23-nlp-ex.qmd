@@ -165,7 +165,7 @@ d) Interpretation:
 - Query q = [1, 0] is looking for keys that match the first dimension
 - Key 1 [1, 0] matches perfectly (score = 1)
 - Key 2 [0, 1] doesn't match at all (score = 0)
-- Key 3 [1, 1] partially matches (score = 1)
+- Key 3 [1, 1] gets the same score (1): the query is zero in the second dimension, so the dot product ignores it
 - After softmax, attention focuses mostly on Key 1 and Key 3
 - The output is weighted toward Value 1 (10) and Value 3 (30)
 - This mechanism lets the model dynamically focus on relevant parts of input
@@ -179,7 +179,7 @@ d) Interpretation:
 In a Transformer encoder:
 
 a) What are the three components of the (self-)attention mechanism? (Hint: Q, K, V)
-b) If we have 8 attention heads with d_model = 512, what is the dimension of each head?
+b) If we have 8 attention heads with $d_{\text{model}} = 512$, what is the dimension of each head?
 c) What is the purpose of positional encoding?
 d) Why is layer normalization used after each sub-layer?
 
@@ -264,13 +264,13 @@ e) *TRUE* in the sense that the architecture has no fixed length. Transformers h
 ::: {#exr-bio-qa-heads}
 ## Downstream Heads: BIO Tagging and Answer Spans
 
-@sec-nlp describes token-level downstream tasks built on pretrained representations. Two of them turn per-token outputs into structured predictions: named entity recognition via BIO tags, and extractive question answering, which predicts a start and an end position and returns the span maximizing the product of start and end probabilities subject to a length limit.
+This chapter describes token-level downstream tasks built on pretrained representations. Two of them turn per-token outputs into structured predictions: named entity recognition via BIO tags, and extractive question answering, which predicts a start and an end position and returns the span maximizing the product of start and end probabilities subject to a length limit.
 
-a) For the sentence "Steve Jobs founded Apple Inc in California" (7 tokens), with entities PER = "Steve Jobs", ORG = "Apple Inc", LOC = "California", write the BIO tag of each token, following @sec-nlp (B- begins an entity, I- continues it, O is outside any entity).
+a) For the sentence "Steve Jobs founded Apple Inc in California" (7 tokens), with entities PER = "Steve Jobs", ORG = "Apple Inc", LOC = "California", write the BIO tag of each token, as in this chapter (B- begins an entity, I- continues it, O is outside any entity).
 
-b) For the question "Who founded Apple?" over the passage "Apple was founded by Steve Jobs in 1976" (8 tokens), a QA head outputs the unnormalized start scores $(1, 1, 1, 1, 5, 3, 1, 1)$ and end scores $(1, 1, 1, 1, 3, 4, 1, 5)$ over the tokens. Normalize each with a softmax to get $P_{\text{start}}$ and $P_{\text{end}}$. Report $\arg\max P_{\text{start}}$ and $\arg\max P_{\text{end}}$ separately, and the span obtained by naively combining the two independent argmaxes. Then, per @sec-nlp, select the span $(i, j)$ with $i \le j$ maximizing $P_{\text{start}}(i)\,P_{\text{end}}(j)$ subject to a maximum length of 3 tokens ($j - i + 1 \le 3$), searching all valid pairs.
+b) For the question "Who founded Apple?" over the passage "Apple was founded by Steve Jobs in 1976" (8 tokens), a QA head outputs the unnormalized start scores $(1, 1, 1, 1, 5, 3, 1, 1)$ and end scores $(1, 1, 1, 1, 3, 4, 1, 5)$ over the tokens. Normalize each with a softmax to get $P_{\text{start}}$ and $P_{\text{end}}$. Report $\arg\max P_{\text{start}}$ and $\arg\max P_{\text{end}}$ separately, and the span obtained by naively combining the two independent argmaxes. Then, as in this chapter, select the span $(i, j)$ with $i \le j$ maximizing $P_{\text{start}}(i)\,P_{\text{end}}(j)$ subject to a maximum length of 3 tokens ($j - i + 1 \le 3$), searching all valid pairs.
 
-c) Compare the naive combination with the length-constrained joint search. Which one recovers "Steve Jobs", the answer that @sec-nlp's own example names? Why did the constraint matter?
+c) Compare the naive combination with the length-constrained joint search. Which one recovers "Steve Jobs", the answer in this chapter's own example? Why did the constraint matter?
 
 ::: {.content-hidden unless-meta="showsln"}
 *Solution*:
@@ -763,7 +763,7 @@ for epoch in range(400):
     if epoch % 100 == 0 or epoch == 399:
         print(f"epoch {epoch:3d}  MLM loss {total / len(selected):.4f}")
 ```
-The average loss falls from 2.4202 averaged over the first epoch to 0.0006 after 400 epochs: averaging the surrounding embeddings gives the linear head enough signal to recover each masked identity from its context. With so few selected positions the model effectively memorizes the six (context, target) mappings, which is what MLM does at scale, only there the context is read by a deep Transformer rather than a plain average.
+The average loss falls from 2.4202 averaged over the first epoch to 0.0006 after 400 epochs: averaging the surrounding embeddings gives the linear head enough signal to recover each masked identity from its context. With so few selected positions the model effectively memorizes the six (context, target) mappings, so this loss says nothing about new sentences. BERT minimizes the same objective over a large corpus, with the context read by a deep Transformer rather than a plain average.
 
 c) If the loss were computed only where the input was actually replaced (the `[MASK]` and random-word cases), the model would never be scored on a position whose input token is the true word. Yet at fine-tuning and inference no `[MASK]` exists and every input token is the true word. Keeping the 10% unchanged positions in the loss biases the representation toward the actual observed word [@devlin2018bert]. Copying is correct at those positions, so it is not what stops a blind copy rule: that is the job of the random-word branch, since a visible token at a selected position may be wrong, and the model must use context to tell. This is why @sec-nlp keeps all three corruption types in the mixture.
 :::

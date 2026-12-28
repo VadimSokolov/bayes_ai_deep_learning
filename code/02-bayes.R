@@ -2,7 +2,7 @@
 # Every R chunk of the chapter in book order, including the ones the book does not print. Chunks the book does not run are commented out.
 # Run from the book folder: Rscript code/02-bayes.R. Data are read from the data folder. Figures go to the graphics device (Rplots.pdf under Rscript).
 # Data: data/pres_polls.csv
-# Packages: dplyr, knitr, lattice, scales, usmap
+# Packages: dplyr, knitr, scales, usmap
 
 source("code/common.R")
 
@@ -18,8 +18,9 @@ print(N * p / (N * p + 1))
 
 # [fig-n-p]
 N <- seq(500, 10000, by = 250)
-plot(99 / N, N, xlab = "p", ylab = "N", type = "l", lwd = 3, col = "blue", xlim = c(0, 0.2), ylim = c(0, 10000), yaxt = "n")
-axis(2, at = seq(0, 10000, 2500))
+plot(99 / N, N, xlab = "Probability of the streak, p", ylab = "Prior odds of innocence, N",
+     type = "l", lwd = 2, xlim = c(0, 0.2), ylim = c(0, 10000), yaxt = "n")
+axis(2, at = seq(0, 10000, 2500), gap.axis = 0.1)
 
 # ---- Birds at a Feeder -----------------------------------------------------
 
@@ -50,8 +51,9 @@ elect2012 <- election.2012 %>%
   dplyr::summarise(R.pct = mean(GOP), O.pct = mean(Dem), EV = mean(EV)) %>%
   as.data.frame()
 
-knitr::kable(elect2012[1:5, ], longtable = TRUE)
-knitr::kable(elect2012[42:46, ], longtable = TRUE)
+# [tbl-state-polls]
+knitr::kable(elect2012[c(1:5, 42:46), ], row.names = FALSE,
+             col.names = c("State", "Romney (%)", "Obama (%)", "Electoral votes"))
 
 set.seed(66) # Lemieux
 rdirichlet <- function(n, alpha) {
@@ -82,7 +84,7 @@ rownames(win.probs) <- win.probs$state
 # [obama-map]
 library(usmap)
 plot_usmap(data = win.probs, values = "Obama") +
-  scale_fill_gradient(low = "white", high = "navy", name = "Obama Win Probability", label = scales::comma) + theme(legend.position = "right") + coord_sf(expand = FALSE)
+  scale_fill_gradient(low = "white", high = book_colors[4], name = "Obama Win Probability", label = scales::comma) + theme(legend.position = "right") + coord_sf(expand = FALSE)
 
 set.seed(87) # Crosby
 sim.election <- function(win.probs) {
@@ -95,22 +97,22 @@ oprob <- sum(sim.EV >= 270) / length(sim.EV)
 oprob
 
 # [fig-election-ev]
-library(lattice)
-# Lattice Graph
-densityplot(sim.EV,
-  plot.points = "rug", xlab = "Electoral Votes for Obama", ylim = c(0, 0.022),
-  panel = function(x, ...) {
-    panel.densityplot(x, ...)
-    panel.abline(v = 270)
-    panel.text(x = 270, y = 0.0205, "270 EV to Win", pos = 2, cex = 0.85)
-    panel.abline(v = 332)
-    panel.text(x = 332, y = 0.0205, "Actual: 332 EV", pos = 2, cex = 0.85)
-  }
-)
+hist(sim.EV, breaks = seq(min(sim.EV) - 2.5, max(sim.EV) + 5, by = 5), col = 3,
+     border = "white", main = "", xlab = "Electoral votes for Obama",
+     ylab = "Simulated elections", ylim = c(0, 1.2 * max(table(cut(sim.EV,
+       seq(min(sim.EV) - 2.5, max(sim.EV) + 5, by = 5))))))
+abline(v = c(270, 332), lty = c(1, 2), lwd = 2)
+text(c(270, 332), par("usr")[4], c("270 to win", "Actual: 332"), pos = 2, cex = 0.7, xpd = NA,
+     offset = 0.3)
 
 # ---- Bayes Home Diagnostics ------------------------------------------------
 
 # [fig-alarm]
-prior <- seq(0, .1, length.out = 200)
+prior <- seq(0, 0.01, length.out = 200)
 post <- prior / (prior + 0.001 * (1 - prior))
-plot(prior, post, type = "l", lwd = 3, col = "red", xlab = expression("prior" ~ P(b)), ylab = expression("posterior" ~ P(b ~ "|" ~ a)))
+plot(prior, post, type = "l", lwd = 2, xlab = expression("Prior probability of burglary" ~ P(b)),
+     ylab = expression("Posterior" ~ P(b ~ "|" ~ a)))
+pts <- c(0.0002, 0.001)
+val <- pts / (pts + 0.001 * (1 - pts))
+points(pts, val, pch = 19)
+text(pts, val, c("P(b) = 0.0002: 1/6", "P(b) = 0.001: 0.50"), pos = 4, cex = 0.7)

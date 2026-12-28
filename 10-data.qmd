@@ -1,8 +1,8 @@
 {{< include ./misc/common.qmd >}}
 
-> "*But invariably, simple models and a lot of data trump more elaborate models based on less data.*"---Alon Halevy, Peter Norvig, and Fernando Pereira, 2009
+> "*But invariably, simple models and a lot of data trump more elaborate models based on less data.*" (Alon Halevy, Peter Norvig, and Fernando Pereira, 2009)
 
-# Unreasonable Effectiveness of Data
+# Unreasonable Effectiveness of Data {#sec-data}
 
 Chapters in Part I developed a Bayesian language for uncertainty, learning, and decisions, including sequential decisions. We now shift emphasis from inference about parameters to prediction of future or unseen outcomes. This shift changes what matters: scalability, out-of-sample performance, and how representation choices influence generalization. One useful distinction for Part II is between pattern matching, understood broadly as function approximation, and statistical learning, where the emphasis remains on inference, uncertainty quantification, and the consequences of modeling assumptions. The next chapters use classical statistical models as stepping stones toward modern machine learning, while keeping uncertainty and decision-making as recurring themes rather than afterthoughts.
 
@@ -12,7 +12,7 @@ In the 18th and 19th centuries, data collection was often limited to manual meas
 
 ::: {#exm-boscovich}
 ## Boscovich and Shape of Earth
-The 18th century witnessed heated debates surrounding the Earth's precise shape. While the oblate spheroid model (flattened poles and bulging equator) held sway, inconsistencies in measurements across diverse regions fueled uncertainty about its exact dimensions. The French, based on extensive survey work by Cassini, maintained the prolate view while the English, based on gravitational theory of Newton (1687), maintained the oblate view.
+The 18th century witnessed heated debates surrounding the Earth's precise shape. While the oblate spheroid model (flattened poles and bulging equator) held sway, inconsistencies in measurements across diverse regions fueled uncertainty about its exact dimensions. Early in the century the French, based on extensive survey work by Cassini, maintained the prolate view while the English, based on gravitational theory of Newton (1687), maintained the oblate view.
 
 The determination of the exact figure of the earth would require very accurate measurements of the length of a degree of latitude at different latitudes. A statistical analysis of such measurements was given by Roger Boscovich (1711--1787), who used geodetic surveying principles. In collaboration with the English Jesuit Christopher Maire, between 1750 and 1752, he embarked on a bold project: measuring a meridian arc of about two degrees of latitude between Rome and Rimini. In 1755, they published "De litteraria expeditione per pontificiam ditionem" (On the Scientific Expedition through the Papal States) that contained results of their survey and its analysis. For more details about the work of Boscovich, see @altic2013exploring. @stigler1986history gives an introduction to the history of regression.
 
@@ -21,17 +21,18 @@ The data on meridian arcs used by Boscovich was essential for determining the sh
 #| label: tbl-boscovich-data
 #| tbl-cap: "The five meridian arcs of Boscovich: latitude of the arc in degrees, length of a degree of arc in toises, and the transformed latitude $10^4 \\sin^2\\theta$."
 d <- read.csv("data/boscovich.csv")
-knitr::kable(d, col.names = c("Location", "Latitude", "Arc length", "$10^4 \\sin^2\\theta$"))
+d$Latitude <- sprintf("%.2f", d$Latitude)
+knitr::kable(d, col.names = c("Location", "Latitude", "Arc length", "$10^4 \\sin^2\\theta$"), align = "lrrr")
 ```
 
 The arc length is measured in *toises*, a pre-metric unit of about 6.39 feet. The table shows that arc length tends to increase with latitude, and @fig-boscovich-pairs below shows that its relationship to $\sin^{2}\theta$ is approximately linear:
 $$
 \text{Arc Length} = \beta_0 +  \beta_1 \cdot 10^4 \sin^2 \theta
 $$
-where $\theta$ is the latitude. Here $\beta_0$ is the length of a degree of arc at the equator, and $10^4\beta_1$ is how much longer a degree of arc is at the pole. Boscovich faced a fundamental aggregation problem: how to distill five distinct, noisy measurements into single, optimal estimates for $\beta_0$ and $\beta_1$. His first attempt to answer this question involved calculating ten slopes for each pair of points and then averaging them. @tbl-boscovich-slopes shows the ten slopes.
+where $\theta$ is the latitude (the value 2987 for the Cape of Good Hope is the one in the historical table, although a latitude of 33.30 degrees gives 3014). Here $\beta_0$ is the length of a degree of arc at the equator, and $10^4\beta_1$ is how much longer a degree of arc is at the pole. Boscovich faced a fundamental aggregation problem: how to distill five distinct, noisy measurements into single, optimal estimates for $\beta_0$ and $\beta_1$. His first attempt to answer this question involved calculating ten slopes, one for each pair of points, and then averaging them. @tbl-boscovich-slopes shows the ten slopes.
 ```{r}
 #| label: tbl-boscovich-slopes
-#| tbl-cap: "Ten slopes for each pair of the five locations from the Boscovich data."
+#| tbl-cap: "Slopes of the ten lines through pairs of the five locations, in toises per unit of $10^4\\sin^2\\theta$."
 d <- read.csv("data/boscovich.csv")
 sl <- matrix(NA, 5, 5)
 for (i in 2:5) {
@@ -43,74 +44,79 @@ for (i in 2:5) {
 }
 rownames(sl) <- d$Location
 colnames(sl) <- d$Location
-old <- options(knitr.kable.NA = "")
-tab <- knitr::kable(sl[-1, -5], digits = 4)
-options(old)
-tab
+m <- sl[-1, -5]
+tab <- ifelse(m < 0, sprintf("$-%.4f$", -m), sprintf("%.4f", m))
+tab[is.na(m)] <- ""
+dimnames(tab) <- dimnames(m)
+knitr::kable(tab, align = "rrrr")
 ```
 
 ```{r}
 #| label: fig-boscovich-pairs
 #| fig-cap: "The five measurements of Boscovich and the ten lines through pairs of them, one for each slope in the table."
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57800), xlim = c(-30, 8590))
-text(d$sin2Latitude, d$ArcLength, labels = d$Location, pos = c(3, 3, 1, 1, 2), offset = 0.6, cex = 0.7)
+plot(d$sin2Latitude, d$ArcLength, type = "n", yaxt = "n", ylab = "Arc length (toises)", xlab = expression("Transformed latitude, " * 10^4 ~ sin^2 ~ theta), ylim = c(56700, 57800), xlim = c(-30, 8590))
+axis(2, at = seq(56800, 57600, 400))
 for (i in 1:4) {
     for (j in (i + 1):5) {
         slope <- (d$ArcLength[i] - d$ArcLength[j]) / (d$sin2Latitude[i] - d$sin2Latitude[j])
         intercept <- d$ArcLength[i] - slope * d$sin2Latitude[i]
-        abline(a = intercept, b = slope, col = 2, lwd = 0.8, lty = 2)
+        abline(a = intercept, b = slope, col = "grey50", lwd = 0.8, lty = 2)
     }
 }
+points(d$sin2Latitude, d$ArcLength, pch = 16)
+text(d$sin2Latitude, d$ArcLength, labels = d$Location, pos = c(3, 3, 1, 1, 2), offset = c(0.6, 0.6, 0.6, 1.2, 0.6), cex = 0.7)
 ```
 
-@fig-boscovich-pairs draws the ten lines. The average of the ten slopes is 0.0667. Notice the slope between Cape of Good Hope and Rome is negative. This is probably due to measurement error. Boscovich then calculated an average after removing this outlier. The average of the remaining nine slopes is 0.078. In both cases, he used the length of the arc at Quito as an estimate of the intercept $\beta_0$. @fig-Boscovich-1 shows the line with the average of the ten slopes. @fig-Boscovich-2 is the same plot but with the modern least squares line.
+@fig-boscovich-pairs draws the ten lines. The average of the ten slopes is 0.0667. Notice the slope between Cape of Good Hope and Rome is negative. This is probably due to measurement error. Without this slope, the average of the remaining nine is 0.078. In both cases, the length of the arc at Quito serves as the estimate of the intercept $\beta_0$. @fig-Boscovich-1 shows the line with the average of the ten slopes. @fig-Boscovich-2 is the same plot but with the modern least squares line (solid), and the first line kept dashed for comparison.
 ```{r}
 #| layout-ncol: 2
 #| fig-width: 2.6
 #| fig-height: 1.8
 #| label: fig-Boscovich
-#| fig-cap: Comparison of Boscovich's first attempt to estimate the parameters and the modern least squares approach.
+#| fig-cap: "Arc length against transformed latitude: Boscovich's first estimate, the line through Quito with the average of the ten slopes (dashed), and the modern least squares line (solid)."
 #| fig-subcap:
-#|   - "Boscovich's first attempt to estimate the parameters"
-#|   - "Modern least squares approach"
+#|   - "Average of the ten slopes"
+#|   - "Least squares"
 d <- read.csv("data/boscovich.csv")
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
-abline(56751, 0.06670097, lwd = 3, col = "red")
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
-abline(lm(ArcLength ~ sin2Latitude, data = d), lwd = 3, col = "red")
+plot(d$sin2Latitude, d$ArcLength, ylab = "Arc length (toises)", xlab = expression(10^4 ~ sin^2 ~ theta), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
+abline(56751, 0.06670097, lwd = 2, lty = 2)
+plot(d$sin2Latitude, d$ArcLength, ylab = "Arc length (toises)", xlab = expression(10^4 ~ sin^2 ~ theta), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
+abline(lm(ArcLength ~ sin2Latitude, data = d), lwd = 2)
+abline(56751, 0.06670097, lwd = 2, lty = 2)
+legend("topleft", c("Least squares", "Average slope"), lty = c(1, 2), lwd = 2)
 ```
 
-Averaging the pairwise slopes is a reasonable approach. However, Boscovich was not satisfied with it and sought a method that would minimize the sum of the absolute deviations between the data points and the fitted curve, subject to the deviations summing to zero. Two years later, he developed a technique called *least absolute deviations* that anticipated later work on robust regression. Unlike the later least squares approach, this method minimized absolute differences, making it particularly effective in handling measurement errors and outliers.
+Averaging the pairwise slopes is a reasonable approach. However, Boscovich was not satisfied with it and sought a method that would minimize the sum of the absolute deviations between the data points and the fitted curve, subject to the deviations summing to zero. Two years later, he developed a technique called *least absolute deviations* that anticipated later work on robust regression. Unlike the later least squares approach, this method minimized absolute differences. Without the condition that the deviations sum to zero, this is median regression, which is much less sensitive to outliers than least squares. With the condition, the line must pass through the mean point of the data, and one bad arc can still move it arbitrarily far.
 
-The positive slope means that a degree of arc grows with latitude, as the oblate spheroid predicted by Newton's theory of gravitation requires. What the data decide is the size of the flattening, which is governed by the slope $\beta_1$, and whether a single ellipsoid fits all the arcs.
+The positive slope means that a degree of arc grows with latitude, as the oblate spheroid predicted by Newton's theory of gravitation requires. What the data decide is the size of the flattening, which the slope $\beta_1$ governs, and whether one ellipsoid fits all the arcs.
 
 :::
 
-Motivated by the analysis of the orbits of comets and by determining the shape of the Earth, in 1805 Adrien-Marie Legendre (1752--1833) published the first clear and concise explanation of the least squares method in his book "Nouvelles méthodes pour la détermination des orbites des comètes." The method of least squares is a powerful statistical technique used today to fit a mathematical model to a set of data points. Its goal is to find the best-fitting curve that minimizes the sum of the squared distances (also known as residuals) between the curve and the actual data points. Compared to the approach proposed by Boscovich, the least squares method is less robust to measurement errors and inconsistencies. However, from a computational point of view, it is more efficient and various algorithms exist for efficient calculation of curve parameters. This computational efficiency is important for modern data analysis, where datasets can be massive and complex.
+Motivated by the analysis of the orbits of comets and by determining the shape of the Earth, in 1805 Adrien-Marie Legendre (1752--1833) published the first clear and concise explanation of the least squares method in his book "Nouvelles méthodes pour la détermination des orbites des comètes." The method of least squares is a powerful statistical technique used today to fit a mathematical model to a set of data points. Its goal is to find the best-fitting curve that minimizes the sum of the squared vertical distances (known as residuals) between the curve and the actual data points. Compared to the minimization of absolute deviations, the least squares method is less robust to outliers. However, from a computational point of view, it is more efficient and various algorithms exist for efficient calculation of curve parameters. This computational efficiency is important for modern data analysis, where datasets can be massive and complex.
 
 Legendre's presentation included the procedure for computing the coefficients, though he offered no probabilistic justification or proof of optimality (which Gauss and Laplace would supply later). This clear exposition helped establish the credibility and legitimacy of the method, paving the way for its wider acceptance and application. Carl Friedrich Gauss (1777--1855) also contributed significantly to the development of the least squares method. While evidence suggests Gauss used the least squares method as early as 1795, his formal publication came later than Legendre's, in 1809 (see @stigler1981gauss for the priority dispute). Despite the delay in publication, Gauss independently discovered the method and applied it to various problems, including celestial mechanics and geodesy. He developed efficient computational methods for implementing the least squares method, making it accessible for practical use by scientists and engineers. While Legendre's exposition and early publication brought the least squares method to the forefront, Gauss's independent discovery and theoretical development were equally important in establishing the method.
 
-Another French polymath Pierre-Simon Laplace (1749--1827) extended the methods of Boscovich and showed that the curve fitting problem could be solved by ordering the candidate slopes and finding the weighted median. Besides that, Laplace made fundamental contributions to probability theory, developing the Bayesian approach to inference. Most of Laplace's work was in the field of celestial mechanics, where he used data from astronomical observations to develop mathematical models and equations describing the gravitational interactions between celestial bodies. His analytical methods and use of observational data were pioneering in the field of celestial mechanics.
+The French polymath Pierre-Simon Laplace (1749--1827) extended the methods of Boscovich and showed that the curve fitting problem could be solved by ordering the candidate slopes and finding the weighted median. Besides that, Laplace made fundamental contributions to probability theory, developing the Bayesian approach to inference. Most of Laplace's work was in the field of celestial mechanics, where he used data from astronomical observations to develop mathematical models and equations describing the gravitational interactions between celestial bodies. His analytical methods and use of observational data were pioneering in the field of celestial mechanics.
 
-Boscovich used what we call today a linear regression analysis. This type of analysis relies on the assumption that the relationship between the independent (sine squared of the latitude) and dependent (arc length) variables is linear. Francis Galton was the person who coined the term "regression" in the context of statistics. One of the phenomena he studied was the relationship between the heights of parents and their children. He found that the heights of children tended to regress towards the average height of the population, which led him to use the term "regression" to describe this phenomenon. Galton promoted a data-driven approach to research that continues to shape statistical practice today. Furthermore, he popularized the use of percentiles, which express the proportion of a population below a certain value.
+Boscovich used what we call today a linear regression analysis. This type of analysis relies on the assumption that the relationship between the independent (sine squared of the latitude) and dependent (arc length) variables is linear. Francis Galton was the person who coined the term "regression" in the context of statistics. One of the phenomena he studied was the relationship between the heights of parents and their children. He found that the heights of children tended to regress towards the average height of the population, which led him to use the term "regression" to describe this phenomenon. Galton promoted a data-driven approach to research that continues to shape statistical practice today. Furthermore, he popularized the use of percentiles, the values below which given percentages of a population fall.
 
 Galton used regression analysis to show that the offspring of exceptionally large or small seed sizes of sweet peas tended to be closer to the average size. He also used it for family studies of the inheritance of traits such as height.
 
-While Galton used data to understand heredity and regression to the mean in biological systems, modern applications leverage the same principles at a scale and speed he could scarcely have imagined. The evolution of statistical methods, from Boscovich's manual calculations to Galton's regression, has culminated in systems that perform such optimizations at enormous scale. In high-stakes environments, the "unreasonable effectiveness of data" transforms from a tool for scientific discovery into a competitive necessity.
+While Galton used data to understand heredity and regression to the mean in biological systems, modern applications leverage the same principles at a scale and speed he could scarcely have imagined. The evolution of statistical methods, from Boscovich's manual calculations to Galton's regression, has culminated in systems that perform such optimizations at enormous scale. In high-stakes environments, the "unreasonable effectiveness of data" [@halevy2009unreasonable] transforms from a tool for scientific discovery into a competitive necessity.
 
 ::: {#exm-formula-one}
 ## Formula One: Data at 200 mph
 
-Formula One represents the pinnacle of this transformation, where data and algorithms increasingly shape race strategy. As detailed in [Artificial Intelligence in Formula 1](https://iaidl.org/2019/10/21/artificial-intelligence-in-formula-1-strategy-part-1-2-iaidl/), modern F1 cars are essentially rolling data centers. With 300 sensors per car generating millions of data points over a 200-mile race, teams must optimize pit stops and tire strategy in real time.
+Formula One represents the pinnacle of this transformation, where data and algorithms increasingly shape race strategy. As detailed in the article ["Artificial Intelligence in Formula 1 Strategy"](https://iaidl.org/2019/10/21/artificial-intelligence-in-formula-1-strategy-part-1-2-iaidl/) (iaidl.org, October 2019), modern F1 cars are essentially rolling data centers. With 300 sensors per car generating millions of data points over a 200-mile race, teams must optimize pit stops and tire strategy in real time.
 
-The key innovation is moving from pre-race strategy planning to in-race dynamic optimization using cloud computing platforms like AWS. Teams run Monte Carlo simulations of all cars and traffic situations to continuously update their strategy recommendations, dynamically optimizing pit stops and tire selection in response to unfolding race conditions. The best strategy can vary dramatically from moment to moment during a race. As [CNBC reports](https://www.cnbc.com/2024/10/28/f1-championships-are-increasingly-being-decided-by-tech.html), this rests on real-time processing of data from hundreds of sensors per car, on machine learning models of tire degradation, fuel consumption, and competitor behavior, and on thousands of simulations run in the cloud during the race.
+The key innovation is moving from pre-race strategy planning to in-race dynamic optimization using cloud computing platforms like AWS. Teams run Monte Carlo simulations of all cars and traffic situations to continuously update their strategy recommendations, dynamically optimizing pit stops and tire selection in response to unfolding race conditions. The best strategy can vary dramatically from moment to moment during a race. As [CNBC reported on 28 October 2024](https://www.cnbc.com/2024/10/28/f1-championships-are-increasingly-being-decided-by-tech.html), this rests on real-time processing of data from hundreds of sensors per car, on machine learning models of tire degradation, fuel consumption, and competitor behavior, and on thousands of simulations run in the cloud during the race.
 :::
 
 The Formula One example illustrates the power of data *quantity* and *velocity*: millions of data points processed instantly to optimize a single objective. However, the effectiveness of data depends just as heavily on how it is *aggregated*. Having massive amounts of data is useless if the method of combination introduces bias or fails to extract the signal. This brings us to a fundamental paradox in data science: aggregating judgments can lead to either supernatural accuracy or catastrophic delusion.
 
 ## The Wisdom and Madness of Crowds
 
-*"Men, it has been well said, think in herds; it will be seen that they go mad in herds, while they only recover their senses slowly, and one by one."* This observation comes from Charles Mackay's 1841 work *Extraordinary Popular Delusions and the Madness of Crowds*, one of the earliest systematic examinations of collective human behavior. Yet just sixty-six years later, Francis Galton would document the opposite phenomenon: a crowd of nearly 800 people accurately estimating the weight of an ox to within 1% of its true value. How can crowds be both mad and wise? And what does this duality tell us about aggregating data and building intelligent systems?
+*"Men, it has been well said, think in herds; it will be seen that they go mad in herds, while they only recover their senses slowly, and one by one."* This observation comes from Charles Mackay's *Extraordinary Popular Delusions and the Madness of Crowds*, first published in 1841, one of the earliest systematic examinations of collective human behavior. Yet just sixty-six years later, Francis Galton would document the opposite phenomenon: a crowd of nearly 800 people accurately estimating the weight of an ox to within 1% of its true value. How can crowds be both mad and wise? And what does this duality tell us about aggregating data and building intelligent systems?
 
 The tension between collective wisdom and collective madness cuts to the heart of modern data science and artificial intelligence. When we combine multiple predictions, aggregate diverse data sources, or build ensemble models, we implicitly trust in the wisdom of aggregation. Yet history, from the Dutch tulip mania of 1637 to the dot-com bubble of the late 1990s, reminds us that crowds can be spectacularly, catastrophically wrong. Understanding when and why crowds exhibit wisdom versus madness has direct implications for how we design AI systems, interpret market prices, and aggregate human judgment.
 
@@ -118,7 +124,7 @@ The tension between collective wisdom and collective madness cuts to the heart o
 
 Charles Mackay's *Extraordinary Popular Delusions and the Madness of Crowds* [@mackay1841extraordinary] chronicled three major categories of collective folly: economic manias, alchemical and prophetic delusions, and the social dynamics of witch hunts and fortune-telling. His most enduring contribution lies in documenting economic bubbles, particularly three spectacular episodes from the 17th and 18th centuries.
 
-The Dutch tulip mania of 1636--1637 represents perhaps the purest example of speculative madness. At the height of the mania, single tulip bulbs sold for more than ten times the annual income of a skilled craftsman. A *Semper Augustus* bulb reportedly sold for 6,000 florins, enough to purchase one of the grandest houses on the most fashionable canal in Amsterdam. The market wasn't driven by the intrinsic value of tulips or even their aesthetic beauty, but by the expectation that prices would continue rising. When the bubble inevitably collapsed in February 1637, fortunes vanished overnight, leaving behind ruined merchants and a cautionary tale about the dangers of collective speculation.
+The Dutch tulip mania of 1636--1637 represents perhaps the purest example of speculative madness. At the height of the mania, single tulip bulbs sold for more than ten times the annual income of a skilled craftsman. By Mackay's account, a *Semper Augustus* bulb was thought to be very cheap at 5,500 florins. The market wasn't driven by the intrinsic value of tulips or even their aesthetic beauty, but by the expectation that prices would continue rising. When the bubble inevitably collapsed in February 1637, fortunes vanished overnight, leaving behind ruined merchants and a cautionary tale about the dangers of collective speculation.
 
 The South Sea Bubble of 1720 in England followed a similar trajectory but on a larger scale. The South Sea Company, granted a monopoly on trade with South America, saw its stock price rise from about £126 in January to a peak of £950 in July (@fig-south-sea-prices; Gregorian dates), despite generating minimal actual revenue from trade. The company's success spawned a wave of similarly dubious ventures, including companies "for carrying on an undertaking of great advantage, but nobody to know what it is." When confidence finally broke, many investors lost heavily, among them Isaac Newton, who is said to have answered, when asked about the continuing rise of the stock, that he could not calculate the madness of the people [@odlyzko2019newton].
 
@@ -136,7 +142,7 @@ While modern historians have questioned some of Mackay's details (the tulip mani
 
 ### Galton's Ox: The Wisdom of Aggregation
 
-Francis Galton, whom we met earlier pioneering regression, approached crowd behavior from a different angle. In 1906, he attended a livestock fair in Plymouth where nearly 800 people paid sixpence each to guess the dressed weight of an ox. The crowd included expert butchers and farmers as well as complete novices. After the competition, Galton obtained all the tickets and analyzed the distribution of guesses [@galton1907vox].
+Francis Galton, whom we met earlier pioneering regression, approached crowd behavior from a different angle. In 1906, he attended a livestock fair in Plymouth where nearly 800 people paid sixpence each to guess the dressed weight of an ox. The crowd included expert butchers and farmers as well as complete novices. After the competition, Galton borrowed all the tickets [@galton1908memories] and analyzed the distribution of guesses [@galton1907vox].
 
 The ox weighed 1,198 pounds when dressed. The median estimate from the crowd: 1,207 pounds, an error of less than 1%, or just 9 pounds. This accuracy led Galton to conclude that the result was "more creditable to the trustworthiness of a democratic judgment than might have been expected."
 
@@ -162,7 +168,7 @@ If Galton showed how aggregation creates wisdom, Heaton and Polson's 2012 paper 
 
 Suppose an asset can default or not default. Smart money knows the true default probability is 70%, while dumb money believes it's only 10%. If dumb money constitutes 45% of the market, they'll bet heavily against default, placing 45% of total market capital on "no default." Smart money, knowing default is more likely, bets the remaining 55% on default. The equilibrium price for "default" becomes 0.55, simply the proportion betting on that outcome, which underestimates the true 70% probability.
 
-This creates systematic inefficiency. Dumb money consistently loses because they bet at unfavorable odds, while smart money earns predictable profits. Yet the market doesn't naturally correct this imbalance. Smart money can't arbitrage away all the mispricing because they have limited capital and betting against a bubble is fraught with risk; as the famous saying goes, "the market can remain irrational longer than you can remain solvent." The inefficiency persists. The central question is then *Can dumb money learn from market prices that they are the dumb money?*
+This creates systematic inefficiency. Dumb money loses on average because they bet at unfavorable odds, while smart money earns a positive expected profit. Yet the market doesn't naturally correct this imbalance. Smart money can't arbitrage away all the mispricing because they have limited capital and betting against a bubble is fraught with risk; as the famous saying goes, "the market can remain irrational longer than you can remain solvent." The inefficiency persists. The central question is then *Can dumb money learn from market prices that they are the dumb money?*
 
 This proves surprisingly difficult due to the *identification problem*. When a trader observes a market price, they see the aggregate result of all bets, but they cannot inherently distinguish their own contribution from the "smart" contribution.
 

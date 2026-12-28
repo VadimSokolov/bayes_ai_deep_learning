@@ -62,22 +62,20 @@ a) With prices $0.50, 0.35, 0.15$, the sum is $\sum_i P(A_i) = 1.00$. By part (c
  
 A credit card company collects data on $10{,}000$ users. The data contained two variables: an indicator of the customer status: whether they are in default (`def` = 1) or if they are current with their payments (`def` = 0). Moreover, they have a measure of their loan balance relative to income with three categories: a low balance (`bal`=1), medium (`bal`=2), and high (`bal`=3). The data are given in the following table:
 
-  ----- ------- -----
-          def   
-   bal     0      1
-    1    8,940   64
-    2     651    136
-    3     76     133
-  ----- ------- -----
+| `bal` | `def` = 0 | `def` = 1 |
+|:-----:|----------:|----------:|
+|   1   |     8,940 |        64 |
+|   2   |       651 |       136 |
+|   3   |        76 |       133 |
 
 a) Compute the marginal distribution of customer status
-b) What is the conditional distribution of bal given `def` = 1
+b) What is the conditional distribution of `bal` given `def` = 1?
 c) Make a prediction for the status of a customer with a high balance
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**: 
 
-a) The marginal distribution of customer status is given by the sum of the rows of the table. 
+a) The marginal distribution of customer status is given by the column sums of the table, divided by $10{,}000$. 
 ```{r}
 d = data.frame(def0=c(8940,651,76),def1=c(64,136,133),row.names = c("bal1","bal2","bal3"))
 apply(d,2,sum)/10000
@@ -105,10 +103,10 @@ Person with high balance has 64% chance of being in default, while a person with
 
 ::: {#exr-}
 ## Marginal
-The table below is taken from the Hoff text and shows the joint distribution of occupations taken from a 1983 study of social mobility by @logan1983multivariate. Each cell is P(father's occupation, son's occupation).
+The table below is taken from @hoff2009first and shows the joint distribution of occupations from a 1983 study of social mobility by @logan1983multivariate. Each cell is P(father's occupation, son's occupation).
 ```{r}
 d = data.frame(farm = c(0.018,0.002,0.001,0.001,0.001),operatives=c(0.035,0.112,0.066,0.018,0.029),craftsman=c(0.031,0.064,0.094,0.019,0.032),sales=c(0.008,0.032,0.032,0.010,0.043),professional=c(0.018,0.069,0.084,0.051,0.130), row.names = c("farm","operative","craftsman","sales","professional"))
-d %>% knitr::kable()
+d %>% knitr::kable(digits = 3, caption = "Joint distribution of father's occupation (rows) and son's occupation (columns).")
 ```
 
 
@@ -139,8 +137,10 @@ d[,"farm"]/sum(d[,"farm"])
 ```
 e) 
 ```{r}
+#| fig-cap: "Occupation of the son of a farmer and of the father of a farmer."
 dd = data.frame(son=as.double(d["farm",]/sum(d["farm",])),father=as.double(d[,"farm"]/sum(d[,"farm"])))
-barplot(height = t(as.matrix(dd)),beside=TRUE,legend=TRUE, col = c("lightblue", "coral"))
+barplot(height = t(as.matrix(dd)), beside = TRUE, names.arg = rownames(d), ylab = "Probability", col = c("grey80", "grey30"),
+        legend.text = c("Son, given farmer father", "Father, given farmer son"), ylim = c(0, 0.85), args.legend = list(x = "topright", bty = "n", cex = 0.65))
 ```
 The bar chart shows the son's occupation given a farmer father and the father's occupation given a farmer son. The striking feature is the decline of farming in the marginal distributions: $0.110$ of the fathers and $0.023$ of the sons are farmers, while professionals rise from $0.235$ to $0.352$. From Part d, we see that of the sons who are farmers, 78% had fathers who are farmers. On the other hand, Part c shows that only 16% of the fathers who farmed produced sons who farmed. This is higher than the 2.3% of sons in the general population who became farmers, showing that sons of farmers went into farming at a rate higher than the general population of the study. However, most of the sons of farmers went into another profession. There was a great deal of movement out of farming and very little movement into farming from the fathers' to the sons' generation.
 
@@ -163,7 +163,7 @@ Netflix surveyed the general population as to the number of hours per week that 
 Calculate the following probabilities:
 
 a) Given that you spend $4$ to $6$ hours a week watching movies, what's the probability that you are a teenager?
-a) What is the marginal distribution of hours spent watching movies.
+a) What is the marginal distribution of hours spent watching movies?
 a) Are hours spent watching Netflix movies independent of age?
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -196,17 +196,16 @@ The following probability table relates $Y$, the number of TV shows
 watched by the typical student in an evening, to the number of drinks $X$
 consumed.
 
-        Y                  
-  --- ------ ------ ------ ------
-   X    0      1      2      3
-   0   0.07   0.09   0.06   0.01
-   1   0.07   0.06   0.07   0.01
-   2   0.06   0.07   0.14   0.03
-   3   0.02   0.04   0.16   0.04
+|       | $Y=0$ | $Y=1$ | $Y=2$ | $Y=3$ |
+|:-----:|:-----:|:-----:|:-----:|:-----:|
+| $X=0$ | 0.07  | 0.09  | 0.06  | 0.01  |
+| $X=1$ | 0.07  | 0.06  | 0.07  | 0.01  |
+| $X=2$ | 0.06  | 0.07  | 0.14  | 0.03  |
+| $X=3$ | 0.02  | 0.04  | 0.16  | 0.04  |
   
 a) What is the probability that a student has more than two drinks in
     an evening?
-a) What is the probability that a student drink more than the number of
+a) What is the probability that a student drinks more than the number of
     TV shows they watch?
 a) What's the conditional distribution of the number of TV shows
     watched given they consume $3$ drinks?
@@ -237,7 +236,7 @@ Shipments from an online retailer take between 1 and 7 days to arrive, depending
 a) Fill in the above probability table.
 a) What is the conditional probability of a delivery arriving on day
     four given that it did not arrive in the first three days? (Hint:
-    find $P(X = 4 \mid X >= 4)$)
+    find $P(X = 4 \mid X \ge 4)$)
 
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -266,10 +265,10 @@ $$
 
 A cable television company has $10000$ subscribers in a suburban community. The company offers two premium channels, HBO and Showtime. Suppose $2750$ subscribers receive HBO and $2050$ receive Showtime and $6200$ do not receive any premium channel.
 
-a) What is the probability that a randomly selected subscriber receives both HBO and Showtime.
-a) What is the probability that a randomly selected subscriber receives HBO but not Showtime.
+a) What is the probability that a randomly selected subscriber receives both HBO and Showtime?
+a) What is the probability that a randomly selected subscriber receives HBO but not Showtime?
 
-You now obtain a new dataset, categorized by gender, on the proportions of people who watch HBO and Showtime given below
+You now obtain a new dataset on people who receive exactly one of the two channels, with the proportions by gender given below:
 
 | Cable    | Female | Male |
 | :------- | :----- | :--- |
@@ -303,19 +302,18 @@ The following probability table describes the daily sales volume, $X$,
 in thousands of dollars for a salesperson for the number of years $Y$ of
 sales experience for a particular company.
 
-         Y                  
-  ---- ------ ------ ------ ------
-   X     1      2      3      4
-   10   0.14   0.03   0.03    0
-   20   0.05   0.10   0.12   0.07
-   30   0.10   0.06   0.25   0.05
+|        | $Y=1$ | $Y=2$ | $Y=3$ | $Y=4$ |
+|:------:|:-----:|:-----:|:-----:|:-----:|
+| $X=10$ | 0.14  | 0.03  | 0.03  |   0   |
+| $X=20$ | 0.05  | 0.10  | 0.12  | 0.07  |
+| $X=30$ | 0.10  | 0.06  | 0.25  | 0.05  |
 
 a) Verify that this is a legal probability table.
 a) What is the probability of at least two years of experience?
 a) Calculate the mean daily sales volume
 a) Given a salesperson has three years of experience, calculate the mean
     daily sales volume.
-a) A salesperson is paid \$1000 per week plus 2% of total sales. What
+a) A salesperson works 5 days a week and is paid \$1000 per week plus 2% of total sales. What
     is the expected compensation for a salesperson?
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -327,7 +325,7 @@ a) $P(Y\geq 2)=0.19+0.40+0.12=0.71$
 a) $E(X) = 10 \times 0.20 + 20 \times 0.34 + 30 \times 0.46 = 22.6$,
     that is \$22,600
 a) First, the conditional probability distribution $p( X\mid Y)$ is given by, $0.03 /0.4 , 0.12/0.4 , 0.25/0.4$. Hence $E(X\mid Y=3)=10\times 0.075+20\times 0.3+30\times 0.625=25.5,$ that is \$25,500
-a) Assuming a 5-day workweek, $E(Comp)=1000+0.02E(X_{1}+X_{2}+X_{3}+X_{4}+X_{5})=1000+0.02\cdot 5\cdot E(X)=1000+0.02\cdot 5\cdot 22600=\$3{,}260$. With a 7-day week, $E(Comp)=1000+0.02\cdot 7\cdot 22600=\$4{,}164$
+a) With 5 working days a week, $E(Comp)=1000+0.02E(X_{1}+X_{2}+X_{3}+X_{4}+X_{5})=1000+0.02\cdot 5\cdot E(X)=1000+0.02\cdot 5\cdot 22600=\$3{,}260$.
 :::
 :::
 
@@ -336,13 +334,12 @@ a) Assuming a 5-day workweek, $E(Comp)=1000+0.02E(X_{1}+X_{2}+X_{3}+X_{4}+X_{5})
 
 A super market carried out a survey and found the following
 probabilities for people who buy generic products depending on whether
-they visit the store frequently or not
+they visit the store frequently or not:
 
-                Purchase Generic             
-  ------------ ------------------ ---------- -------
-     Visit           Often         Sometime   Never
-    Frequent          0.10           0.50     0.17
-   Infrequent         0.03           0.05     0.15
+| Visits     | Buys often | Buys sometimes | Never buys |
+|:-----------|:----------:|:--------------:|:----------:|
+| Frequent   |    0.10    |      0.50      |    0.17    |
+| Infrequent |    0.03    |      0.05      |    0.15    |
 
 a) What is the probability that a customer never buys generics?
 a) What is the probability that a customer often purchases generic?
@@ -402,7 +399,7 @@ $$
 ::: {#exr-}
 ## Probability and Combinations
 
-In 2006, the St. Louis Cardinals and the Detroit Tigers played for the World Series. The two teams play seven games, and the first team to win four games wins the world series.
+In 2006, the St. Louis Cardinals and the Detroit Tigers played for the World Series. The two teams play up to seven games, and the first team to win four games wins the World Series.
 
 The Cardinals were leading the series 3--1. Given that each game is independent of another and that the probability of the Cardinals winning any single game is 0.55, what's the probability that they would go on to win the World Series?
 
@@ -446,7 +443,7 @@ The Powerball lottery is open to participants across several states. When enteri
 a) Show that the odds of winning the Powerball Jackpot are 1 in 175,223,510.
 a) Show that the odds of winning the \$1 million are 1 in 5,153,632.
 
-On February 18, 2006, the Jackpot reached \$365 million. Assuming that you will either win the Jackpot or the \$1 million prize, what's your expected value of winning?
+The Powerball Jackpot of February 18, 2006 reached \$365 million (the rules then were different: 5 numbers from 55 and a powerball from 42). Using this amount with the odds above, and assuming that you will either win the Jackpot or the \$1 million prize, what's your expected value of winning?
 
 Mega Millions is a similar lottery where you pick 5 balls out of 56 and a powerball from 46. Show that the odds of winning Mega Millions are lower than the Powerball lottery. On March 30, 2012, the Jackpot reached \$656 million. Is your expected value higher or lower than that calculated for the Powerball lottery?
 
@@ -548,7 +545,7 @@ a) Fill in the blanks in the following joint probability table
 
 
 b) What is the probability that someone who watches a financial TV program read a publication oriented towards finance?
-c) What is the probability that someone who reads a finance publication watches a financial TV program.
+c) What is the probability that someone who reads a finance publication watches a financial TV program?
 d) Why aren't the answers to the above questions equal?
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -783,10 +780,10 @@ pbinom(10,120,0.0478,lower.tail = FALSE) #0.02914742
 ::: {#exr-}
 ## Chinese Stock Market
 
-On August 24th, 2015, Chinese equities ended down $- 8.5$% (Black Monday). In the last $25$ years, the average is $0.09$% with a volatility of $2.6$%, and $56$% time close within one standard deviation. SP500, average is $0.03$% with a volatility of $1.1$%. $74$% time close within one standard deviation
+On August 24th, 2015, Chinese equities ended down $- 8.5$% (Black Monday). In the last $25$ years, the average daily return is $0.09$% with a volatility of $2.6$%, and $56$% of the days close within one standard deviation of the average. For the S&P 500, the average is $0.03$% with a volatility of $1.1$%, and $74$% of the days close within one standard deviation.
 
 
-![Economist article, August 2015.](fig/stock-monday.png){width="30%"}
+![Returns of four stock indexes on Black Monday, August 24, 2015, in standard deviations away from the average daily return. Source: The Economist, August 2015.](fig/diagrams/01-prob-black-monday.png){width=73% fig-alt="Bar chart: FTSE 100 about 4.2 standard deviations, S&P 500 about 3.4, Shanghai Composite about 3.2, Nikkei 225 about 3.0"}
 
 Assuming a normal model for daily returns in each market:
 
@@ -814,14 +811,14 @@ pnorm(1) - pnorm(-1)
 ```
 China's observed frequency ($56$%) is well below this theoretical value, while the S&P $500$'s ($74$%) is somewhat above it.
 
-a) Neither market matches the normal model exactly, but the mismatch is far more dramatic for China. Fat tails alone would put more than $68.3$% of days within one standard deviation, as for the S&P $500$'s $74$%. China's $56$% together with a crash far out in the tail points to a volatility that is not constant over time, so that a single standard deviation fits poorly. The $-8.5$% crash, essentially "impossible" under the fitted normal model ($p\approx 0.0005$), is a symptom of this behavior rather than evidence that the mean and volatility were mis-estimated. The S&P $500$'s $74$% is closer to the $68.3$% benchmark (by $5.7$ points against $12.3$), so its daily returns are comparatively better approximated by a normal distribution, though still not perfectly so.
+a) Neither market matches the normal model exactly, but the mismatch is far more dramatic for China. Fat tails or a volatility that changes over time would put more than $68.3$% of days within one standard deviation, as for the S&P $500$'s $74$%. China's $56$% goes the other way, so neither of them explains it: the normal model misses the center of the distribution. The $-8.5$% crash alone says little against the normal model: with $p\approx 0.0005$ it expects about three such days in $25$ years. The S&P $500$'s $74$% is closer to the $68.3$% benchmark (by $5.7$ points against $12.3$), so its daily returns are comparatively better approximated by a normal distribution, though still not perfectly so.
 :::
 :::
 
 ::: {#exr-}
 ## Body Weight
 
-Suppose that your model for weight $X$: Normal distribution with mean $190$ lbs and variance $100$ lbs. The problem is to identify the proportion of people have weights over 200 lbs?
+Suppose that your model for weight $X$: Normal distribution with mean $190$ lbs and variance $100$ lbs$^2$. What proportion of people have weights over 200 lbs?
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -880,10 +877,10 @@ So $P(r>3)\approx 0.0034$. The two probabilities would be identical if $\mu=0$; 
 
 Suppose you have a portfolio that is invested with a weight of 75% in the U.S. and 25% in HK. You take a sample of 10 years, or 120 months, of historical means, standard deviations, and correlations for U.S. and Hong Kong stock market returns. Given this information, compute the mean and standard deviation of the returns on your portfolio.
 
-            N     MEAN    STDEV      
------------ ----- -------- -------- -- --
-Hong Kong    120   0.0170   0.0751     
-US           120   0.0115   0.0330     
+              N       MEAN       STDEV
+----------- ----- ---------- ----------
+Hong Kong     120     0.0170     0.0751
+US            120     0.0115     0.0330
 
 Correlation = 0.3
 
@@ -1071,11 +1068,11 @@ Given the information that the expected fraction of random clickers is 0.3, $$P(
 $$
 P(Yes \mid RC) = P(No \mid RC) = 0.5
 $$ 
-By the survey results, we know the proportion response of "Yes\" and "No\". 
+By the survey results, we know the proportion response of "Yes" and "No". 
 $$
 P(Yes) = 0.65 \mbox{ and } P(No) = 0.35
 $$ 
-Therefore, the probability that a truthful clicker answer "Yes\" is, 
+Therefore, the probability that a truthful clicker answer "Yes" is, 
 $$
 \begin{aligned}         
 P(Yes \mid TC) &=& \frac{P(Yes)-P(Yes \mid RC)*P(RC)}{P(TC)} \\         
@@ -1094,7 +1091,7 @@ a) If the sample covariance between two variables is one, then there must be a s
 a) If the sample covariance between two variables is zero, then the variables are independent.
 a) If $X$ and $Y$ are independent random variables, then $Var(2X-Y)= 2 Var(X)-Var(Y)$.
 a) The sample variance is unaffected by outlying observations.
-a) Suppose that a random variable $X$ can take the values $\{0,1,2\}$, all with equal probability. Then the expected and variance of $X$ are both $1$.
+a) Suppose that a random variable $X$ can take the values $\{0,1,2\}$, all with equal probability. Then the expected value and variance of $X$ are both $1$.
 a) The maximum correlation is $1$, and the minimum is $0$.
 a) For independent random variables $X$ and $Y$, we have $var(X-Y)=var(X)-var(Y)$.
 a) If the correlation between $X$ and $Y$ is zero, then the standard deviation of $X+Y$ is the square root of the sum of the standard deviations of $X$ and $Y$.
@@ -1102,7 +1099,7 @@ a) It is always true that the standard deviation is less than the variance
 a) If the correlation between $X$ and $Y$ is $r = - 0.81$ and if the standard deviations are $s_X = 20$ and $s_Y = 25$, respectively, then the covariance is $Cov (X, Y) = - 401$.
 a) If we drop the largest observation from a sample, then the sample mean and variance will both be reduced.
 a) Suppose $X$ and $Y$ are independent random variables and $Var(X) = 6$ and $Var(Y) = 6$. Then $Var(X+Y) = Var(2X)$.
-a) Let investment $X$ have mean return 5% and a standard deviation of 5%and investment $Y$ have a mean return of 10% with a standard deviation of 6%. Suppose that the correlation between returns is zero. Then I can find a portfolio with a higher mean and a lower variance then $X$.
+a) Let investment $X$ have mean return 5% and a standard deviation of 5% and investment $Y$ have a mean return of 10% with a standard deviation of 6%. Suppose that the correlation between returns is zero. Then I can find a portfolio with a higher mean and a lower variance than $X$.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -1158,7 +1155,7 @@ seeing $5$ homicides in a week
 $$
 p( X= 5 ) = \frac{e^{ - 1.5 } ( 1.5 )^5 }{5!} = 0.014
 $$ 
-On average, this will happen once every $71$ weeks, nearly once a year.
+On average, this will happen once every $71$ weeks, about three times in four years.
 
 What's the chance of having zero homicides in a week?
 
@@ -1183,17 +1180,17 @@ So the probability is 22% You shouldn't be surprised to see this happening.
 ## True/False (Binomial Distribution)
 
 a) The binomial distribution is a discrete probability distribution.
-a) Assuming the Joe DiMaggio's batting average is $0.325$ per at-bat, and his hits are independent, then he has a probability of about $12$% of getting more than $2$ hits in $4$ at-bats.
-a) Suppose that you toss a fair coin with probability $0.5$ of a head. The probability of getting five heads is a row is less than three percent.
-a) Suppose that you toss a biased coin with probability $0.25$ of getting ahead. The probability of getting five heads out of ten tosses is less than thirty percent.
+a) Assuming Joe DiMaggio's batting average is $0.325$ per at-bat, and his hits are independent, then he has a probability of about $12$% of getting more than $2$ hits in $4$ at-bats.
+a) Suppose that you toss a fair coin with probability $0.5$ of a head. The probability of getting five heads in a row is less than three percent.
+a) Suppose that you toss a biased coin with probability $0.25$ of getting a head. The probability of getting five heads out of ten tosses is less than thirty percent.
 a) Suppose that you toss a coin $5$ times. Then there are $10$ ways of getting $3$ heads.
 a) The probability of observing three heads out of five tosses of a fair coin is $0.6$.
 a) A mortgage bank knows from experience that $2$% of residential loans will go into default. Suppose it makes $10$ such loans, then the probability that at least one goes into default is $95$%.
-a) Jessica Simpson is not a professional bowler, and $40$% of her bowling swings are gutter balls. She is planning to take $90$ blowing swings. The mean and standard deviation of the number of gutter balls is $\mu = 36$ and $\sigma = 3.65$.
+a) Jessica Simpson is not a professional bowler, and $40$% of her bowling swings are gutter balls. She is planning to take $90$ bowling swings. The mean and standard deviation of the number of gutter balls is $\mu = 36$ and $\sigma = 3.65$.
 a) The probability of at least one head when tossing a fair coin $4$ times is $0.9375$.
 a) The Red Sox are to play the Yankees in a seven game series. Assume that the Red Sox have a 50% chance of winning each game, with the results being independent of each other. Then the probability of the series ending 4-3 in favor of the Red Sox is $0.5^{7}=0.0078$.
-a) Suppose that $X$ is Binomially distributed with $E(X)=5$ and $Var(X)=2$,then $n=10$ and $p=0.5$.
-a) If $X$ is a Bernoulli random variable with probability of success, $p$,then its variance is $V(X)=p(1-p)$.
+a) Suppose that $X$ is Binomially distributed with $E(X)=5$ and $Var(X)=2$, then $n=10$ and $p=0.5$.
+a) If $X$ is a Bernoulli random variable with probability of success, $p$, then its variance is $V(X)=p(1-p)$.
 a) Historically, 15% of chips manufactured by a computer company are defective. The probability of a random sample of 10 chips containing exactly one defect is 0.15.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -1202,7 +1199,7 @@ a) Historically, 15% of chips manufactured by a computer company are defective. 
 a) True.
 a) False. We need to calculate $$\begin{aligned}P(hits > 2) &=& P(hits = 3) + P(hits = 4) \\&=& \binom{4}{3}\hat{p}^3(1-\hat{p}) + \binom{4}{4}\hat{p}^4 \\&=& 10.4\%\end{aligned}$$
 a) False. Given a fair coin with 50% probability for a head,$0.5^5 = 0.0312.> 0.03$
-a) True. This follows from a binomial distribution with $n=10$. $Prob(5H) = \left ( \begin{array}{c}10\\5 \end{array} \right ) ( 0.25)^5 (0.75)^5 =  0.0583$
+a) True. This follows from a binomial distribution with $n=10$. $Prob(5H) = \left ( \begin{array}{c}10\\5 \end{array} \right ) ( 0.25)^5 (0.75)^5 =  0.0584$
 a) True. We see this by computing: $$\binom{5}{3} = \frac{5!}{3!(5-3)!}=10$$
 a) False. $P(3 \; heads)=0.5^{5}=0.03125$. $10$ such combinations are possible so the probability is $0.3125$
 a) False. Using $P( \mathrm{ at \; least \; one} ) = 1 - P( \mathrm{ none} )$ gives $1 - ( 0.98 )^{10} = 0.1829$
@@ -1220,8 +1217,8 @@ a) False. The probability of one defective is given by the binomial probability 
 ## True/False (Poisson Distribution)
 
 a) If $X \sim Poi (2)$ and $Y \sim Poi (3)$, then $X+Y \sim Poi (6)$.
-a) Arsenal are playing Burnley at home in an English Premier League (EPL)game this weekend. They are favorites to win. They have a Poisson distribution for the number of goals they will score with a mean rate of $2.5$ per game. Given this, the odds of Arsenal scoring at least two goals is greater than $50$%.
-a) Arsenal are playing Swansea tomorrow in an English Premier League (EPL). They are favorites to win. The number of goals they expect to score is Poisson with a mean rate of $2.2$. Given this, the odds of Arsenal scoring at least one goal is greater than $60\%$.
+a) Arsenal are playing Burnley at home in an English Premier League (EPL) game this weekend. They are favorites to win. They have a Poisson distribution for the number of goals they will score with a mean rate of $2.5$ per game. Given this, the odds of Arsenal scoring at least two goals is greater than $50$%.
+a) Arsenal are playing Swansea tomorrow in an English Premier League (EPL) game. They are favorites to win. The number of goals they expect to score is Poisson with a mean rate of $2.2$. Given this, the odds of Arsenal scoring at least one goal is greater than $60\%$.
 a) Arsenal are playing Liverpool at home in an EPL game this weekend. You think that the number of goals to be scored by both teams follows a Poisson distribution with rates $2.2$ and $1.6$, respectively. Given this, the odds of a scoreless $0-0$ draw are $45-1$.
 a) Suppose your website gets on average $2$ hits per hour. Then the probability of at least one hit in the next hour is $0.135$.
 a) The soccer team Manchester United scores, on average, two goals per game. Given that the distribution of goals is Poisson, the chance that they score two or less goals is $87$%
@@ -1264,7 +1261,7 @@ a) If $X$ is normally distributed with mean $3$ and variance $9$, then the proba
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
 
-a) False.$$P(ret > 0) = 1 - P(ret \leq 0) = 1 - pnorm(0, 0.05, 0.05) = 84.2\%$$
+a) False.$$P(ret > 0) = 1 - P(ret \leq 0) = 1 - pnorm(0, 0.05, 0.05) = 84.1\%$$
 a) False. $pnorm(1) = 0.841$ and $2 \times pnorm(1)-1=0.6828>0.64$
 a) True. Let R denote returns. Convert to standard normal and compute$$\mathbb{P} \left ( \frac{R- \mu}{\sigma} > \frac{0.1-\mu}{\sigma} \right ) = \mathbb{P} \left ( Z > - 0.25 \right ) = 0.5987$$
 where $\mu = 0.15$ and $\sigma = 0.2$.
@@ -1281,7 +1278,7 @@ a) True. We have $- 2 X \sim N ( 4 , 16 )$.
 a) True. We have $P( X < 14 ) = P \left ( \frac{ X - 16 }{2} <  \frac{ 14 - 16 }{2} \right ) = P( Z < - 1 ) = 0.1587$
 a) False. Required probability is $0.5 - P( Z < -1 ) = 0.3413$
 a) False. $P(X>25)= 1 - P( Z < 2.16) = 0.0154$
-a) True. Using normal approximation, $n=50, p=0.2$, have $X \sim N ( 10 , 8 )$
+a) False. $X \sim Bin(50, 0.2)$ has mean $10$, but $P(X=10) = 0.14$, so $P(X < 10) = P(X \leq 9) = 0.44$. The normal approximation $N ( 10 , 8 )$ at $9.5$ gives $0.43$
 a) False. $n=500$, $\hat{p} \sim N \left ( p , \frac{p(1-p)}{n} \right )$ and $H_0 : p = 0.3$ versus $H_1 : p \neq 0.3$. Yields a $99$% confidence interval of $(0.247 , 0.353 )$. Sample proportion doesn't lie in confidence interval so the data do not support their claim. Or could use a $Z$-test
 a) True. In a normal distribution, 2.5% of the population is more than 1.96 standard deviations below the mean, and 2.5% is more than 1.96 standard deviations above the mean. Hence 5% of the distribution is more than1.96 standard deviations from the mean
 a) False. $z_{70}=\frac{70-60}{15}=0.67$ and 1-F($z_{70}$) = 0.25. Hence, about 25% of people spend more than \$70 per visit.
@@ -1341,7 +1338,7 @@ $$
 ::: {#exr-}
 ## Normal
 
-Let $X_1$ and $X_2$ are **independent** $N(0,1)$ random variables. Let $$Y_1 = X_1^2 + X_2^2, \quad Y_2 = \frac{X_1}{\sqrt{Y_1}}$$ 
+Let $X_1$ and $X_2$ be independent $N(0,1)$ random variables. Let $$Y_1 = X_1^2 + X_2^2, \quad Y_2 = \frac{X_1}{\sqrt{Y_1}}$$ 
 
 a) Find joint distribution of $Y_1$ and $Y_2$. 
 a) Are $Y_1$ and $Y_2$ independent or not? 
@@ -1415,7 +1412,7 @@ Tesla purchases Lithium as a raw material for their batteries from either of two
    Supplier B   4.2           0.6
 
 a) Which supplier should be chosen?
-a) What if Supplier B implements some quality control which has no effect on the standard deviation but raises their mean to $4.6$?
+a) What if Supplier B changes the production process, which has no effect on the standard deviation but raises their mean to $4.6$?
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -1428,39 +1425,6 @@ Supplier A has a lower probability of exceeding the impurity limit, so Supplier 
 b) If Supplier B's mean shifts to 4.6 (with sd=0.6):
 $Z_B = \frac{5 - 4.6}{0.6} = 0.67$. $P(X > 5) = P(Z > 0.67) = 1 - 0.7486 = 0.2514$.
 This makes Supplier B even worse.
-:::
-:::
-
-::: {#exr-}
-## Berkshire Realty
-
-Berkshire Realty is interested in determining how long a property stays
-on the housing market. For a sample of $800$ homes, they find the
-following probability table for the length of stay on the market before
-being sold as a function of the asking price
-
-  ----------------- ---------- ------- ---------
-  Days until Sold    Under 20   20-40   over 40
-  Under \$250K          50       40       10
-  \$250-500K            20       150      80
-  \$500-1M              20       280      100
-  Over \$1 M            10       30       10
-  ----------------- ---------- ------- ---------
-
-a) What is the probability of a randomly selected house that is listed over $40$ days before being sold?
-a) What is the probability that a randomly selected initial asking price is under $250$K?
-a) What is the joint probability of both of the above events happening?
-a) Assuming that a contract has just been signed to list a home for under \$500K, what is the probability that Berkshire realty will sell the home in under $40$ days?
-
-
-::: {.content-hidden unless-meta="showsln"}
-**Solution**:
-
-a) $P(\mbox{over 40}) = \frac{10+80+100+10}{800} = 25\%$
-a) $P(\mbox{under 250K}) = \frac{50+40+10}{800} = 12.5\%$
-a) $P(\mbox{over 40 and under 250K}) = \frac{10}{800} = 1.25\%$
-a) $P(\mbox{under 40 and under 500K}) = \frac{50+40+20+150}{50+40+20+150+10+80} = 74.29\%$
-
 :::
 :::
 
@@ -1478,7 +1442,6 @@ a) The following data on age and marital status of $140$ customers of a Bondi be
     | :------- | :----- | :--------- |
     | Under 30 | 77     | 14         |
     | Over 30  | 28     | 21         |
-    |          |        |            |
 
    Given these data, age and marital status are independent.
 a) If $P( A  \text{ and }B ) = 0.5$ and $P(A) = 0.1$, then $P(B|A) = 0.1$.
@@ -1489,7 +1452,6 @@ a) The following probability table relating age to marital status
     | :------- | :----- | :--------- |
     | Under 30 | 0.55   | 0.10       |
     | Over 30  | 0.20   | 0.15       |
-    |          |        |            |
 
    Given these probabilities, age and marital status are independent.
 a) Thirty-six different kinds of ice cream can be found at Ben and Jerry's. There are $58{,}905$ different combinations of four choices of ice cream.
@@ -1532,7 +1494,7 @@ a) Compute the marginal distribution of $V$.
 
 a) $$\begin{aligned}         \frac{1}{2\pi} \int_0^\infty \frac{1}{\sqrt{x y}} e^{-\frac{1}{2}(x+y)} dy &=         \frac{1}{\sqrt{2 \pi}} \frac{1}{\sqrt{x}} e^{-\frac{x}{2}}         \end{aligned}$$
 a) We perform the substitutions $y \to v-x$ and $x \to u$ and obtain     the parameter vector $\begin{pmatrix}u \\ v-u\end{pmatrix}$, which     has the following Jacobian: $$\begin{aligned}         \left|\begin{pmatrix}         1 & 0 \\         -1 & 1          \end{pmatrix}\right| = 1         \end{aligned}$$ Thus, the transformed distribution is     $$\begin{aligned}         f_{U,V}(u,v) &= \frac{1}{2 \pi} \frac{1}{\sqrt{u(v-u)}} e^{-v/2}         \end{aligned}$$
-a) $$\begin{aligned}         \frac{1}{2 \pi} \int_0^v \frac{1}{\sqrt{u(v-u)}} e^{-v/2} du &=          \frac{1}{2} e^{-v/2}         \end{aligned}$$
+a) $$\begin{aligned}         \frac{1}{2 \pi} \int_0^v \frac{1}{\sqrt{u(v-u)}} e^{-v/2} du &=          \frac{1}{2} e^{-v/2}         \end{aligned}$$ So $X \sim \chi^2_1$ and $V \sim \chi^2_2$, which is the exponential distribution with rate $1/2$.
 
 :::
 :::
@@ -1540,13 +1502,13 @@ a) $$\begin{aligned}         \frac{1}{2 \pi} \int_0^v \frac{1}{\sqrt{u(v-u)}} e^
 ::: {#exr-}
 ## Conditional
 
-a) Let $X$ and $Y$ be independent standard $N(0,1)$ random variables.     Then $X^2 + Y^2$ is an exponential distribution.
+a) Let $X$ and $Y$ be independent standard $N(0,1)$ random variables.     Show that $X^2 + Y^2$ has an exponential distribution.
 a) Let $X$ and $Y$ be independent Poisson random variables with rates     $\lambda$ and $\mu$, respectively. Show that the conditional distribution of $X | (X+Y)$ is Binomial with $n = X+Y$ and     $p = \lambda / ( \lambda + \mu)$.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
 
-a) True. The random variable $(X^2+Y^2)$ has a $\chi^2_2$ distribution,     and this is an exponential distribution with $\lambda=1/2$.
+a) The random variable $(X^2+Y^2)$ has a $\chi^2_2$ distribution,     and this is an exponential distribution with $\lambda=1/2$.
 a) $$P(X=l \mid X+Y =n) = \frac{P(X=l , X+Y=n)}{P(X+Y=n)} = \frac{P(X=l, Y= n-l)}{P(X+Y=n)}$$     $$=\frac{P(X=l)P(Y=n-l)}{P(X+Y=n)}=\frac{(e^{-\lambda}\lambda^l/l!)(e^{-\mu}\mu^{n-l}/(n-l)!)}{e^{-\lambda-\mu}(\lambda+\mu)^n/n!}=\frac{n!}{l!(n-l)!}\frac{\lambda^l\mu^{n-l}}{(\lambda+\mu)^n}$$     $$=p^l (1-p)^{n-l}\frac{n!}{l!(n-l)!}$$
 
 :::
@@ -1568,7 +1530,7 @@ a) The marginal distribution of $U$ is given by
 $$
 \begin{aligned}
 f_U(u)& = \int_0^1 f_{U,V} ( u,v) dv\\
-&= \frac{1}{\lambda - \mu} \left ( \exp \left ( - \frac{ u}{ \lambda } \right )      -  \exp \left ( - \frac{ u}{ \mu } \right ) \right )
+&= \frac{1}{\lambda - \mu} \left ( \exp \left ( - \frac{ u}{ \lambda } \right )      -  \exp \left ( - \frac{ u}{ \mu } \right ) \right ), \quad \lambda \neq \mu, \text{ and } \frac{u}{\lambda^2} e^{-u/\lambda} \text{ if } \lambda = \mu
 \end{aligned}
 $$
 
@@ -1666,11 +1628,11 @@ The sample mean $0.503$ and variance $0.250$ sit right on the theoretical $\E{X}
 #| fig-cap:
 #|   - "Sample histogram vs. Exponential(2) density"
 #|   - "Q-Q plot against Exponential(2) quantiles"
-hist(x, breaks = 40, freq = FALSE, col = "lightblue", main = "", xlab = "x")
-curve(dexp(x, rate = lambda), add = TRUE, col = "red", lwd = 2)
-qqplot(qexp(ppoints(N), rate = lambda), x, col = "grey40",
+hist(x, breaks = 40, freq = FALSE, col = "grey80", main = "", xlab = "x")
+curve(dexp(x, rate = lambda), add = TRUE, lwd = 2)
+qqplot(qexp(ppoints(N), rate = lambda), x,
        xlab = "theoretical quantiles", ylab = "sample quantiles")
-abline(0, 1, col = "red", lwd = 2)
+abline(0, 1, col = 2, lwd = 2)
 ```
 
 d) Compare against R's built-in exponential generator with a two-sample test:
@@ -1702,8 +1664,8 @@ f) The two constructions produce visually identical draws:
 #|   - "rnorm(N): built-in generator"
 set.seed(4); xn <- qnorm(runif(N))
 set.seed(5); rn <- rnorm(N)
-hist(xn, breaks = 40, col = "lightblue", main = "", xlab = "x")
-hist(rn, breaks = 40, col = "lightgreen", main = "", xlab = "x")
+hist(xn, breaks = 40, col = "grey80", main = "", xlab = "x")
+hist(rn, breaks = 40, col = "grey80", main = "", xlab = "x")
 ```
 Both histograms are bell-shaped with mean near $0$ and standard deviation near $1$. This is still the inverse CDF method because `qnorm` is exactly R's numerical implementation of $\Phi^{-1}$: we apply $F^{-1}$ to a $\text{Uniform}(0,1)$ draw, just as in part (a). The only difference is that $\Phi^{-1}$ is evaluated by a numerical routine rather than a closed-form algebraic expression, precisely the distinction the chapter draws between the exponential (exact inversion) and normal (approximate inversion) cases. The same uniform-to-target logic underlies the Monte Carlo methods discussed in @sec-computational-bridge.
 :::
@@ -1727,18 +1689,18 @@ a) (Pen-and-Pencil) Using Chebyshev's inequality, $P(|\bar X_n - \mu| > \epsilon
 
 a)
 ```{r}
+#| fig-cap: "Running sample mean of die rolls along six paths. The thick horizontal line is the mean 3.5."
 set.seed(1)
 mu <- 3.5                     # true mean of a fair die roll
 n <- 1e5                       # draws per path
 K <- 6                        # number of independent sample paths
 paths <- sapply(1:K, function(k) cumsum(sample(1:6, n, replace = TRUE)) / (1:n))
-matplot(paths, type = "l", lty = 1, col = 1:K, log = "x",
-        xlab = "n (log scale)", ylab = expression(bar(X)[n]),
-        main = "Running sample mean of die rolls")
-abline(h = mu, col = "red", lwd = 2)
+matplot(paths, type = "l", lty = rep(1:2, each = 3), col = c(1, 4, 3), log = "x",
+        xlab = "n (log scale)", ylab = expression(bar(X)[n]))
+abline(h = mu, col = 2, lwd = 3)
 paths[c(10, 100, 1000, 10000, 1e5), 1]
 ```
-For this seed, the first path's running mean is $3.000$ at $n=10$, $3.520$ at $n=100$, $3.514$ at $n=1000$, $3.5138$ at $n=10{,}000$, and $3.5055$ at $n=100{,}000$, tracking $\mu=3.5$ increasingly closely. All six paths wander widely for small $n$, then narrow and settle around the red reference line as $n$ grows into the thousands and beyond: exactly the behavior predicted by the law of large numbers. No individual path is guaranteed to hit $3.5$ exactly, but each is squeezed ever closer to it.
+For this seed, the first path's running mean is $3.000$ at $n=10$, $3.520$ at $n=100$, $3.514$ at $n=1000$, $3.5138$ at $n=10{,}000$, and $3.5055$ at $n=100{,}000$, tracking $\mu=3.5$ increasingly closely. All six paths wander widely for small $n$, then narrow and settle around the thick reference line as $n$ grows into the thousands and beyond: exactly the behavior predicted by the law of large numbers. No individual path is guaranteed to hit $3.5$ exactly, but each is squeezed ever closer to it.
 
 a)
 ```{r}
@@ -1751,11 +1713,11 @@ emp_sd <- sapply(n_grid, function(n)
 data.frame(n = n_grid, empirical_sd = round(emp_sd, 5), theoretical_sd = round(sigma/sqrt(n_grid), 5))
 ```
 ```{r}
+#| fig-cap: "Standard deviation of the sample mean against $n$, on log scales. It shrinks at the rate $1/\\sqrt{n}$."
 plot(n_grid, emp_sd, log = "xy", type = "b", pch = 19,
-     xlab = "n (log scale)", ylab = "sd of sample mean (log scale)",
-     main = "Shrinkage of sd(Xbar_n) at rate 1/sqrt(n)")
-lines(n_grid, sigma/sqrt(n_grid), col = "red", lwd = 2)
-legend("bottomleft", legend = c("empirical", "theoretical"), col = c("black", "red"), lty = 1, pch = c(19, NA))
+     xlab = "n (log scale)", ylab = "sd of sample mean (log scale)")
+lines(n_grid, sigma/sqrt(n_grid), col = 2, lty = 2, lwd = 2)
+legend("bottomleft", legend = c("empirical", "theoretical"), col = c(1, 2), lty = c(1, 2), pch = c(19, NA))
 coef(lm(log(emp_sd) ~ log(n_grid)))[2]
 ```
 Empirical and theoretical standard deviations agree closely at every $n$ (for example, $0.0542$ vs. $0.0540$ at $n=1000$, and $0.0054$ vs. $0.0054$ at $n=100{,}000$), and a line fit through the log-log points has slope $-0.498$, indistinguishable in practice from the $-1/2$ predicted by $\sd{\bar X_n} = \sigma/\sqrt n$. Each additional factor of $100$ in $n$ shrinks the spread of the sample mean by a factor of $10$.
@@ -1803,12 +1765,16 @@ VTV = VTV$VTV.Adjusted
 **Solution**:
 
 ```{r warning=FALSE, message=FALSE}
+#| fig-cap: "Adjusted price of the growth fund VUG (solid) and the value fund VTV (dashed), each divided by its first value."
 library(quantmod)
 getSymbols(c("VUG","VTV"), from = "2015-01-01", to = "2024-01-01");
 VUG = VUG$VUG.Adjusted
 VTV = VTV$VTV.Adjusted
-plot(VUG, type = "l", col = "red", main = "VUG")
-plot(VTV, type = "l", col = "red", main = "VTV")
+g = as.numeric(VUG)/as.numeric(VUG)[1]
+v = as.numeric(VTV)/as.numeric(VTV)[1]
+plot(index(VUG), g, type = "l", lwd = 2, ylim = range(g, v), xlab = "Date", ylab = "Growth of one dollar")
+lines(index(VTV), v, col = 2, lty = 2, lwd = 2)
+legend("topleft", legend = c("VUG", "VTV"), col = c(1, 2), lty = c(1, 2), lwd = 2)
 VUG = as.numeric(VUG)
 VTV = as.numeric(VTV)
 n=length(VUG)
@@ -1824,6 +1790,7 @@ cov(VUG, VTV)
 portfolio_mean_1 = 0.5 * mean(VUG) + 0.5 * mean(VTV)
 portfolio_var_1 = 0.5^2 * var(VUG) + 0.5^2 * var(VTV) + 2 * 0.5 * 0.5 * cov(VUG, VTV)
 portfolio_sd_1 = sqrt(portfolio_var_1)
+c(mean = portfolio_mean_1, var = portfolio_var_1, sd = portfolio_sd_1)
 ```
 You may say VUG or VTV best suits you, as long as you give an explanation such as whether you are risk averse or not. Now we consider mean and variance of VUG - VTV,
 
@@ -1868,6 +1835,14 @@ a) Can you identify the outlying horse with the best winning time?
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
 ```{r superbowl}
+#| fig-cap:
+#|   - "Super Bowl outcome against the point spread, with the 45 degree line."
+#|   - "Box plots of the point spread and the outcome."
+#|   - "Histogram of the outcome with a fitted normal density."
+#|   - "Histogram of the point spread with a fitted normal density."
+#|   - "Winning speeds in the Kentucky Derby."
+#|   - "Winning speeds in the Kentucky Derby, with breaks set to 10."
+#|   - "Winning times in the Kentucky Derby."
 # import superbowl data
 superbowl<- read.csv("data/superbowl1.txt",header=T)
 
@@ -1882,7 +1857,7 @@ attach(superbowl)
 # part 1
 ######################
 # plot Spread vs Outcome
-plot(Spread,Outcome,main="Spread v.s. Outcome")
+plot(Spread,Outcome,xlab="Point spread",ylab="Outcome (points)")
 # add a 45 degree line to compare
 abline(0,1)
 
@@ -1910,17 +1885,17 @@ coef(model)
 ####################
 # Compare boxplot 
 boxplot(Spread,Outcome,horizontal=T,names=c("spread","outcome"),
-  col=c("red","yellow"),main="Superbowl")
+  col=c("grey80","white"),xlab="Points")
 
 #####################
 # part 3
 #####################
 # see the distribution of outcome and spread through histograms
-hist(Outcome,freq=FALSE)
+hist(Outcome,freq=FALSE,main="",xlab="Outcome (points)",col="grey80")
 # add a normal distribution line to compare
 lines(seq(-50,50,0.01),dnorm(seq(-50,50,0.01),mean(Outcome),sd(Outcome)))
 
-hist(Spread,freq=FALSE)
+hist(Spread,freq=FALSE,main="",xlab="Point spread",col="grey80")
 lines(seq(-10,30,0.01),dnorm(seq(-10,30,0.01),mean(Spread),sd(Spread)))
 
 ######################
@@ -1939,11 +1914,11 @@ summary(mydata2)
 # part 1
 ##################
 # plot a histogram of speedmph
-hist(speedmph,col="blue")
+hist(speedmph,main="",xlab="Winning speed (mph)",col="grey80")
 
 # finer bins 
-hist(speedmph,breaks=10,col="red")
-hist(timeinsec,breaks=10,col="purple")
+hist(speedmph,breaks=10,main="",xlab="Winning speed (mph)",col="grey80")
+hist(timeinsec,breaks=10,main="",xlab="Winning time (s)",col="grey80")
 
 ####################
 # part 2
@@ -1956,6 +1931,7 @@ mydata2[k1,]
 k2 <- which(speedmph == max(speedmph))
 mydata2[k2,] 
 ```
+The outcome is close to a normal curve, while the spread is skewed to the right and always positive, because it is measured from the favorite. The long right tail of the winning times comes from the distance: the race was $1.5$ miles until 1895 and is $1.25$ miles since 1896. The best time is Secretariat's in 1973, $119.4$ seconds.
 :::
 :::
 
@@ -1975,13 +1951,18 @@ a. Interpret your findings.
 **Solution**:
 ```{r}
 #| layout-ncol: 2
+#| fig-cap:
+#|   - "BRK-A share price (log scale)."
+#|   - "Histogram of the daily returns."
+#|   - "Autocorrelation of the daily returns."
+#|   - "Autocorrelation of the daily squared returns."
 library(quantmod)
 getSymbols("BRK-A", from = "1990-01-01", to = "2024-01-01")
 BRKA = get('BRK-A')
 BRKA = BRKA[,4]
 head(BRKA)
 
-plot(BRKA,type="l",col=20,main="BRKA Share Price",ylab="Price",xlab="Time",bty='n')
+plot(index(BRKA),as.numeric(BRKA)/1000,type="l",log="y",xlab="Date",ylab="Price (thousand dollars)")
 
 # calculate the simple return
 N <- length(BRKA) 
@@ -1993,13 +1974,13 @@ summary(ret)
 sd(ret)
 
 # histogram of returns
-hist(ret,breaks=50,main="BRK-A daily returns")
+hist(ret,breaks=50,main="",xlab="Daily return",col="grey80")
 
 # plots to show serial correlation in 1st and 2nd moments
 # to save the plot,click "Export" and "save as image"
 
-acf(ret,lag.max=10,main="serial correlation in 1st moment")
-acf(ret^2,lag.max=10,main="serial correlation in 2nd moment")
+acf(ret,lag.max=10,main="",ci.col=4)
+acf(ret^2,lag.max=10,main="",ci.col=4)
 ```
 :::
 :::
@@ -2010,7 +1991,7 @@ acf(ret^2,lag.max=10,main="serial correlation in 2nd moment")
 Use data from presidential polls to predict the winner of the elections.
 We will be using data from <http://www.electoral-vote.com/>. The goal is
 to use simulations to predict the winning percentage for each of the
-candidates. Use `election.Rmd` script as the starter.
+candidates.
 
 Report the prediction as a 50% confidence interval for each of the
 candidates.
@@ -2028,8 +2009,8 @@ The approach uses simulation-based inference:
 
 ```{r}
 #| eval: false
-# See election.Rmd for data loading and state-level poll processing.
-# The key simulation loop:
+# polls has one row per state: the latest poll share, its margin of error
+# and the number of electoral votes. The key simulation loop:
 B <- 10000
 ev_dem <- numeric(B)
 for (b in 1:B) {
@@ -2080,24 +2061,144 @@ The probability is essentially zero. Getting 100 identical results when we expec
 ::: {#exr-}
 ## Chicago Crime Data Analysis
 
-On January 24, 2017, Donald Trump tweeted about \"horrible\" murder rate
+On January 24, 2017, Donald Trump tweeted about the "horrible" murder rate
 in Chicago.
 
 ![Trump Tweets](fig/trump_chi_tweet.png){width="80%"}
 
-Our goal is to analyze the data and check how statistically significant such a statement. I downloaded Chicago's crime data from the data portal: [data.cityofchicago.org](https://data.cityofchicago.org). These data contain reported incidents of crime (with the exception of murders where data exist for each victim) that occurred in the City of Chicago from 2001 to present, minus the most recent seven days. Data are extracted from the Chicago Police Department's CLEAR (Citizen Law Enforcement Analysis and Reporting) system. In order to protect the privacy of crime victims, addresses are shown at the block level only, and specific locations are not identified. This data set has 6.3 million records. Each crime incident is categorized using one of the 35 primary crime types: NARCOTICS, THEFT, CRIMINAL TRESPASS, etc. I filtered incidents of type HOMICIDE into a separate data set stored in `chi_homicide.rds`. Use `chi_crime.R` as a starting script for this problem.
+Our goal is to analyze the data and check how statistically significant such a statement is. I downloaded Chicago's crime data from the data portal: [data.cityofchicago.org](https://data.cityofchicago.org). These data contain reported incidents of crime (with the exception of murders where data exist for each victim) that occurred in the City of Chicago from 2001 to present, minus the most recent seven days. Data are extracted from the Chicago Police Department's CLEAR (Citizen Law Enforcement Analysis and Reporting) system. In order to protect the privacy of crime victims, addresses are shown at the block level only, and specific locations are not identified. This data set has 6.3 million records. Each crime incident is categorized using one of the 35 primary crime types: NARCOTICS, THEFT, CRIMINAL TRESPASS, etc. I filtered incidents of type HOMICIDE into a separate data set stored in `chi_homicide.rds`, which ends on February 22, 2017.
 
 a) Create a heat map for the homicide incidents. In which areas of the city do you think houses are very affordable, and in which they are not?
-a) Create a map by plotting a dot for each of the homicide incidents.     You will see a similar picture as you saw with the heat plot. Look at     the Hyde Park area on the south side Chicago. There is an \"island\"     with no homicide incidents! Can you explain why? Hint: You might     want to open Google maps in your browser and zoom-in into this area.  
-a) Though the president's tweet is consistent with the data     ([goo.gl/VTPzFw](https://goo.gl/VTPzFw)), observing 52 homicides in January     is not that unusual. Calculate the total number of homicides for     each January. Use bootstrap to estimate the 95% confidence interval for     the mean $\mu$ over January homicides. Is $52$ within the interval?     Calculate the confidence interval using $t$-ratio. Do you think results     from $t$-ratio based calculations are reliable?  
-a) The history of 2001-present data is rather short. Chicago tribune     provided the total number of homicides for Chicago for each month of the     1957--2014 period. Use this data set and calculate the confidence     interval for $\mu$ using bootstrap and $t$-ratio. Further answer the     following questions: (i) Assuming the monthly homicide rate follows a     Normal distribution, what is the probability that we observe 52     homicides or more? (ii) Do you think Normality assumption is     valid? (iii) Assuming the monthly homicide rate follows a Poisson     distribution, what is the probability that we observe 52 homicides     or more?  
-a) There is a hypothesis that crime rates are related to temperatures     ([goo.gl/nPpHwv](https://goo.gl/nPpHwv)). Check this hypothesis using simple     regression. Use a linear model to regress homicide rate to the average     maximum temperature. Does this relation appear significant? Perform     residual diagnostics and find outliers and leverage points.  
-a) There is another hypothesis that the rise in murder is related to the     pullback in proactive policing that started in November of 2015 as a     result of Laquan McDonald video release (<https://goo.gl/7cm1CC>,     <https://goo.gl/WcH2uB>). I calculated the total number of homicides for     each day and split the data into two parts: before and after the video     release. Using $t$-ratio, check the hypothesis $H_0$: the homicide     rate did not change after the video release.     
+a) Create a map by plotting a dot for each of the homicide incidents. You will see a similar picture as you saw with the heat plot. Look at the Hyde Park area on the south side Chicago. There is an "island" with no homicide incidents! Can you explain why? Hint: You might want to open Google maps in your browser and zoom-in into this area.
+a) Though the president's tweet is consistent with the data ([Chicago Tribune, January 23, 2017](https://www.chicagotribune.com/2017/01/23/shootings-homicides-in-chicago-both-higher-than-start-of-violent-2016/)), observing 52 homicides in January is not that unusual. Calculate the total number of homicides for each January. Use bootstrap to estimate the 95% confidence interval for the mean $\mu$ over January homicides. Is $52$ within the interval? Calculate the confidence interval using $t$-ratio. Do you think results from $t$-ratio based calculations are reliable?
+a) The history of 2001-present data is rather short. The [Chicago Tribune](https://www.chicagotribune.com/2016/03/02/chicago-homicide-data-since-1957/) provided the total number of homicides for Chicago for each month of the 1957--2014 period (`chi_murder.csv`). Use this data set and calculate the confidence interval for $\mu$ using bootstrap and $t$-ratio. Further answer the following questions: (i) Assuming the monthly homicide rate follows a Normal distribution, what is the probability that we observe 52 homicides or more? (ii) Do you think Normality assumption is valid? (iii) Assuming the monthly homicide rate follows a Poisson distribution, what is the probability that we observe 52 homicides or more?
+a) There is a hypothesis that crime rates are related to temperatures ([Chicago Magazine, March 2012](https://web.archive.org/web/20170125222005/http://www.chicagomag.com/Chicago-Magazine/The-312/March-2012/Heat-and-Crime-Its-Not-Just-You-Feeling-It/)). Check this hypothesis using simple regression. The file `chi_temp.csv` has the mean temperature of the warmest day of each January from 2001 to 2017, in degrees Fahrenheit (`MaxAvg`). Use a linear model to regress the number of January homicides on it. Does this relation appear significant? Perform residual diagnostics and find outliers and leverage points.
+a) There is another hypothesis that the rise in murder is related to the pullback in proactive policing that started in November of 2015 as a result of the release of the Laquan McDonald video on November 24 ([FiveThirtyEight](https://web.archive.org/web/20161229100457/https://fivethirtyeight.com/features/gun-violence-spiked-and-arrests-declined-in-chicago-right-after-the-laquan-mcdonald-video-release/), [Chicago Tribune](https://web.archive.org/web/20170203042941/http://www.chicagotribune.com/news/laquanmcdonald/ct-graphics-laquan-mcdonald-officers-fired-timeline-htmlstory.html)). Calculate the total number of homicides for each day and split the data into two parts: before and after the video release. Using $t$-ratio, check the hypothesis $H_0$: the homicide rate did not change after the video release.
 
 ::: {.content-hidden unless-meta="showsln"}
-:::
-:::
+**Solution**:
 
+a) Six records have a wrong location far outside of the city, and 67 have none.
+
+```{r}
+#| label: chi-crime-maps
+#| layout-ncol: 2
+#| fig-width: 3.2
+#| fig-height: 3.8
+#| fig-cap:
+#|   - "Density of the homicides from January 2001 to February 2017."
+#|   - "One dot for each homicide. The rectangle is the campus of the University of Chicago."
+hom <- readRDS("data/chi_homicide.rds")
+city <- hom[!is.na(hom$Latitude) & hom$Latitude > 41, ]
+smoothScatter(city$Longitude, city$Latitude, nrpoints = 0, asp = 1.34, xlab = "Longitude", ylab = "Latitude")
+plot(city$Longitude, city$Latitude, pch = 20, cex = 0.1, asp = 1.34, xlab = "Longitude", ylab = "Latitude")
+rect(-87.6062, 41.7855, -87.5866, 41.7950, border = 2, lwd = 1.5)
+```
+
+Most homicides happened on the West Side (Austin, Humboldt Park, North Lawndale) and on the South Side (Englewood, West Englewood, South Shore). Houses are likely to be affordable there. Few happened in Lincoln Park and Lake View, along the lake north of the center, and in the northwest corner of the city, where houses are expensive. The data have no prices, and the number of homicides also depends on how many people live in an area.
+
+b) The island is the campus of the University of Chicago, between 55th and 60th Street.
+
+```{r}
+#| label: chi-crime-campus
+inside <- function(south, north, west, east) with(city, sum(Latitude > south & Latitude < north & Longitude > west & Longitude < east))
+cat("campus:", inside(41.7855, 41.7950, -87.6062, -87.5866), "\n")
+cat("rectangle of the same size to the south:", inside(41.7760, 41.7855, -87.6062, -87.5866), "\n")
+```
+
+The university has its own police force, and few people live on the campus itself.
+
+c)
+
+```{r}
+#| label: chi-crime-january
+jan <- table(hom$Year[hom$Month == 1])
+jan
+x <- as.numeric(jan)
+set.seed(92)
+boot <- replicate(10000, mean(sample(x, replace = TRUE)))
+cat("95% interval for the mean, bootstrap:", quantile(boot, c(0.025, 0.975)), "\n")
+cat("95% interval for the mean, t-ratio:", t.test(x)$conf.int, "\n")
+cat("95% interval for one new January:", mean(x) + c(-1, 1) * qt(0.975, 16) * sd(x) * sqrt(1 + 1/17), "\n")
+```
+
+The mean is 34 homicides, and 52 is outside of both intervals. But these are intervals for the mean, and 52 is the count of one January. A 95% interval for the count of one new January, $\bar x\pm t_{16}\,s\sqrt{1+1/17}$, goes from 11 to 57 and contains 52. January 2016 had even more, 54 homicides.
+
+The $t$-ratio assumes that the 17 counts are independent draws from a normal distribution. The bootstrap does not need the normal distribution and gives nearly the same interval, so this assumption does little harm. Independence is the weaker point: neighboring years are similar (the autocorrelation at lag one is 0.4), and for this reason both intervals are too narrow.
+
+d)
+
+```{r}
+#| label: chi-crime-tribune
+trib <- read.csv("data/chi_murder.csv")
+z <- trib$january[trib$year <= 2014]
+set.seed(92)
+boot <- replicate(10000, mean(sample(z, replace = TRUE)))
+cat("95% interval for the mean, bootstrap:", quantile(boot, c(0.025, 0.975)), "\n")
+cat("95% interval for the mean, t-ratio:", t.test(z)$conf.int, "\n")
+cat("mean:", mean(z), " variance:", var(z), "\n")
+cat("P(52 or more), normal:", pnorm(52, mean(z), sd(z), lower.tail = FALSE), "\n")
+cat("P(52 or more), Poisson:", ppois(51, mean(z), lower.tail = FALSE), "\n")
+cat("share of Januaries with 52 or more:", mean(z >= 52), "\n")
+```
+
+```{r}
+#| label: chi-crime-tribune-plots
+#| layout-ncol: 2
+#| fig-cap:
+#|   - "Homicides in January, 1957 to 2014."
+#|   - "Normal quantile plot of the same counts."
+hist(z, breaks = 15, col = "lightblue", main = "", xlab = "Homicides in January")
+qqnorm(z, main = ""); qqline(z)
+```
+
+Over the long history the mean is 46, with a 95% interval from 42 to 51. This interval is much too narrow, because neighboring years are even more alike here (the autocorrelation at lag one is 0.8).
+
+i) The probability is 0.37.
+ii) The normal distribution is only a rough description. The histogram is flat rather than bell-shaped, and the quantile plot shows shorter tails than normal. The counts also depend on time: about 25 around 1960 and after 2003, and about 60 from 1970 to 2000.
+iii) The probability is 0.22. The Poisson distribution is the worse model here: its variance is equal to its mean, but the variance of the counts is 6.5 times as large as the mean, because the rate changed from one decade to the next.
+
+No model is needed to look at the history itself: 25 of the 58 Januaries, or 43%, had 52 homicides or more. January 2017 was a bad month compared with the ten years before, but an ordinary one compared with the last three decades of the 20th century.
+
+e)
+
+```{r}
+#| label: chi-crime-temperature
+temp <- read.csv("data/chi_temp.csv")
+fit <- lm(x ~ temp$MaxAvg)
+round(summary(fit)$coefficients, 2)
+```
+
+```{r}
+#| label: chi-crime-residuals
+#| layout-ncol: 2
+#| fig-cap:
+#|   - "Residuals against fitted values."
+#|   - "Studentized residuals against leverage. The dashed line is twice the average leverage."
+far <- abs(rstudent(fit)) > 1.5 | hatvalues(fit) > 4/17 # the years to name in the plots
+plot(fitted(fit), resid(fit), xlab = "Fitted value", ylab = "Residual"); abline(h = 0, lty = 2)
+text(fitted(fit)[far], resid(fit)[far], temp$Year[far], pos = 3, cex = 0.5, xpd = NA)
+plot(hatvalues(fit), rstudent(fit), xlab = "Leverage", ylab = "Studentized residual"); abline(v = 4/17, lty = 2)
+text(hatvalues(fit)[far], rstudent(fit)[far], temp$Year[far], pos = 3, cex = 0.5, xpd = NA)
+```
+
+A January whose warmest day was 10 degrees warmer had about 4 homicides more, but the relation is not significant: the $p$-value is 0.23. The largest residual is that of 2016, with 21 homicides more than fitted and a studentized residual of 2.4. This is no strong outlier among 17 points. The years 2009, with the coldest value (27 degrees), and 2008, with the warmest (58 degrees), have the highest leverage, but both lie within 6 homicides of the line. The test is weak, since it compares only winters. The months of one year differ more: in the data of the Tribune July had 63 homicides on average and February 42. But a season changes more than the temperature, so this is no proof that heat is the cause.
+
+f) Days without a homicide have no record, but they must be counted as zeros.
+
+```{r}
+#| label: chi-crime-video
+day <- as.Date(hom$DateTime, tz = "America/Chicago")
+days <- seq(as.Date("2001-01-01"), as.Date("2017-02-22"), by = 1)
+n <- as.numeric(table(factor(as.character(day), levels = as.character(days))))
+after <- days > as.Date("2015-11-24")
+cat("share of days without a homicide:", round(mean(n == 0), 2), "\n")
+t.test(n[after], n[!after])
+```
+
+The rate rose from 1.4 to 2.0 homicides per day, and the 95% interval for the increase goes from 0.5 to 0.8. With $t=8$ we reject $H_0$. The test shows that the rate changed, not why. Many other things changed at the same time, and the comparison would come out the same way for any other event of that month.
+:::
+:::
 
 ::: {#exr-}
 ## AAPL vs GOOG
@@ -2115,8 +2216,13 @@ GOOG = dailyReturn(GOOG$GOOG.Adjusted)
 
 ```{r}
 #| layout-ncol: 2
-boxplot(AAPL, col="red"); boxplot(GOOG, col="green")
-hist(AAPL, col="red", breaks=50); hist(GOOG, col="green", breaks=50)
+#| fig-cap:
+#|   - "Box plot of Apple daily returns."
+#|   - "Box plot of Google daily returns."
+#|   - "Histogram of Apple daily returns."
+#|   - "Histogram of Google daily returns."
+boxplot(as.numeric(AAPL), col="grey80", ylab="Daily return"); boxplot(as.numeric(GOOG), col="grey80", ylab="Daily return")
+hist(as.numeric(AAPL), col="grey80", breaks=50, main="", xlab="Daily return"); hist(as.numeric(GOOG), col="grey80", breaks=50, main="", xlab="Daily return")
 summary(AAPL); summary(GOOG)
 ```
 
@@ -2128,7 +2234,7 @@ From the box plots, we can see many extreme observations out of 1.5     IQR (int
 ::: {#exr-}
 ## Weather Data Analysis
 
-Use the high-resolution data from the DCA Airport weather station (`weather_dca.csv` in the data folder), which contains sixteen years of roughly hourly observations.
+Use the hourly weather of sixteen years, 2008 to 2023, at Washington National Airport (DCA), `dca_hourly.csv` in the data folder. The data come from the historical archive of Open-Meteo [@zippenfenig2023openmeteo]. They are not the readings of one station but estimates, which combine many observations with a weather model [@hersbach2020era5]. The model changed in 2017. The first three lines of the file describe the location, so read it with `skip = 3`.
 
 A useful climate metric should help understand day-to-day life impacts, going beyond simple averages. Consider questions like:
 
@@ -2148,15 +2254,19 @@ Use `lubridate` for date/time handling and `dplyr` for data manipulation.
 We'll create a "Pleasant Outdoor Days" metric combining temperature, precipitation, and cloud cover.
 
 ```{r}
+#| fig-cap:
+#|   - "Pleasant outdoor days per year, with a fitted linear trend."
+#|   - "Average number of pleasant days in each month."
 library(lubridate)
 library(dplyr)
 library(ggplot2)
 
-# Load data (adjust path as needed)
-weather <- read.csv("data/weather_dca.csv", stringsAsFactors = FALSE)
-weather$DateTimeUTC <- ymd_hms(weather$DateUTC)
+# Load data: the first three lines describe the location
+weather <- read.csv("data/dca_hourly.csv", skip = 3)
+names(weather) <- c("DateUTC", "TemperatureF", "Humidity", "PrecipitationIn", "CloudCover", "WindSpeedMPH")
+weather$DateTimeUTC <- ymd_hm(weather$DateUTC)
 weather$DateTimeEST <- with_tz(weather$DateTimeUTC, "America/New_York")
-weather$Date <- as.Date(weather$DateTimeEST)
+weather$Date <- as.Date(weather$DateTimeEST, tz = "America/New_York")
 weather$Year <- year(weather$DateTimeEST)
 weather$Month <- month(weather$DateTimeEST)
 
@@ -2188,9 +2298,8 @@ cat("Average pleasant days/year:", round(mean(annual$PleasantDays), 1),
 # Plot trend
 ggplot(annual, aes(x = Year, y = PleasantDays)) +
   geom_line() + geom_point() +
-  geom_smooth(method = "lm", se = TRUE, color = "blue") +
-  labs(title = "Pleasant Outdoor Days per Year", y = "Days") +
-  theme_minimal()
+  geom_smooth(method = "lm", se = TRUE, color = book_colors[2], linetype = 2) +
+  labs(y = "Days")
 
 # Monthly breakdown
 monthly <- daily %>%
@@ -2198,13 +2307,12 @@ monthly <- daily %>%
   summarize(AvgPleasant = mean(Pleasant) * 30, .groups = 'drop')
 
 ggplot(monthly, aes(x = Month, y = AvgPleasant)) +
-  geom_bar(stat = "identity", fill = "steelblue") +
+  geom_bar(stat = "identity", fill = book_colors[4]) +
   scale_x_continuous(breaks = 1:12, labels = month.abb) +
-  labs(title = "Average Pleasant Days by Month", y = "Days") +
-  theme_minimal()
+  labs(y = "Days")
 ```
 
-Key findings: the DCA area experiences approximately 48 pleasant outdoor days per year (about 13%). Peak months are July, August, and September. The metric shows moderate year-to-year variability (SD about 6 days).
+Key findings: the DCA area experiences approximately 49 pleasant outdoor days per year (about 14%). Peak months are June, August, and September. The number changes from year to year (SD about 8 days), from 37 days in 2020 to 65 in 2017, without a trend.
 :::
 :::
 

@@ -234,6 +234,8 @@ arrows(degrees, avg_mse - sd_mse, degrees, avg_mse + sd_mse,
        angle = 90, code = 3, length = 0.05, col = "gray")
 cat("Optimal degree (averaged):", which.min(avg_mse), "\n")
 ```
+
+With this seed the single split favors degree 11 (test MSE 30.3, against 31.0 for degree 5), while the average over 50 splits is smallest at degree 5 (27.5). So the optimal degree does change, and one split is a poor guide. From degree 9 on, the average and its standard deviation explode, because a few extreme values of `lstat` in a test set are predicted very badly.
 :::
 :::
 
@@ -244,7 +246,7 @@ cat("Optimal degree (averaged):", which.min(avg_mse), "\n")
 $$
 \hat{y} \pm t_{n-2,\,1-\alpha/2}\, s\sqrt{1+\frac{1}{n}+\frac{(x-\bar{x})^2}{\sum_{i=1}^n(x_i-\bar{x})^2}},
 $$
-is only trustworthy when the residuals are approximately normal with constant variance $\Var{\epsilon_i} = \sigma^2$. Return to the polynomial fits of `medv` on `lstat` in `MASS::Boston` from the bias-variance exercise and check whether those assumptions actually hold. No train/test split is needed here: diagnostics concern the fitted model itself, not out-of-sample error.
+is only trustworthy when the residuals are approximately normal with constant variance $\Var{\epsilon_i} = \sigma^2$. The formula is for a straight line; for a polynomial of degree $d$ the degrees of freedom are $n-d-1$ and $\frac{1}{n}+\frac{(x-\bar{x})^2}{\sum_{i=1}^n(x_i-\bar{x})^2}$ becomes $x_0^\top(X^\top X)^{-1}x_0$, where $x_0 = (1, x, \ldots, x^d)^\top$ and $X$ is the design matrix, but the assumptions are the same. Return to the polynomial fits of `medv` on `lstat` in `MASS::Boston` from the bias-variance exercise and check whether those assumptions actually hold. No train/test split is needed here: diagnostics concern the fitted model itself, not out-of-sample error.
 
 a) Fit polynomial regressions of degree 1, 5, and 12 to the full `Boston` data, predicting `medv` from `lstat`. Report $R^2$ and adjusted $R^2$ for each. How much of the improvement in fit does degree 5 already capture?
 
@@ -277,14 +279,14 @@ b) The residual and Q-Q plots:
 #| echo: true
 #| fig-height: 6.5
 #| fig-cap: "Residuals versus fitted values (left) and normal Q-Q plots (right) for the degree-1, degree-5, and degree-12 polynomial fits. The degree-1 residuals show a systematic arc; higher degrees remove the arc but leave a heavy upper tail."
-par(mfrow = c(3, 2), mar = c(4, 4, 2, 1))
+par(mfrow = c(3, 2), cex = 1, mar = c(2.5, 2.5, 1.2, 0.5))
 for (i in seq_along(degrees)) {
   f <- fits[[i]]
   plot(fitted(f), resid(f), pch = 20, col = "gray40",
        main = paste("degree", degrees[i]), xlab = "Fitted", ylab = "Residual")
-  abline(h = 0, col = "red", lwd = 2)
+  abline(h = 0, lwd = 2)
   qqnorm(resid(f), pch = 20, col = "gray40", main = paste("degree", degrees[i]))
-  qqline(resid(f), col = "red", lwd = 2)
+  qqline(resid(f), lwd = 2)
 }
 ```
 
@@ -292,8 +294,11 @@ for (i in seq_along(degrees)) {
 #| echo: true
 #| fig-height: 5
 #| fig-cap: "Full base-R diagnostics for the degree-5 fit: residuals versus fitted, normal Q-Q, scale-location, and residuals versus leverage. The first three panels flag the same top-coded medv = 50 tracts (372, 373, 268); the residuals-versus-leverage panel instead flags the highest-influence tracts (375, 41, 415) ranked by Cook's distance."
-par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
-plot(fits[[2]], which = c(1, 2, 3, 5))
+par(mfrow = c(2, 2), cex = 1, mar = c(2.5, 2.5, 0.7, 0.5))
+id <- seq_along(resid(fits[[2]]))
+id[372:373] <- c("372, 373", "")   # two points that nearly coincide
+plot(fits[[2]], which = 1:3, caption = "", labels.id = id, cex.id = 0.7)
+plot(fits[[2]], which = 5, caption = "", labels.id = id, cex.id = 0.7, cook.levels = numeric(0))
 ```
 
 For degree 1 the residuals-versus-fitted plot bends in a clear systematic arc: `medv` is convex-decreasing in `lstat`, not linear, so a straight line underfits. The Q-Q plot bows well above the reference line in the upper tail. For degrees 5 and 12 the arc disappears (the curvature is now captured), but the residual spread still fans out at the high-fitted end and the Q-Q plot still bends sharply upward. The scale-location panel confirms the widening spread, and the residuals-versus-leverage panel flags a few high-influence tracts (large Cook's distance) sitting at the extremes of the `lstat` range.
@@ -391,6 +396,8 @@ plot(degrees, cv5, type = "b", col = "blue", pch = 16,
 lines(degrees, cv10, type = "b", col = "red", pch = 16)
 legend("topright", c("5-fold", "10-fold"), col = c("blue", "red"), pch = 16)
 ```
+
+Both select degree 5, with a CV error of 27.55 for $k=5$ and 27.56 for $k=10$.
 :::
 :::
 
@@ -408,6 +415,7 @@ d) Compare: regressing quality on cluster membership vs. regressing on raw featu
 **Solution**:
 
 ```{r}
+#| fig-height: 3.5
 wine <- read.csv("data/wine.csv")
 
 # a) K-means with K=2
@@ -421,12 +429,13 @@ cat("\nClusters correspond to red vs white wine!\n")
 
 # Visualize (random order so colors overlay)
 i <- sample(1:nrow(xwine))
+par(mar = c(2.5, 2.5, 2, 0.5))
 plot(wine$fixed.acidity[i], wine$volatile.acidity[i],
-     pch = 21, cex = 0.75,
-     xlab = "Fixed Acidity", ylab = "Volatile Acidity",
-     bg = c("maroon", "gold")[two$cluster[i]],
-     col = c("maroon", "gold")[as.numeric(factor(wine$color[i]))])
-legend("topright", c("Cluster 1", "Cluster 2"), fill = c("maroon", "gold"))
+     pch = c(16, 1)[as.numeric(factor(wine$color[i]))], cex = 0.5,
+     xlab = "Fixed acidity", ylab = "Volatile acidity",
+     col = c(1, 2)[two$cluster[i]])
+legend("top", c("Cluster 1", "Cluster 2", "Red wine", "White wine"), col = c(1, 2, 1, 1), pch = c(15, 15, 16, 1),
+       horiz = TRUE, inset = c(0, -0.1), xpd = TRUE, cex = 0.7)
 
 # b) AIC/BIC for choosing K
 kIC <- function(fit, rule = "A") {
@@ -443,10 +452,10 @@ kbic <- sapply(kfit, kIC, "B")
 
 plot(2:50, kaicc, type = "l", lwd = 2, xlab = "K", ylab = "IC",
      ylim = range(c(kaicc, kbic)))
-lines(2:50, kbic, col = 4, lwd = 2)
-abline(v = which.min(kaicc) + 1, lty = 2)
-abline(v = which.min(kbic) + 1, col = 4, lty = 2)
-legend("topright", c("AIC", "BIC"), col = c(1, 4), lwd = 2)
+lines(2:50, kbic, col = 4, lwd = 2, lty = 5)
+abline(v = which.min(kaicc) + 1, lty = 3)
+abline(v = which.min(kbic) + 1, col = 4, lty = 3)
+legend("top", c("AIC", "BIC"), col = c(1, 4), lty = c(1, 5), lwd = 2, seg.len = 3, horiz = TRUE, inset = c(0, -0.1), xpd = TRUE, cex = 0.7)
 
 cat("\nAIC chooses K =", which.min(kaicc) + 1, "\n")
 cat("BIC chooses K =", which.min(kbic) + 1, "\n")
@@ -473,6 +482,8 @@ cat("Cluster regression:", round(max(1 - reg_clust$cvm / reg_clust$cvm[1]), 3), 
 cat("Raw feature regression:", round(max(1 - reg_raw$cvm / reg_raw$cvm[1]), 3), "\n")
 ```
 
+The AIC is still falling at $K=50$, the edge of the grid, and the BIC is nearly flat there, so neither gives a useful choice; we use the moderate $K=30$ for the rest.
+
 Key finding: Raw feature regression outperforms cluster-based regression because quality is not a major source of variation: the main variation is red vs white. Clustering helps when variation aligns with cluster structure.
 :::
 :::
@@ -495,6 +506,7 @@ d) Compute the empirical default rate for each level of `history`. Reconcile thi
 **Solution**:
 
 ```{r}
+#| fig-height: 3
 library(randomForest)
 set.seed(16)
 
@@ -544,7 +556,7 @@ pdp_vals <- sapply(grid, function(g) {
   mean(predict(rf, newdata = d, type = "prob")[, "1"])
 })
 plot(grid, pdp_vals, type = "b", pch = 16,
-     xlab = paste(top_feature, "(months)"), ylab = "Avg. predicted P(default)")
+     xlab = paste(top_feature, "(months)"), ylab = "Predicted P(default)")
 
 # c) Exact Shapley values for one instance, over the 5-feature game
 pred_prob <- function(newdata) predict(rf, newdata = newdata, type = "prob")[, "1"]
@@ -589,7 +601,8 @@ print(round(phi, 4))
 cat("Efficiency check: sum(phi) =", round(sum(phi), 3),
     "  f(x) - v(empty set) =", round(value_fn(features) - value_fn(character(0)), 3), "\n")
 
-barplot(sort(phi), horiz = TRUE, las = 1, col = "steelblue", xlab = "Shapley value")
+par(mar = c(2.5, 6, 0.7, 0.5))
+barplot(sort(phi), horiz = TRUE, las = 1, col = 4, cex.names = 0.7, xlab = "Shapley value")
 
 # d) Empirical default rate by history level
 cat("\nEmpirical default rate by history level:\n")
@@ -622,6 +635,7 @@ d) Apply the strictly increasing transform $\tilde p = \hat p^3 / \big(\hat p^3 
 **Solution**:
 
 ```{r}
+#| fig-height: 3
 set.seed(1602)
 
 credit <- read.csv("data/credit.csv", stringsAsFactors = TRUE)
@@ -658,7 +672,7 @@ cat("AUC (trapezoidal rule):", round(auc_trapezoid, 3), "\n")
 cat("AUC (rank-sum formula):", round(auc_rank, 3), "\n")
 
 plot(fpr, tpr, type = "l", lwd = 2, xlab = "False positive rate", ylab = "True positive rate")
-abline(0, 1, lty = 2, col = "gray50")
+abline(0, 1, lty = 3, col = "gray50")
 
 # b) Calibration (reliability) table, decile bins
 n_bins <- 10
@@ -697,10 +711,10 @@ print(round(rbind(
 
 plot(cal_pred, cal_obs, type = "b", pch = 16, xlim = c(0, 1), ylim = c(0, 1),
      xlab = "Mean predicted probability", ylab = "Observed frequency")
-lines(cal_pred2, cal_obs2, type = "b", pch = 17, col = "firebrick")
-abline(0, 1, lty = 2, col = "gray50")
-legend("topleft", c("original", "miscalibrated"), pch = c(16, 17),
-       col = c("black", "firebrick"), bty = "n", cex = 0.8)
+lines(cal_pred2, cal_obs2, type = "b", pch = 17, lty = 5, col = 2)
+abline(0, 1, lty = 3, col = "gray50")
+legend("bottomright", c("original", "miscalibrated"), pch = c(16, 17),
+       col = c(1, 2), lty = c(1, 5), seg.len = 3, cex = 0.7)
 ```
 
 *Discussion (d)*: Both AUC computations agree exactly at 0.715, confirming the rank-sum identity. The fitted model is reasonably well calibrated (the points scatter around the diagonal, with the sampling noise expected from only 30 test cases per bin), giving Brier score 0.194 and log score 0.570. After the monotonic transform $\tilde p = \hat p^3/(\hat p^3+(1-\hat p)^3)$, the AUC is unchanged at 0.715, since raising to a power and renormalizing never reverses which of two cases receives the higher score, so the ROC curve, and hence its area, is identical by construction. The Brier score rises to 0.240 and the log score rises to 0.866, and the overlaid calibration curve shows the transformed probabilities pulled toward 0 and 1: overconfident almost everywhere. Discrimination (AUC) measures only whether a model ranks cases correctly; calibration and proper scoring rules measure whether the reported probabilities themselves are trustworthy (@sec-model-eval). A model can be an excellent ranker and still be badly miscalibrated, in either direction, with no change whatsoever in AUC; only a calibration plot or a proper score such as the Brier or log score can detect this.

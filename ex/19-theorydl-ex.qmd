@@ -4,7 +4,7 @@
 ::: {#exr-bias-variance-decomposition}
 ## Bias-Variance Decomposition
 
-For a regression problem with true function $f(x)$ and noisy observations $y = f(x) + \epsilon$ where $\epsilon \sim N(0, \sigma^2)$ (as derived in Chapter 17, @sec-theoryai):
+For a regression problem with true function $f(x)$ and noisy observations $y = f(x) + \epsilon$ where $\epsilon \sim N(0, \sigma^2)$ (as derived in @sec-theoryai):
 
 a) Write the expected test MSE as the sum of bias squared, variance, and irreducible error.
 b) A linear model has bias = 2.0, variance = 0.5, and $\sigma^2 = 1$. What is the expected MSE?
@@ -73,6 +73,7 @@ d) How does this relate to neural networks with millions of parameters?
 
 a) Double descent curve:
 ```{r}
+#| fig-cap: "Schematic test error against the ratio of parameters to observations."
 # Illustrative curve
 complexity <- seq(0.1, 3, by = 0.05)
 
@@ -83,11 +84,10 @@ base <- ifelse(complexity < 1,
 test_error <- base + 4 * exp(-(complexity - 1)^2 / 0.01) # Spike at threshold
 
 plot(complexity, test_error, type = "l", lwd = 2,
-     xlab = "Model Complexity / (# parameters / # samples)",
-     ylab = "Test Error",
-     main = "Double Descent Phenomenon")
-abline(v = 1, lty = 2, col = "red")
-text(1, 4, "Interpolation\nThreshold", pos = 4, col = "red")
+     xlab = "parameters / observations",
+     ylab = "Test Error")
+abline(v = 1, lty = 2)
+text(1, 4, "Interpolation\nThreshold", pos = 4)
 text(0.4, 1.5, "Classical\nRegime")
 text(2, 1.5, "Overparameterized\nRegime")
 ```
@@ -158,7 +158,7 @@ f(x_1,\ldots,x_n) = \sum_{q=1}^{2n+1} g_q\left(\sum_{i=1}^n \psi_{q,i}(x_i)\righ
 $$
 Is this an exact identity for every continuous $f$, or an approximation that only improves as more terms are added? Contrast your answer with projection pursuit regression from the previous exercise.
 b) For general input dimension $n$, how many outer functions $g_q$ and how many inner functions $\psi_{q,i}$ appear in the representation above? Evaluate both counts for $n=2, 5, 10$, and check the $n=5$ case against the "11 features ($2d+1$)" used in the chapter's simulated K-GAM example.
-c) K-GAM [@polson2017deep] replaces the inner functions with a single fixed Köppen function $\psi$, giving hidden-layer features
+c) K-GAM [@polson2025kolmogorov] replaces the inner functions with a single fixed Köppen function $\psi$, giving hidden-layer features
 $$
 z_q = \sum_{p=1}^d \lambda_p\,\psi(x_p + qa), \qquad q = 0,\ldots,2d,
 $$
@@ -180,7 +180,7 @@ for (i in seq_along(n)) {
 ```
 For $n=5$ this gives $11$ outer functions, matching the "11 features ($2d+1$)" used to transform the five-dimensional input in the chapter's simulated-data example, and $55$ inner functions (which K-GAM collapses to copies of one shared Köppen function, see (c)).
 
-c) A spline basis or a PCA projection is built from the observed inputs $X$ (and PLS additionally uses $Y$): the basis adapts to the specific dataset and, for PLS, to the specific target being predicted. The K-GAM features $z_q$ use the same Köppen function $\psi$ and the same shifts $qa$ regardless of what $f$ or $Y$ happens to be; they only encode where $x$ sits in $[0,1]^d$. That is what the chapter means by "universal topological information": the inner layer is a fixed embedding of the input space, and because $\psi$ is built from a digit-by-digit (base-$\gamma$) expansion of each coordinate, nearby points in $[0,1]^d$ map to nearby feature vectors, so the fixed inner layer preserves the topology of the input space. Only the outer functions $g_q$, which play the role of a generalized additive model fit on top of these fixed features, are learned from $(x_i,y_i)$.
+c) A spline basis or a PCA projection is built from the observed inputs $X$ (and PLS additionally uses $Y$): the basis adapts to the specific dataset and, for PLS, to the specific target being predicted. The K-GAM features $z_q$ use the same Köppen function $\psi$ and the same shifts $qa$ regardless of what $f$ or $Y$ happens to be; they only encode where $x$ sits in $[0,1]^d$. That is what the chapter means by "universal topological information": the inner layer is a fixed embedding of the input space, and because $\psi$ is continuous, nearby points in $[0,1]^d$ map to nearby feature vectors, and different points have different feature vectors (otherwise no outer functions could represent an $f$ that separates them), so the fixed inner layer preserves the topology of the input space. Only the outer functions $g_q$, which play the role of a generalized additive model fit on top of these fixed features, are learned from $(x_i,y_i)$.
 
 d) The price of KST's exact, fixed-size representation is that its inner functions are pathological: the Köppen function $\psi$ is defined only as the limit of a recursive construction, is non-smooth, and is expensive to construct and evaluate, particularly as $n$ grows (inner functions cannot in general be continuously differentiable, so they are at best Hölder or Lipschitz continuous). Ridge functions and projection pursuit sacrifice the fixed-size, exact representation for univariate functions $g_i$ that can be smooth and directly estimated from data, for instance by scatterplot smoothing along each projection, in a way the Köppen function cannot be. KST wins on representation; projection pursuit wins on computation, which is exactly the "Representation vs. Computation" tension the chapter returns to in its conclusion.
 
@@ -192,7 +192,11 @@ d) The price of KST's exact, fixed-size representation is that its inner functio
 
 a) Write the Nadaraya-Watson estimator $\hat f(x)$ of a regression function from data $(x_i,y_i)_{i=1}^n$, using a Gaussian kernel $K(x,x') = \exp\left(-\|x-x'\|_2^2/(2\sigma^2)\right)$.
 b) Toy dataset: $(x_i,y_i) \in \{(0,1),(1,3),(2,2)\}$. Using bandwidth $\sigma=1$, compute $\hat f(1.5)$ by hand. Show the unnormalized kernel weights and the normalized weights before giving the final number.
-c) Bahdanau-style attention [@bahdanau2014neural] forms a context vector $c_i = \sum_j \alpha_{ij}h_j$ with $\alpha_{ij} = \exp(e_{ij})/\sum_k\exp(e_{ik})$, and the transformer's scaled dot-product attention [@vaswani2017attention] is $\text{Attention}(Q,K,V)=\text{softmax}(QK^\top/\sqrt{d_k})V$. Show that a single row of $\text{Attention}(Q,K,V)$ has exactly the Nadaraya-Watson form $\sum_j w_j V_j$, and identify the "kernel" $K(q_i,k_j)$ and the role played by the value vectors $V_j$.
+c) Bahdanau-style attention [@bahdanau2014neural] forms a context vector $c_i = \sum_j \alpha_{ij}h_j$ with $\alpha_{ij} = \exp(e_{ij})/\sum_k\exp(e_{ik})$, and the transformer's scaled dot-product attention [@vaswani2017attention] is
+$$
+\text{Attention}(Q,K,V)=\text{softmax}(QK^\top/\sqrt{d_k})V.
+$$
+Show that a single row of $\text{Attention}(Q,K,V)$ has exactly the Nadaraya-Watson form $\sum_j w_j V_j$, and identify the "kernel" $K(q_i,k_j)$ and the role played by the value vectors $V_j$.
 d) In Nadaraya-Watson, the bandwidth $\sigma$ controls how localized the weights are: small $\sigma$ behaves like a nearest-neighbor rule, large $\sigma$ approaches a uniform average. Argue that dividing the attention scores by a temperature $T$ (of which the transformer's $\sqrt{d_k}$ is a fixed special case) plays an analogous role, and illustrate numerically with a small example.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -366,12 +370,12 @@ for (i in seq_along(degrees)) {
   test_err[i]  <- rmse(legvander(xdense, degrees[i]) %*% beta, ftrue(xdense))
 }
 
-plot(degrees, log10(test_err), type = "l", col = "blue", lwd = 2,
+plot(degrees, log10(test_err), type = "l", col = 1, lwd = 2,
      xlab = "polynomial degree (model complexity)", ylab = "log10(RMSE)",
      ylim = range(log10(c(test_err, train_err))))
-lines(degrees, log10(train_err), col = "red", lwd = 2)
+lines(degrees, log10(train_err), col = 2, lwd = 2, lty = 2)
 abline(v = n, lty = 2)
-legend("topright", legend = c("test", "train"), col = c("blue", "red"), lwd = 2, bty = "n")
+legend("right", legend = c("test", "train"), col = 1:2, lty = 1:2, lwd = 2, inset = 0.02)
 ```
 
 a)
@@ -425,12 +429,12 @@ xg <- seq(0, 1, length.out = 200)
 fit_narrow <- sapply(xg, nw_fit, x = x, y = y, h = 0.03)
 fit_wide   <- sapply(xg, nw_fit, x = x, y = y, h = 0.3)
 
-plot(x, y, pch = 19, ylim = c(-1.5, 1.5), xlab = "x", ylab = "y")
+plot(x, y, pch = 19, ylim = c(-1.5, 2.2), xlab = "x", ylab = "y")
 lines(xg, sin(2*pi*xg), col = "gray50")
-lines(xg, fit_narrow, col = "red", lwd = 2)
-lines(xg, fit_wide, col = "blue", lwd = 2)
+lines(xg, fit_narrow, col = 1, lwd = 2)
+lines(xg, fit_wide, col = 1, lwd = 2, lty = 2)
 legend("topright", legend = c("truth", "h = 0.03", "h = 0.3"),
-       col = c("gray50", "red", "blue"), lwd = 2, bty = "n", cex = 0.8)
+       col = c("gray50", "black", "black"), lty = c(1, 1, 2), lwd = 2)
 ```
 
 b)
@@ -439,7 +443,7 @@ rmse <- function(a, b) sqrt(mean((a - b)^2))
 cat("RMSE vs truth, h=0.03:", round(rmse(fit_narrow, sin(2*pi*xg)), 3), "\n")
 cat("RMSE vs truth, h=0.3 :", round(rmse(fit_wide, sin(2*pi*xg)), 3), "\n")
 ```
-With $h=0.03$, smaller than the spacing between points (about $0.07$), the estimator behaves close to a nearest-neighbor rule and tracks the single oscillation of $\sin(2\pi x)$ well (RMSE about $0.16$). With $h=0.3$, the estimator averages over roughly a third of the domain at every point, oversmoothing away the oscillation almost entirely (RMSE about $0.46$, undershooting the peak and trough). This mirrors the bandwidth-temperature trade-off from @exr-kernel-smoothing-attention: too small a bandwidth (or too low a temperature) risks following noise, too large a bandwidth (or too high a temperature) washes out real structure.
+With $h=0.03$, smaller than the spacing between points (about $0.07$), the estimator behaves close to a nearest-neighbor rule. It tracks the single oscillation of $\sin(2\pi x)$ (RMSE about $0.16$) but is undersmoothed: it follows the noise, and $h=0.05$ would give an RMSE of about $0.12$. With $h=0.3$, the estimator averages over roughly a third of the domain at every point, oversmoothing away the oscillation almost entirely (RMSE about $0.46$, undershooting the peak and trough). This mirrors the bandwidth-temperature trade-off from @exr-kernel-smoothing-attention: too small a bandwidth (or too low a temperature) risks following noise, too large a bandwidth (or too high a temperature) washes out real structure.
 
 :::
 :::

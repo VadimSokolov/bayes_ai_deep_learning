@@ -3,20 +3,28 @@
 #   term                 -> match "term", index under "term"
 #   synonym => Canonical -> match "synonym", index under "Canonical"
 #   X => head!sub        -> makeindex subentry (renders "head, sub")
+#   - phrase             -> not a mention of any term
 # Lines beginning with # are comments. Canonical labels carry "(ACRONYM)"
 # where standard; the bare acronym is listed in the Acronyms section and
 # maps to the same canonical so both surface forms share one index entry.
 
+# ---- Phrases that are no mention of a term below ----
+- prior sensitivity
+- sensitivity analysis
+- price sensitivity
+- incentive alignment
+- arc-agi
+- feel regret
+- feel a little regret
+
 # ---- Probability & Bayesian inference ----
-probability
-Bayes' theorem
-Bayes rule => Bayes' theorem
-Bayes' rule => Bayes' theorem
-Bayes theorem => Bayes' theorem
+Bayes' rule
+Bayes rule => Bayes' rule
+Bayes' theorem => Bayes' rule
+Bayes theorem => Bayes' rule
 Bayesian inference
 Bayesian learning
 prior distribution
-Prior => prior distribution
 prior probability => prior distribution
 posterior distribution
 posterior probability => posterior distribution
@@ -68,12 +76,9 @@ stationarity
 stationary process => stationarity
 stationary processes => stationarity
 independence
-independent => independence
 statistical independence => independence
 correlation
-correlated => correlation
 covariance
-variance
 expected value
 probability density function
 density function => probability density function
@@ -92,7 +97,7 @@ Bertrand's box paradox
 Simpson's paradox
 Stein's paradox
 Markov chain
-Markov chain Monte Carlo => MCMC
+Markov chain Monte Carlo => Markov chain Monte Carlo (MCMC)
 Gibbs sampling
 Gibbs sampler => Gibbs sampling
 Metropolis-Hastings
@@ -105,16 +110,13 @@ maximum a posteriori => maximum a posteriori (MAP)
 maximum likelihood estimation => maximum likelihood estimation (MLE)
 maximum likelihood estimate => maximum likelihood estimation (MLE)
 sufficient statistic
-sufficient => sufficient statistic
 posterior consistency
 identifiability
 odds
 
 # ---- Decision theory & utility ----
 decision theory
-decision making => decision theory
 utility function
-Utility => utility function
 expected utility
 power utility
 risk aversion
@@ -129,12 +131,10 @@ Allais => Allais paradox
 Ellsberg paradox
 Ellsberg => Ellsberg paradox
 ambiguity aversion
-ambiguity => ambiguity aversion
 certainty effect
 value of information
 option value of learning => value of information
 admissibility
-admissible => admissibility
 inadmissibility => admissibility
 Bayes estimator
 Bayes risk
@@ -162,10 +162,9 @@ Markov property
 Poisson process
 Poisson processes => Poisson process
 Skellam process
-Lévy process
+Lévy process => Levy process@Lévy process
 jump process
 jump component => jump process
-drift
 stochastic volatility
 SV model => stochastic volatility
 stochastic volatility with jumps => stochastic volatility
@@ -194,13 +193,12 @@ supervised learning
 data science
 pattern matching
 pattern-matching => pattern matching
-regression
 linear regression
 logistic regression
 Poisson regression
 gamma regression
 ridge regression
-Ridge => ridge regression
+ridge penalty => ridge regression
 lasso
 Lasso Regression => lasso
 quantile regression
@@ -210,7 +208,6 @@ least absolute deviations
 regression coefficient
 regression coefficients => regression coefficient
 fitted values
-residual
 influential point
 influential points => influential point
 dummy variable
@@ -221,7 +218,6 @@ regression to the mean
 regression-back-to-the-mean => regression to the mean
 overfitting
 underfitting
-generalization
 bias-variance tradeoff
 cross-validation
 regularization
@@ -273,11 +269,8 @@ sparse coding
 Gaussian process => Gaussian process (GP)
 hyperparameter
 hyperparameters => hyperparameter
-accuracy
-precision
 confusion matrix
 ROC curve
-area under the curve => area under the curve (AUC)
 cross-entropy
 deviance
 saturated model
@@ -332,7 +325,6 @@ autocorrelation
 smoothing
 backward sampling
 Backwards Sampling => backward sampling
-Temporal Fusion Transformer
 gating mechanism
 Gating mechanisms => gating mechanism
 
@@ -344,9 +336,12 @@ Bellman equation
 value function
 Q-learning
 policy optimization
+policy gradient
+policy gradients => policy gradient
+REINFORCE algorithm => REINFORCE
+control variate
+imitation learning
 exploration-exploitation tradeoff
-exploration => exploration-exploitation tradeoff
-exploitation => exploration-exploitation tradeoff
 multi-armed bandit
 regret
 Gittins index
@@ -374,13 +369,7 @@ rectified linear unit => rectified linear unit (ReLU)
 softmax
 hidden layer
 hidden layers => hidden layer
-convolutional layer
-Convolutional layers => convolutional layer
-pooling layer
-Pooling layers => pooling layer
 convolution
-receptive field
-stride
 padding
 local connectivity
 translation invariance
@@ -417,14 +406,12 @@ mixed-precision training
 gradient accumulation
 gradient checkpointing
 computer vision
-Vision => computer vision
 long short-term memory => long short-term memory (LSTM)
 generative adversarial network => generative adversarial network (GAN)
 masking
 positional encoding
 positional encodings => positional encoding
 attention mechanism
-attention => attention mechanism
 Attention Mechanisms => attention mechanism
 self-attention
 self-attention mechanism => self-attention
@@ -443,7 +430,7 @@ quantum supremacy
 
 # ---- Optimization ----
 gradient descent
-stochastic gradient descent => SGD
+stochastic gradient descent => stochastic gradient descent (SGD)
 mini-batch
 mini-batch gradients => mini-batch
 batch size
@@ -474,12 +461,9 @@ large language models => large language model (LLM)
 GPT
 BERT
 tokenization
-token => tokenization
-tokens => tokenization
 next-token prediction
 next-word prediction => next-token prediction
 predict the next token => next-token prediction
-autoregressive model
 Autoregressive Generation => autoregressive model
 autoregressive modeling => autoregressive model
 context window
@@ -500,6 +484,9 @@ direct preference optimization => direct preference optimization (DPO)
 reinforcement learning from human feedback => reinforcement learning from human feedback (RLHF)
 reward model
 reward model training => reward model
+Bradley-Terry model
+proximal policy optimization => proximal policy optimization (PPO)
+group relative policy optimization => group relative policy optimization (GRPO)
 reward hacking
 Constitutional AI
 constitutional classifier
@@ -522,7 +509,9 @@ verbosity bias
 LLM-as-a-judge
 LLM-as-a-judge evaluation => LLM-as-a-judge
 perplexity
-temperature
+scaling law
+scaling laws => scaling law
+compute budget
 speculative decoding
 KV caching
 retrieval-augmented generation => retrieval-augmented generation (RAG)
@@ -538,9 +527,15 @@ tool use
 tool call => tool use
 AI agent
 AI agents => AI agent
-Agent => AI agent
 embodied agent
 Embodied agents => embodied agent
+Several Agents => AI agent!teams
+randomized controlled trial
+randomized controlled trials => randomized controlled trial
+randomized trial => randomized controlled trial
+belief propagation
+time horizon => AI agent!time horizon
+least privilege
 sensor fusion
 sim-to-real transfer
 sim-to-real gap => sim-to-real transfer
@@ -579,10 +574,9 @@ ELIZA effect
 Jevons paradox
 
 # ---- Acronyms ----
-MCMC
-SGD
+MCMC => Markov chain Monte Carlo (MCMC)
+SGD => stochastic gradient descent (SGD)
 MLE => maximum likelihood estimation (MLE)
-MAP => maximum a posteriori (MAP)
 CLT => central limit theorem (CLT)
 LLN => law of large numbers (LLN)
 GP => Gaussian process (GP)
@@ -598,7 +592,6 @@ Kullback-Leibler divergence => Kullback-Leibler divergence (KL divergence)
 AUC => area under the curve (AUC)
 LLM => large language model (LLM)
 NLP => natural language processing (NLP)
-CNN => neural network!convolutional
 RNN => neural network!recurrent
 LSTM => long short-term memory (LSTM)
 ReLU => rectified linear unit (ReLU)
@@ -608,9 +601,93 @@ RL => reinforcement learning (RL)
 MDP => Markov decision process (MDP)
 RLHF => reinforcement learning from human feedback (RLHF)
 DPO => direct preference optimization (DPO)
+PPO => proximal policy optimization (PPO)
+GRPO => group relative policy optimization (GRPO)
 SFT => supervised fine-tuning (SFT)
 PEFT => parameter-efficient fine-tuning (PEFT)
 RAG => retrieval-augmented generation (RAG)
 SLM => small language model (SLM)
 AGI => artificial general intelligence (AGI)
 ASI => artificial superintelligence (ASI)
+
+# ---- Main subjects, paradoxes and examples ----
+axioms of probability => probability, axioms of
+probability axioms => probability, axioms of
+MAP estimate => maximum a posteriori (MAP)
+MAP estimates => maximum a posteriori (MAP)
+MAP estimator => maximum a posteriori (MAP)
+MAP estimation => maximum a posteriori (MAP)
+sufficient statistics => sufficient statistic
+residuals => residual
+Thompson sampling
+Kelly criterion
+Kelly rule => Kelly criterion
+Bayesian optimization
+Bayesian model averaging
+naive Bayes
+BART => Bayesian additive regression trees (BART)
+Bayesian additive regression trees => Bayesian additive regression trees (BART)
+James-Stein => James-Stein estimator
+value iteration
+policy iteration
+propensity score
+average treatment effect
+causal inference
+spike-and-slab => spike-and-slab prior
+spike and slab => spike-and-slab prior
+Black-Scholes => Black-Scholes model
+hidden Markov model => hidden Markov model (HMM)
+hidden Markov models => hidden Markov model (HMM)
+particle learning
+particle filter
+Monty Hall => Monty Hall problem
+envelope paradox => two envelopes paradox
+two envelopes => two envelopes paradox
+Saint Petersburg paradox
+St. Petersburg paradox => Saint Petersburg paradox
+secretary problem
+Newcomb's problem
+birthday problem
+lemons problem
+Lindley's paradox
+Neyman-Pearson => Neyman-Pearson lemma
+likelihood principle
+highest posterior density => highest posterior density (HPD) set
+Bonferroni => Bonferroni correction
+multiple testing
+split-plot => split-plot design
+clinical trial
+clinical trials => clinical trial
+wisdom of crowds
+South Sea Bubble
+Kolmogorov-Arnold => Kolmogorov-Arnold network
+simulated annealing
+normal means problem
+expected possession value => expected possession value (EPV)
+principal component analysis => principal component analysis (PCA)
+principal components => principal component analysis (PCA)
+PCA => principal component analysis (PCA)
+singular value decomposition => singular value decomposition (SVD)
+generalized linear model => generalized linear model (GLM)
+generalized linear models => generalized linear model (GLM)
+data augmentation
+CAPM => capital asset pricing model (CAPM)
+capital asset pricing model => capital asset pricing model (CAPM)
+Word2Vec
+skip-gram => skip-gram model
+continuous bag of words => continuous bag-of-words model (CBOW)
+negative sampling
+chain of thought
+chain-of-thought => chain of thought
+LoRA => low-rank adaptation (LoRA)
+low-rank adaptation => low-rank adaptation (LoRA)
+Fisher information
+German tank problem
+contextual bandit
+contextual bandits => contextual bandit
+sampling temperature
+exploration and exploitation => exploration-exploitation tradeoff
+explore and exploit => exploration-exploitation tradeoff
+self-supervised learning
+evidence lower bound => evidence lower bound (ELBO)
+multivariate normal => distribution!multivariate normal

@@ -28,9 +28,9 @@ For what values of u($2400) would a person choose Option C? For what values woul
 
 
 
-This problem is a version of the famous Allais paradox, named after the prominent critic of subjective expected utility theory who first presented it. Kahneman and Tversky found that 82% of subjects preferred B over A, and 83% preferred C over D. Explain why no expected utility maximizer would prefer both B in Gamble 1 and C in Gamble 2. (A utility maximizer might prefer B in Gamble 1. A different utility maximizer might prefer C in Gamble 2. But the same utility maximizer would not prefer both B in Gamble 1 and C in Gamble 2.)
+This problem is a version of the famous Allais paradox, named after the prominent critic of subjective expected utility theory who first presented it. Kahneman and Tversky found that 82% of subjects preferred B over A, and 83% preferred C over D. Explain why no expected utility maximizer would prefer both B in Experiment 1 and C in Experiment 2. (A utility maximizer might prefer B in Experiment 1. A different utility maximizer might prefer C in Experiment 2. But the same utility maximizer would not prefer both B in Experiment 1 and C in Experiment 2.)
 
-Discuss these results. Why do you think many people prefer B in Gamble 1 and C in Gamble 2? Do you think this is reasonable even if it does not conform to expected utility theory?
+Discuss these results. Why do you think many people prefer B in Experiment 1 and C in Experiment 2? Do you think this is reasonable even if it does not conform to expected utility theory?
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -55,7 +55,7 @@ Setting them equal and solving for x tells us the value of x for which an expect
 $$0.33* (1) = 0.34*(x)$$
 $$x = 0.33/0.34$$
 
-If x < 33/34, then an expected utility maximizer would choose option C. If x>33/34, an expected utility maximizer would choose option D.
+If x < 33/34, then an expected utility maximizer would choose option A over B and option C over D. If x > 33/34, an expected utility maximizer would choose option B over A and option D over C.
 
 
 Why no utility maximizer would prefer B and C?
@@ -80,7 +80,7 @@ This is a two-stage problem. In the first stage there is a 66% chance you will w
 | F      | $2400   | 1          |
 
 
-Experiment 3 is mathematically equivalent to Experiment 2. That is, the probability distributions of the outcomes for E and C are the same, and the probability distributions of the outcomes for F and D are the same. In experiments, the most common pattern of choices on these problems is to prefer B, C, and F.
+Experiment 3 is mathematically equivalent to Experiment 2. That is, the probability distributions of the outcomes for E and C are the same, and the probability distributions of the outcomes for F and D are the same. In experiments, the most common pattern of choices on problems of this kind is to prefer B, C, and F.
 There is an enormous literature on the Allais paradox and related ways in which people systematically violate the principles of expected utility theory. For more information see [Wikipedia on Allais paradox](http://en.wikipedia.org/wiki/Allais_paradox).
 
 :::
@@ -170,7 +170,7 @@ a) $E(X) = 100(.1) + 200(.2) + 300(.3) + 400(.2) +500(.2) = 320$
 a) $Y=40X-1500$
     $E(Y) = E(40X-1500) = 40 E(X) -1500  = 40(320) -1500 = 11300$
 a) Profit = $40X - \min(2100, 5X)$. Note that the profit formula is not
-    linear (just like in the newspaper example). Consequently, you need
+    linear in $X$. Consequently, you need
     to re-calculate profit for each of the five cases to get the
     expected value.
 
@@ -197,7 +197,7 @@ a) The profit and standard deviation are larger in (b) than in (c). If
 Marjorie is worried about whether it is safe to visit a vulnerable relative during a pandemic. She is considering whether to take an at-home test for the virus before visiting her relative. Assume the test has sensitivity 85% and specificity 92%. That is, the probability that the test will be positive is about 85% if an individual is infected with the virus, and the probability that test will be negative is about 92% if an individual is not infected.
 
 
-Further, assume the following losses for Marjorie
+Further, assume the following losses for Marjorie:
 
 | Event                               | Loss |
 | :---------------------------------- | :--- |
@@ -232,7 +232,7 @@ First, we calculate the probability of a positive test (this will be the denomin
 
 P(Positive) = P(Positive | Present) * P(Present)+P(Positive | Absent) * P(Absent) = $0.85\times 0.002 + 0.08\times 0.998 = 0.08154$
 
-Then, we calculate the posterior probability that the individual is has the disease by applying Bayes' rule:
+Then, we calculate the posterior probability that the individual has the disease by applying Bayes' rule:
 
 P(Present | Positive) = P(Positive | Present) * P(Present)/P(Positive) = 0.85 * 0.002/0.08154 = 0.0208
 
@@ -253,7 +253,7 @@ Again, we calculate the probability of a positive test (this will be the denomin
 
 P(Positive) = P(Positive | Present) * P(Present)+P(Positive | Absent) * P(Absent) = 0.85 * 0.00015 + 0.08 * 0.99985 = 0.0801155
 
-Then, we calculate the posterior probability that the individual is has the disease by applying Bayes' rule:
+Then, we calculate the posterior probability that the individual has the disease by applying Bayes' rule:
 
 P(Present | Positive) = P(Positive | Present) * P(Present)/P(Positive) = 0.85 * 0.00015/0.0801155 = 0.00159
 
@@ -295,7 +295,7 @@ b. Assume the test is negative. Using the posterior probability of disease,
 calculate the expected loss of visiting and not visiting. The minimum
 of these is the expected loss if the test is negative.
 c. Use the Law of Total Probability to find the probability of a positive
-test. (We already found this in Problems 1 and 2 - it's the denominator of Bayes' rule.) Combine the results from a and b using the probability of disease as follows:\
+test. (We already found this in parts a) and b) of the exercise: it is the denominator of Bayes' rule.) Combine the expected losses after a positive and after a negative test using the probabilities of the two test results:\
 E(L | test) = P(positive)E(L | positive)+P(negative)E(L | negative)
 
 Now, the EVSI is how much doing the test reduces our expected loss: 
@@ -313,7 +313,6 @@ We will now apply these steps for the two base rates. The table below shows the 
 | Expected loss if positive                            | Visit: 2.0849 No visit: 1.0834   | Visit: 0.15915 No visit: 1.00637 |
 | Expected loss if negative                            | Visit: 0.03266 No visit: 1.00131 | Visit: 0.00245 No visit: 1.0001  |
 | Expected loss with test                              | 0.11834                          | 0.015                            |
-| Expected loss - no test                              | Visit: 0.2 No visit: 1.008       | Visit: 0.015 No visit: 1.0006    |
 | EVSI                                                 | 0.2-0.11834 = 0.08166            |        0.015-0.015 = 0           |
 
 
@@ -348,7 +347,6 @@ Find strategy regions. With a little algebra, we can find where the lines inters
 | $0 \le p < 0.00099$    | Optimal policy is visit regardless of test             |
 | $0.00099 < p < 0.0606$ | Optimal policy is to do the test and visit if negative |
 | $0.0606 < p \le 1$     | Optimal policy is to stay home regardless of test      |
-|                        |                                                        |
 
 The graph below shows the plots of expected loss for the three policies. I show results only for probabilities up to 0.1 in order to have a better view of the results for small probabilities.
 ```{r}
@@ -356,10 +354,10 @@ p = seq(0.0001, 0.1, length.out = 100)
 ELV = 100*p
 ELN = 5*p + (1-p)
 ELT = 0.08 + 19.17*p
-plot(p, ELV, type = "l", xlab = "Prior Probability", ylab = "Expected Loss", col = "red", lwd = 2)
-lines(p, ELN, col = "blue", lwd = 2)
-lines(p, ELT, col = "green", lwd = 2)
-legend("topleft", legend = c("Visit", "No Visit", "Test and Visit if Negative"), col = c("red", "blue", "green"), lwd = 2, cex = 0.7)
+plot(p, ELV, type = "l", xlab = "Prior Probability", ylab = "Expected Loss", lwd = 2)
+lines(p, ELN, col = 4, lty = 2, lwd = 2)
+lines(p, ELT, col = "gray50", lty = 4, lwd = 2)
+legend("topleft", legend = c("Visit", "No Visit", "Test and Visit if Negative"), col = c("black", palette()[4], "gray50"), lty = c(1, 2, 4), lwd = 2, inset = 0.02)
 ```
 
 Therefore, in the range of values 0.00099 < p < 0.0606, doing the test has lower
@@ -613,6 +611,7 @@ c) Compute $CE(a)$ over a grid of $a$ from near $0$ to $0.0015$ and plot the ris
 **Solution**:
 
 ```{r}
+#| fig-cap: "Risk premium of the organizer against the risk aversion coefficient $a$. The dashed line marks its limit, the expected profit minus the worst profit."
 x <- c(100, 200, 300, 400, 500)
 p <- c(0.1, 0.2, 0.3, 0.2, 0.2)
 w <- 40 * x - 1500                     # profit Y1, flat $1500 fee (previous exercise)
@@ -628,9 +627,8 @@ cat(sprintf("CE = %.1f, Risk premium = %.1f\n", ce(a0), EW - ce(a0)))
 a_grid <- seq(0.00002, 0.0015, length.out = 200)
 RP <- EW - sapply(a_grid, ce)
 
-plot(a_grid, RP, type = "l", lwd = 2, col = "blue",
-     xlab = "Risk aversion coefficient a", ylab = "Risk premium ($)",
-     main = "Risk premium vs. CARA risk aversion")
+plot(a_grid, RP, type = "l", lwd = 2, ylim = c(0, 9000),
+     xlab = "Risk aversion coefficient a", ylab = "Risk premium ($)")
 abline(h = EW - min(w), lty = 2, col = "gray40")
 ```
 
@@ -714,10 +712,10 @@ track_median_path <- function(f, Tn = 200, N = 2000) {
   apply(logW, 2, median)
 }
 paths <- sapply(fractions, track_median_path)
-matplot(1:200, paths, type = "l", lty = 1, lwd = 2, col = c("blue", "darkgreen", "red"),
+matplot(1:200, paths, type = "l", lty = 1:3, lwd = 2, col = c(1, 2, 4),
         xlab = "Bet number", ylab = "Median log-wealth")
 legend("bottomleft", legend = c("full Kelly", "half Kelly", "over-betting (3x)"),
-       col = c("blue", "darkgreen", "red"), lwd = 2, bty = "n")
+       col = c(1, 2, 4), lty = 1:3, lwd = 2)
 abline(h = 0, lty = 2, col = "gray50")
 ```
 

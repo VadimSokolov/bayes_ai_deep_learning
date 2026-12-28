@@ -65,6 +65,7 @@ local function make_texmath_safe(text)
   -- writes it on the following line. Every use is [c], already the default
   -- inside \left( ... \right), so removing it changes nothing visually.
   text = text:gsub("(\\begin{array})%s*%[%a%]", "%1")
+  text = text:gsub("\\displaybreak%s*%[%d%]", "")  -- a page break of the PDF edition
   return text
 end
 

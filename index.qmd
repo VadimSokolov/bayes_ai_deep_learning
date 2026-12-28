@@ -19,7 +19,7 @@ The material draws from courses we teach to MBAs at the University of Chicago Bo
 
 When John McCarthy coined "artificial intelligence" (AI) in 1955 [@mccarthy1955proposal], the field soon came to mean symbolic reasoning, hand-coded rules and algorithms. The foundations trace further back: Claude Shannon's information theory [@shannon1948mathematical], von Neumann and Morgenstern's game theory and decision science [@vonneumann1944theory], and Richard Bellman's dynamic programming [@bellman1952theory]. The shift to data-driven learning, models that generalize from examples, defines modern AI. The contrast:
 
-:::: {layout="[48,-4,48]"}
+:::: {layout="[48,-4,48]" layout-valign="top"}
 
 ::: {.callout-note icon=false}
 ## Old AI
@@ -53,11 +53,11 @@ Building these systems draws on the same foundations: probabilistic reasoning to
 
 The book is organized into three parts:
 
-* *Part I: Bayes.* Probability, decision theory, Bayesian inference, hypothesis testing, stochastic processes, Gaussian processes, and reinforcement learning.
+* *Part I: Bayes.* Probability, Bayesian inference, decision theory, A/B testing, hypothesis testing, stochastic processes, Gaussian processes, and reinforcement learning.
 * *Part II: AI.* Pattern-matching algorithms including regression, decision trees, and generalized linear models, with forecasting and model selection.
-* *Part III: Deep Learning.* Neural network architectures, optimization via gradient descent, convolutional networks for vision, natural language processing, large language models, and autonomous agents.
+* *Part III: Deep Learning.* Neural network architectures, the theory of deep learning, optimization via gradient descent, quantile neural networks, natural language processing, large language models, and autonomous agents.
 
 Chapters include derivations, Python and R code, exercises and case studies.
 
-The code of the chapters is also available as stand-alone files, one per language per chapter, in the `code/` folder of the book repository at <https://github.com/VadimSokolov/bayes_ai_deep_learning>, for example `code/03-bl.R`. Results of computations that take long to run are stored in `results/`, and the datasets come as `data.zip` with each release and unpack into `data/`. The `README.md` of the repository names the files that list the packages the code needs. The computing exercises of each chapter are in the same repository, as notebooks in the `exercises/` folder, and a short linear algebra tutorial is an appendix of the online edition, <https://vsokolov.org/bayes_ai_deep_learning/appendix-linalg.html>.
+The code of the chapters is also available as stand-alone files, one per language per chapter, in the `code/` folder of the book repository at <https://github.com/VadimSokolov/bayes_ai_deep_learning>, for example `code/03-bl.R`. The files of Chapters 22 to 24 are numbered 23 to 25. Results of computations that take long to run are stored in `results/`, and the datasets come as `data.zip` with each release and unpack into `data/`. The `README.md` of the repository names the files that list the packages the code needs. The computing exercises of each chapter are in the same repository, as notebooks in the `exercises/` folder, and a short linear algebra tutorial is an appendix of the online edition, <https://vsokolov.org/bayes_ai_deep_learning/appendix-linalg.html>. Some words in the text are links, which do not show on paper; they work in the online edition, <https://vsokolov.org/bayes_ai_deep_learning/>.
 

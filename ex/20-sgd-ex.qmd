@@ -55,11 +55,11 @@ for (t in 0:20) {
 par(mfrow = c(1, 2))
 plot(0:20, x_vals, type = "b", xlab = "Iteration", ylab = "x",
      main = "Convergence of x")
-abline(h = -2, lty = 2, col = "red")
+abline(h = -2, lty = 2, col = 2)
 
 plot(0:20, f_vals, type = "b", xlab = "Iteration", ylab = "f(x)",
      main = "Convergence of f(x)")
-abline(h = 1, lty = 2, col = "red")
+abline(h = 1, lty = 2, col = 2)
 par(mfrow = c(1, 1))
 ```
 
@@ -69,7 +69,7 @@ par(mfrow = c(1, 1))
 ::: {#exr-}
 ## Backpropagation
 
-For the 2-2-1 network from the Neural Network Forward Pass exercise (Ch18), compute the gradients:
+For the 2-2-1 network from the Neural Network Forward Pass exercise of Chapter 18, compute the gradients:
 
 Given: $x = (1, 2)^T$, true label $y = 1$, learning rate $\eta = 0.1$
 
@@ -78,9 +78,9 @@ Recall the forward-pass results, with output weights $W_2 = (0.6, 0.8)$ and bias
 - $z^{(1)} = (0, 0.9)^T$, $a^{(1)} = (0, 0.9)^T$
 - $z^{(2)} = 1.22$, $\hat{y} = 0.772$
 
-a) Calculate $\frac{\partial L}{\partial z^{(2)}}$ where $L$ is binary cross-entropy.
-b) Calculate $\frac{\partial L}{\partial W_2}$ and $\frac{\partial L}{\partial b_2}$.
-c) Calculate $\frac{\partial L}{\partial a^{(1)}}$ (backpropagate through $W_2$).
+a) Calculate $\partial L/\partial z^{(2)}$ where $L$ is binary cross-entropy.
+b) Calculate $\partial L/\partial W_2$ and $\partial L/\partial b_2$.
+c) Calculate $\partial L/\partial a^{(1)}$ (backpropagate through $W_2$).
 d) Update $W_2$ using gradient descent with learning rate 0.1.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -210,7 +210,7 @@ cat("GD distance to x* at iterations 1, 5, 10, 20, 60:\n")
 print(round(dist_hist[c(1, 5, 10, 20, 60)], 6))
 ```
 
-Newton's method lands on $x^*$ up to floating-point rounding (about $10^{-16}$) after a single step, from a starting point that is far away. Gradient descent, using the same starting point and a step size comfortably inside the stability region ($\alpha = 0.2 < 2/\lambda_{\max} \approx 0.433$), is still off by about $0.01$ after 10 iterations and needs on the order of 50 iterations to reach the same floating-point precision that Newton reaches in one step.
+Newton's method lands on $x^*$ up to floating-point rounding (about $10^{-16}$) after a single step, from a starting point that is far away. Gradient descent, using the same starting point and a step size comfortably inside the stability region ($\alpha = 0.2 < 2/\lambda_{\max} \approx 0.433$), is still off by about $0.01$ after 10 iterations and needs about 60 iterations to reach the same floating-point precision that Newton reaches in one step.
 
 Finally, the storage argument from part (e) in concrete numbers:
 
@@ -236,13 +236,9 @@ $$
 The first condition guarantees the iterates can travel far enough to reach $\theta^*$ from any starting point; the second forces the steps to shrink fast enough that the observation noise averages out. This exercise pins down which schedules satisfy them and shows what breaks when they do not.
 
 a) For the power-law family $a_n = c/n^p$ with $c > 0$ and $p > 0$, use the $p$-series test to find the exact range of $p$ for which *both* conditions hold. Does the constant $c$ affect the answer?
-
 b) Classify the schedules $a_n = c$ (constant, $p = 0$), $a_n = c/\sqrt{n}$ ($p = 1/2$), $a_n = c/n^{0.9}$ ($p = 0.9$), $a_n = c/n$ ($p = 1$), and $a_n = c/n^2$ ($p = 2$) against your answer to (a). For each schedule that fails a condition, state which one fails and give a one-sentence description of what goes wrong in the algorithm.
-
 c) In Python, verify the classification numerically by computing the partial sums $\sum_{n=1}^{N} a_n$ and $\sum_{n=1}^{N} a_n^2$ (with $c = 1$) up to $N = 10^6$ for the five schedules. Confirm that the divergent sums keep growing with $N$ while the convergent ones have essentially reached their limits.
-
-d) Simulate the scalar recursion with $M(\theta) = \theta$, target $\alpha = 5$, i.i.d. noise $\epsilon_n \sim N(0, \sigma^2 = 4)$, and $\theta_0 = 0$, that is $\theta_n = \theta_{n-1} - a_n(\theta_{n-1} + \epsilon_n - \alpha)$, over $5000$ replications and $500$ steps. For $a_n = 1/n$ (both conditions hold) plot $n\cdot\widehat{\E{(\theta_n - \alpha)^2}}$ against $n$ and confirm it is flat near $\sigma^2$, the $O(1/n)$ rate quoted in the chapter. For the constant step $a_n = 0.1$ plot $\widehat{\E{(\theta_n - \alpha)^2}}$ (without the factor $n$) and show it plateaus at a strictly positive value. Connect each behaviour to the condition it satisfies or fails.
-
+d) Simulate the scalar recursion with $M(\theta) = \theta$, target $\alpha = 5$, i.i.d. noise $\epsilon_n \sim N(0, \sigma^2 = 4)$, and $\theta_0 = 0$, that is $\theta_n = \theta_{n-1} - a_n(\theta_{n-1} + \epsilon_n - \alpha)$, over $5000$ replications and $500$ steps. For $a_n = 1/n$ (both conditions hold) plot $n\cdot\widehat{\mathrm{MSE}}_n$ against $n$, where $\widehat{\mathrm{MSE}}_n$ is the average of $(\theta_n - \alpha)^2$ over the replications, and confirm it is flat near $\sigma^2$, the $O(1/n)$ rate quoted in the chapter. For the constant step $a_n = 0.1$ plot $\widehat{\mathrm{MSE}}_n$ (without the factor $n$) and show it plateaus at a strictly positive value. Connect each behaviour to the condition it satisfies or fails.
 e) The stall predicted for a too-fast schedule ($p > 1$) needs a problem whose gradient stays bounded. On $f(\theta) = |\theta - 5|$, whose subgradient $\operatorname{sign}(\theta - 5)$ has magnitude $1$, the total distance travelled from $\theta_0$ is at most $\sum_n a_n$. Run subgradient descent from $\theta_0 = 0$ with the summable schedule $a_n = 1/n^2$ and with the divergent schedule $a_n = 1/n$, and show numerically that the first stalls short of the target while the second reaches it. Relate this to the first Robbins-Monro condition.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -277,7 +273,7 @@ for name, p in schedules.items():
 print(f"pi^2/6 = {np.pi**2 / 6:.4f}")
 ```
 
-The two divergent schedules ($p = 0$ and $p = 1/2$) have partial sums that keep climbing with $N$; for $p = 1/2$ the sum of squares grows like $\log N$, reaching only about $14.4$ by $N = 10^6$ and still increasing. The convergent sums, by contrast, have essentially settled: $\sum a_n$ for $p = 2$ and $\sum a_n^2$ for $p = 1$ have both reached $\pi^2/6 \approx 1.645$. Only $p = 0.9$ and $p = 1$ have $\sum a_n$ diverging *and* $\sum a_n^2$ converging, matching the classification in (b).
+The sums $\sum a_n$ keep climbing with $N$ for every schedule except $p = 2$, and the sums of squares keep climbing for $p = 0$ and $p = 1/2$; for $p = 1/2$ the sum of squares grows like $\log N$, reaching only about $14.4$ by $N = 10^6$ and still increasing. The convergent sums, by contrast, have essentially settled: $\sum a_n$ for $p = 2$ and $\sum a_n^2$ for $p = 1$ have both reached $\pi^2/6 \approx 1.645$. Only $p = 0.9$ and $p = 1$ have $\sum a_n$ diverging *and* $\sum a_n^2$ converging, matching the classification in (b).
 
 d) With $a_n = 1/n$ and $M(\theta) = \theta$ the recursion telescopes (an easy induction) to the running sample mean $\theta_n = \frac{1}{n}\sum_{k=1}^n(\alpha - \epsilon_k)$, so $\Var{\theta_n} = \sigma^2/n$ exactly and $n\,\Var{\theta_n} = \sigma^2$. For the constant step $a$ the error $\delta_n = \theta_n - \alpha$ follows the stable AR(1) recursion $\delta_n = (1 - a)\delta_{n-1} - a\epsilon_n$, whose stationary variance is $a\sigma^2/(2 - a)$.
 
@@ -305,12 +301,12 @@ mse_const = run_linear(lambda i: 0.1,     seed=20)   # a_n = 0.1 : sum of square
 s = np.arange(1, Nsteps + 1)
 fig, ax = plt.subplots(1, 2, figsize=(7, 2.6))
 ax[0].plot(s, s * mse_inv, color="black")
-ax[0].axhline(sigma**2, ls="--", color="red")
-ax[0].set_xlabel("step n"); ax[0].set_ylabel("n * MSE"); ax[0].set_title("a_n = 1/n")
+ax[0].axhline(sigma**2, ls="--", color="#D9622B")
+ax[0].set_xlabel(r"step $n$"); ax[0].set_ylabel(r"$n \times$ MSE"); ax[0].set_title(r"$a_n = 1/n$")
 ax[1].plot(s, mse_const, color="black")
-ax[1].axhline(0.1 * sigma**2 / 1.9, ls="--", color="red")
-ax[1].set_xlabel("step n"); ax[1].set_ylabel("MSE"); ax[1].set_title("a_n = 0.1")
-plt.tight_layout(); plt.show()
+ax[1].axhline(0.1 * sigma**2 / 1.9, ls="--", color="#D9622B")
+ax[1].set_xlabel(r"step $n$"); ax[1].set_ylabel("MSE"); ax[1].set_title(r"$a_n = 0.1$")
+plt.show()
 ```
 
 ```{python}
@@ -341,11 +337,11 @@ hist_harm = run_abs(lambda i: 1.0 / i)      # sum a_n = inf         : unbounded 
 
 t = np.arange(1, 2001)
 plt.figure(figsize=(5, 2.6))
-plt.plot(t, hist_sq,   color="red",   label="a_n = 1/n^2  (sum a_n < inf)")
-plt.plot(t, hist_harm, color="black", label="a_n = 1/n  (sum a_n = inf)")
-plt.axhline(5.0, ls="--", color="gray")
-plt.xscale("log"); plt.xlabel("step n"); plt.ylabel("theta_n"); plt.legend()
-plt.tight_layout(); plt.show()
+plt.plot(t, hist_sq,   color="black", ls="-.", label=r"$a_n = 1/n^2$")
+plt.plot(t, hist_harm, color="black", ls="-",  label=r"$a_n = 1/n$")
+plt.axhline(5.0, ls="--", color="0.6")
+plt.xscale("log"); plt.xlabel(r"step $n$"); plt.ylabel(r"$\theta_n$"); plt.legend()
+plt.show()
 ```
 
 ```{python}
@@ -361,13 +357,9 @@ The summable schedule $a_n = 1/n^2$ drives $\theta_n$ only to $1.6444$, essentia
 ## True/False: Optimization
 
 a) A learning rate that's too small always leads to slower convergence but never affects the final solution quality.
-
 b) Mini-batch SGD with batch size $n$ (full dataset) is equivalent to gradient descent.
-
 c) The Adam optimizer adapts the learning rate differently for each parameter.
-
 d) Momentum always helps optimization and never hurts.
-
 e) Neural network loss functions are typically convex.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -439,14 +431,14 @@ run_gd <- function(x0, eta, n_iter = 50) {
 
 x0 <- 1.5
 etas <- c(0.01, 0.1, 0.5)
-colors <- c("blue", "green", "red")
+colors <- c(4, 1, 2)
 
-plot(0:50, run_gd(x0, 0.01), type = "l", col = "blue", lwd = 2,
-     xlab = "Iteration", ylab = "x", main = "Effect of Learning Rate",
-     ylim = c(-2, 2))
-lines(0:50, run_gd(x0, 0.1), col = "green", lwd = 2)
-lines(0:50, run_gd(x0, 0.5), col = "red", lwd = 2)
-legend("topright", paste("eta =", etas), col = colors, lwd = 2)
+par(mar = c(2.5, 2.5, 1.8, 0.5))
+plot(0:50, run_gd(x0, 0.01), type = "l", col = 4, lty = 1, lwd = 2,
+     xlab = "Iteration", ylab = "x", xlim = c(0, 15), ylim = c(-3, 3))
+lines(0:50, run_gd(x0, 0.1), col = 1, lty = 2, lwd = 2)
+lines(0:50, run_gd(x0, 0.5), col = 2, lty = 3, lwd = 2)
+legend("top", paste("eta =", etas), col = colors, lty = 1:3, lwd = 2, horiz = TRUE, inset = -0.18, xpd = TRUE)
 
 # c) eta = 1 (divergence)
 cat("\nWith eta = 1:\n")
@@ -456,6 +448,8 @@ for (t in 1:5) {
   cat("x_", t, " = ", round(x, 2), "\n", sep = "")
 }
 ```
+
+For part b, with $\eta = 0.01$ the iterates approach the minimizer $\sqrt{1.5} \approx 1.225$ slowly, with $\eta = 0.1$ they are within $0.002$ of it after three steps, and with $\eta = 0.5$ they jump to $-0.75$ and $-2.16$ and then diverge (the code clips them at $\pm 10$).
 
 With $\eta = 1$: The algorithm diverges. The learning rate is too large, causing oscillations that grow without bound.
 
@@ -573,13 +567,12 @@ minibatch_sgd <- function(x, y, theta0 = 0, n_epochs = 50, eta = 0.01, batch_siz
 theta_full <- full_gd(x, y, n_epochs = 50)
 theta_sgd <- minibatch_sgd(x, y, n_epochs = 2, batch_size = 32)  # ~64 updates = 2 epochs
 
-plot(0:50, theta_full, type = "l", col = "blue", lwd = 2,
-     xlab = "Epoch / Updates", ylab = "theta",
-     main = "Full GD vs Mini-batch SGD", ylim = c(0, 4))
-lines(seq(0, 2, length.out = length(theta_sgd)), theta_sgd, col = "red", lwd = 1)
-abline(h = theta_true, lty = 2, col = "gray")
-legend("bottomright", c("Full GD", "Mini-batch SGD", "True theta"),
-       col = c("blue", "red", "gray"), lty = c(1, 1, 2), lwd = c(2, 1, 1))
+plot(0:50, theta_full, type = "l", lwd = 2,
+     xlab = "Epoch", ylab = "theta", ylim = c(0, 4))
+lines(seq(0, 2, length.out = length(theta_sgd)), theta_sgd, col = 2, lty = 2)
+abline(h = theta_true, lty = 3, col = "grey50")
+legend("topleft", c("Full GD", "Mini-batch SGD", "True theta"),
+       col = c("black", palette()[2], "grey50"), lty = c(1, 2, 3), lwd = c(2, 1, 1))
 ```
 
 d) Why SGD can find better solutions:
@@ -655,18 +648,18 @@ path_momentum <- momentum_sgd(5, 5)
 
 # Plot convergence
 par(mfrow = c(1, 2))
-plot(1:101, sqrt(rowSums(path_sgd^2)), type = "l", col = "blue", lwd = 2,
+plot(1:101, sqrt(rowSums(path_sgd^2)), type = "l", col = 4, lwd = 2, ylim = c(0, 7.1),
      xlab = "Iteration", ylab = "Distance from optimum", main = "Convergence")
-lines(1:101, sqrt(rowSums(path_momentum^2)), col = "red", lwd = 2)
-legend("topright", c("Vanilla SGD", "Momentum"), col = c("blue", "red"), lwd = 2)
+lines(1:101, sqrt(rowSums(path_momentum^2)), col = 2, lty = 2, lwd = 2)
+legend("topright", c("Vanilla SGD", "Momentum"), col = c(4, 2), lty = 1:2, lwd = 2)
 
 # Plot paths
 contour(seq(-6, 6, 0.1), seq(-6, 6, 0.1),
         outer(seq(-6, 6, 0.1), seq(-6, 6, 0.1), function(x, y) x^2 + 100*y^2),
         main = "Optimization Path", xlab = "x", ylab = "y")
-lines(path_sgd[, 1], path_sgd[, 2], col = "blue", lwd = 2)
-lines(path_momentum[, 1], path_momentum[, 2], col = "red", lwd = 2)
-points(0, 0, pch = 4, cex = 2, col = "green", lwd = 2)
+lines(path_sgd[, 1], path_sgd[, 2], col = 4, lwd = 2)
+lines(path_momentum[, 1], path_momentum[, 2], col = 2, lty = 2, lwd = 2)
+points(0, 0, pch = 4, cex = 2, col = 1, lwd = 2)
 par(mfrow = c(1, 1))
 ```
 
@@ -693,7 +686,7 @@ This "looks ahead" by computing the gradient at the position we're about to move
 
 The Adam optimizer combines momentum with adaptive learning rates.
 
-Given: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, $\eta = 0.001$
+Given: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, and $\eta = 0.001$ as the usual default (use $\eta = 0.1$ in part c, where only 100 steps are taken)
 
 Updates:
 $$
@@ -767,10 +760,10 @@ x0 <- 1.5
 path_adam <- adam(x0)
 path_sgd <- vanilla_sgd(x0, eta = 0.05)
 
-plot(0:100, path_adam, type = "l", col = "red", lwd = 2,
-     xlab = "Iteration", ylab = "x", main = "Adam vs Vanilla SGD")
-lines(0:100, path_sgd, col = "blue", lwd = 2)
-legend("topright", c("Adam", "Vanilla SGD"), col = c("red", "blue"), lwd = 2)
+plot(0:100, path_adam, type = "l", col = 2, lwd = 2,
+     xlab = "Iteration", ylab = "x")
+lines(0:100, path_sgd, col = 4, lty = 2, lwd = 2)
+legend("topright", c("Adam", "Vanilla SGD"), col = c(2, 4), lty = 1:2, lwd = 2)
 ```
 
 d) When to prefer SGD with momentum over Adam:
@@ -842,6 +835,7 @@ $$
 $$
 with the symmetric expression for $\mu_2^{(g+1)}$ using weights $1-\gamma_i^{(g)}$, and
 $$
+\frac{\partial Q}{\partial \sigma_1^2} = \sum_{i=1}^n \gamma_i^{(g)} \left[-\frac{1}{2\sigma_1^2} + \frac{(y_i - \mu_1)^2}{2\sigma_1^4}\right] = 0 \quad \Longrightarrow \quad
 \sigma_1^{2(g+1)} = \frac{\sum_i \gamma_i^{(g)} (y_i - \mu_1^{(g+1)})^2}{\sum_i \gamma_i^{(g)}},
 $$
 with the symmetric expression for $\sigma_2^{2(g+1)}$. Each update is a responsibility-weighted mean, variance, or proportion, exactly as in the problem statement.
@@ -881,7 +875,7 @@ e) The log-likelihood trace:
 ```{r}
 #| label: fig-em-loglik
 #| fig-cap: Observed-data log-likelihood across EM iterations, increasing monotonically.
-plot(ll, type = "b", pch = 16, col = "blue", xlab = "Iteration", ylab = "Log-likelihood")
+plot(ll, type = "b", pch = 16, col = 4, xlab = "Iteration", ylab = "Log-likelihood")
 ```
 ```{r}
 cat("Log-likelihood is non-decreasing at every iteration:", all(diff(ll) >= -1e-8), "\n")
@@ -895,7 +889,7 @@ f) Recovered parameters versus truth:
 knitr::kable(
   data.frame(Parameter = c("pi", "mu1", "mu2", "sigma1", "sigma2"),
              True = c(pi_true, mu_true, sd_true),
-             Recovered = round(c(pi_hat, mu_hat, sd_hat), 3))
+             Recovered = round(c(pi_hat, mu_hat, sd_hat), 2))
 )
 ```
 

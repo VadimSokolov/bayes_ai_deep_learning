@@ -6,10 +6,16 @@
   {\usepackage[paperwidth=7in,paperheight=10in,total={33pc,53pc},centering,bindingoffset=0.50in,headsep=14pt,footskip=22pt]{geometry}}
 \makeatother
 \raggedbottom
+% No line of a paragraph stands alone at the top or at the foot of a page, also not above a formula.
+\makeatletter
+\widowpenalty\@M \clubpenalty\@M \@clubpenalty\@M \displaywidowpenalty\@M
+\makeatother
 \usepackage{amsmath}
 \usepackage{cancel}
 \usepackage{fvextra}
-\fvset{breaklines=true}
+% Code and printed output are set in 9 pt, so that a line holds about 84 characters.
+\fvset{breaklines=true,fontsize=\small}
+\AddToHook{env/verbatim/begin}{\par\small}
 % pandoc sets 3em; exercise statements with a long inline formula or file name need more
 \setlength{\emergencystretch}{6em}
 % Back-of-book index. Standard makeidx: \index{} tags are injected
@@ -26,13 +32,139 @@
 \newcommand{\prob}[1]{\mathrm{P}\left(#1\right)}
 \newcommand{\defeq}{\stackrel{\mathrm{def}}{=}}
 \DeclareMathOperator*{\mini}{minimize}
+% A table without a caption takes no number, see misc/table-numbers.lua. The anchor gets its own name, so that a link
+% to the next numbered table does not end here.
+\newcounter{nocaption}
+\newcommand{\NoCaptionTable}{\addtocounter{table}{-1}\stepcounter{nocaption}\def\theHtable{nocaption.\arabic{nocaption}}}
+\newcommand{\NoCaptionPanel}{\stepcounter{nocaption}\def\theHtable{nocaption.\arabic{nocaption}.\arabic{table}}}
+% A short table stays on one page: a new page starts when less than #1 lines are left on this one, see misc/table-numbers.lua.
+% When that page opens with a figure that waited for it, the room below the figure has to do, or the table goes one page further.
+% A page that is too full, but could still be squeezed, is finished first (the \kern, as longtable does it): otherwise TeX may end it
+% two lines earlier, and the break that was meant for this page leaves these two lines alone on the next one.
+\makeatletter
+\newcommand{\FullPage}{\par\penalty0\relax
+  \ifdim\dimexpr\pagetotal+\pagedepth\relax<\pagegoal\else
+    \dimen@\dimexpr\pageshrink+1sp\relax\kern\dimen@\penalty9999\relax\kern-\dimen@\fi}
+\newcommand{\KeepTable}[1]{\FullPage
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\baselineskip\vfil\break\fi
+  \ifdim\pagegoal=\maxdimen\ifdim\vsize<#1\baselineskip\null\vfil\break\fi\fi}
+% A long listing may break after its first lines (#1). While a figure waits for the next page, #2 lines stay together, so that the
+% figure does not come into the middle of the listing.
+\newcommand{\KeepListing}[2]{\ifx\@deferlist\@empty\KeepTable{#1}\else\KeepTable{#2}\fi}
+% The figures that still wait at the end of the text of a chapter stand before the exercises, not among them. When two or more wait
+% at the end of another section and the page is nearly full, they come first, too, except the last one, if the new page has room for
+% text below the others. A figure that a new page does not take (\FigLast) is left to \clearpage. When no figure waits, nothing is
+% put on the page, so that the space above a title merges with the space below a formula or a figure.
+\newcount\FigWaiting
+\newcommand{\CountFigures}{\global\FigWaiting\z@\begingroup\def\@elt##1{\global\advance\FigWaiting\@ne}\@deferlist\endgroup}
+\newcommand{\FiguresNext}[1]{\ifx\@deferlist\@empty\else\ifx\@deferlist\FigLast\clearpage\else
+  \CountFigures\ifdim\vsize<.25\textheight\global\FigWaiting9 \fi
+  \ifnum\FigWaiting>#1\relax\let\FigLast\@deferlist\null\vfil\break\FiguresNext{#1}\fi\fi\fi}
+\newcommand{\FiguresFirst}{\ifx\@deferlist\@empty\else\FullPage\fi
+  \ifx\@deferlist\@empty\else\let\FigLast\@deferlist\vfil\break\FiguresNext{0}\fi}
+\newcommand{\OneFigureWaits}{\ifx\@deferlist\@empty\else\FullPage\fi\CountFigures
+  \ifnum\FigWaiting>\@ne\ifdim\dimexpr\pagegoal-\pagetotal\relax<.3\textheight\let\FigLast\@deferlist\vfil\break\FiguresNext{1}\fi\fi}
+\makeatother
+% Coloured boxes side by side hang from their upper edge, see misc/table-numbers.lua: Quarto 1.8 centres the cells of a row.
+\makeatletter
+\newcommand{\TopPanel}{\ifdefined\tcbset\tcbset{breakable/.code={}}\fi\let\PanelCell\minipage\def\minipage{\let\minipage\PanelCell\@ifnextchar[{\TopCell}{\TopCell[t]}}}
+\def\TopCell[#1]#2{\PanelCell[t]{#2}\vspace{0pt}}
+\makeatother
+% Blocks side by side that have no caption are figures without a place in the LaTeX of Quarto: they stay where the text puts them, too.
+\usepackage{float}
+\floatplacement{figure}{H}
+% A figure stands where the text puts it. Only when it does not fit on the page and more than a quarter of the page would stay
+% empty, the text goes on and the figure stands at the top of the next page; a figure after it then waits behind it.
+\makeatletter
+\newbox\FigBox \newcount\FigBefore \newif\ifFigMove \newdimen\FigRest
+\AddToHook{env/figure/begin}{\par\if@nobreak\nobreak\else\penalty\z@\fi\global\FigBefore\c@figure\global\FigRest\dimexpr\pagegoal-\pagetotal\relax}
+\def\float@endH{\@endfloatbox
+  \if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+  \FigMovefalse
+  \ifinner\else\ifnum\c@figure>\FigBefore
+    \ifdim\FigRest<\textheight\ifdim\FigRest>.25\textheight
+      \ifdim\dimexpr\ht\@currbox+\dp\@currbox+\intextsep\relax>\FigRest\FigMovetrue\fi
+    \fi\fi
+    \ifx\@deferlist\@empty\else\FigMovetrue\fi
+  \fi\fi
+  \ifFigMove
+    \setbox\FigBox\box\@currbox
+    \typeout{FIGURE MOVED: \@arabic\c@chapter.\@arabic\c@figure\space at page \thepage, rest \the\FigRest}%
+    \@float{figure}[!t]\box\FigBox\end@float
+  \else
+    \vskip\intextsep\box\@currbox\vskip\intextsep\relax
+  \fi\@doendpe}
+\makeatother
+% No page break between the last line of a code box and the foot of the box, which leaves an empty grey strip on the next page,
+% and none that leaves the first or the last line of the code alone on a page. fvextra puts a small negative space after each
+% line, at which TeX could break in spite of the penalties: \nobreak in front of it closes that way.
+\makeatletter
+\AddToHook{env/Shaded/begin}{\@endparpenalty\@M}
+\ifdefined\FV@bgcoloroverlap
+  \let\FV@bgcoloroverlap@orig\FV@bgcoloroverlap
+  \def\FV@bgcoloroverlap{\nobreak\FV@bgcoloroverlap@orig}
+\fi
+\makeatother
+% A blank page before a chapter or a part carries no running head.
+\makeatletter
+\def\cleardoublepage{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+% The title line of an exercise does not stay alone at the foot of a page when a list follows it.
+\makeatletter
+\AddToHook{env/exercise/begin}{\@beginparpenalty\@M}
+\makeatother
+% A list, a quotation or a formula stays with the line that announces it.
+\makeatletter
+\newcommand{\KeepWithLine}{\ifvmode\if@inlabel\else\nobreak\fi\fi}
+\AddToHook{env/itemize/begin}{\@beginparpenalty\@M\FreeItem}
+\AddToHook{env/enumerate/begin}{\@beginparpenalty\@M\FreeItem}
+\AddToHook{env/quote/begin}{\@beginparpenalty\@M}
+\AddToHook{env/equation/begin}{\KeepWithLine}
+\AddToHook{env/equation*/begin}{\KeepWithLine}
+\AddToHook{env/align/begin}{\KeepWithLine}
+\AddToHook{env/align*/begin}{\KeepWithLine}
+% The next item of a list stays on the page of this one, or not, see misc/table-numbers.lua.
+\newcommand{\KeepItem}{\@itempenalty\@M}
+\newcommand{\FreeItem}{\@itempenalty-\@lowpenalty}
+\makeatother
+% The titles of sections are not justified and not hyphenated.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\raggedright}}
+\makeatother
 % A long section or chapter title in the running head is scaled down to the text width instead of running into the margin.
+% A right page before the first section of a chapter shows the title of the chapter.
 \usepackage{adjustbox}
 \makeatletter
 \let\book@psheadings\ps@headings
 \renewcommand{\ps@headings}{%
   \book@psheadings
+  \let\book@chaptermark\chaptermark
+  \def\chaptermark##1{\book@chaptermark{##1}\markright{\MakeUppercase{\ifnum\c@secnumdepth>\m@ne\if@mainmatter\@chapapp\ \thechapter. \ \fi\fi##1}}}%
   \def\@evenhead{\thepage\hfil\adjustbox{max width=\dimexpr\textwidth-3em\relax}{\slshape\leftmark}}%
   \def\@oddhead{\adjustbox{max width=\dimexpr\textwidth-3em\relax}{\slshape\rightmark}\hfil\thepage}}
 \makeatother
 \pagestyle{headings}
+% Room for section numbers such as 17.10 and 17.14.1 in the contents.
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.7em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.2em}{3.5em}}
+\makeatother
+
+% A web address breaks after a slash, dot, hyphen or underscore. In the references it may break inside a word, too, but only when
+% nothing else helps, and never inside https (no break after h, t, p or s).
+\makeatletter
+\AtBeginDocument{\@ifpackageloaded{xurl}{%
+  \def\AllUrlBreaks{\do\@\do\!\do\;\do\>\do\]\do\)\do\,\do\'\do+\do0\do1\do2\do3\do4\do5\do6\do7\do8\do9%
+    \do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\q\do\r\do\u\do\v\do\w\do\x\do\y\do\z%
+    \do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}%
+  \def\UrlBreaks{}%
+  \def\UrlBigBreaks{\do\:\do\/\do\.\do\-\do\_\do\?\do\&\do\=\do\#}%
+  \mathchardef\UrlBigBreakPenalty=100
+  \mathchardef\UrlBreakPenalty=9000
+  \AddToHook{env/CSLReferences/begin}{\let\UrlBreaks\AllUrlBreaks}}{}}
+\makeatother
+
+% unicode-math has no bold weight for \boldsymbol (Latin Modern Math), so bold Greek printed in ordinary weight.
+\AtBeginDocument{\ifdefined\symbfit\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\fi}

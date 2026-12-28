@@ -28,7 +28,6 @@ book:
         - 19-theorydl.qmd
         - 20-sgd.qmd
         - 21-qnn.qmd
-        - 22-cnn.qmd
         - 23-nlp.qmd
         - 24-llm.qmd
         - 25-robots.qmd

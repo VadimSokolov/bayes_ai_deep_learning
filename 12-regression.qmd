@@ -36,7 +36,7 @@ In most regression settings, we treat the observations as exchangeable (often si
 
 In the unconditional case, when we do not observe any inputs $x$, the least squares estimator is the sample mean. We can solve this minimization problem by taking the derivative of the loss function and setting it to zero
 $$
-\frac{d}{d\beta}\sum_{i=1}^n (y_i - \beta_0)^2 = -2\sum_{i=1}^n (y_i - \beta_0) = 0
+\frac{d}{d\beta_0}\sum_{i=1}^n (y_i - \beta_0)^2 = -2\sum_{i=1}^n (y_i - \beta_0) = 0
 $$
 which gives us the solution $\hat{\beta}_0 = 1/n\sum_{i=1}^n y_i$, which is the sample mean.
 
@@ -46,7 +46,7 @@ which gives us the solution $\hat{\beta}_0 = 1/n\sum_{i=1}^n y_i$, which is the 
 
 To demonstrate linear regression, we develop a model that predicts the price of a house, given its square footage. This is a simplified version of a regression model used by Zillow, a house pricing site. First, we look at property sales data where we know the price and some observed characteristics. Let's look at the scatter plot of living areas measured in thousands of square feet and the price measured in thousands of dollars. 
 
-Second, we build a model that predicts price as a function of the observed characteristics. Now, we need to decide on what characteristics do we use. There are many factors or variables that affect the price of a house, for example, location. Some other basic ones include size, number of rooms, and parking.
+Second, we build a model that predicts price as a function of the observed characteristics. Now, we need to decide which characteristics to use. There are many factors or variables that affect the price of a house, for example, location. Some other basic ones include size, number of rooms, and parking.
 
 
 We will use the `SaratogaHouses` dataset from the `mosaicData` package. This dataset contains information about house sales in Saratoga County, New York, in 2006. The dataset contains 1,728 observations and 16 variables. We will use the `price` variable as the dependent variable and the `livingArea` variable as the independent variable. The `price` variable contains the sale price of the house in dollars, and the `livingArea` variable contains the living area of the house in square feet.
@@ -62,7 +62,7 @@ d$price <- d$price / 1000
 d$livingArea <- d$livingArea / 1000
 ```
 
-We use `lm` function to estimate the parameters of the line
+We use `lm` function to estimate the parameters of the line:
 ```{r lm-houses}
 #| echo: true
 l <- lm(price ~ livingArea, data = d)
@@ -83,14 +83,16 @@ $$
 
 
 ```{r}
-plot(d$livingArea, d$price, "p", pch = 21, bg = "lightblue", xlab = "Living Area", ylab = "Price", cex = 0.6)
-abline(l, col = "red", lwd = 3)
+#| label: fig-houses-fit
+#| fig-cap: "Price against living area for the Saratoga houses, with the fitted line. The dashed lines mark the prediction for a house of 2,200 square feet."
+plot(d$livingArea, d$price, pch = 20, col = 3, xlab = "Living area (1000 sq ft)", ylab = "Price ($1000)", cex = 0.6)
+abline(l, lwd = 2)
 # Draw a line between the two points
 x <- 2.2
 yhat <- x * coef(l)[2] + coef(l)[1]
-lines(c(x, x), c(0, yhat), col = "black", lwd = 3, lty = 2)
-lines(c(0, x), c(yhat, yhat), col = "black", lwd = 3, lty = 2)
-text(x + 2.3, yhat - 150, expression(hat(y) == "262.3"), cex = 1.5)
+lines(c(x, x), c(0, yhat), lwd = 2, lty = 2)
+lines(c(0, x), c(yhat, yhat), lwd = 2, lty = 2)
+text(x + 2.3, yhat - 150, expression(hat(y) == "262.3"), cex = 1)
 arrows(x + 1.7, yhat - 120, x + 0.08, yhat - 15, length = 0.08, lwd = 1.5)
 ```
 :::
@@ -137,19 +139,24 @@ To further demonstrate the versatility of linear models, let's consider an examp
 
 ::: {#exm-keynes}
 ## Keynes Investment Performance
-John Maynard Keynes was a good investor, achieving a long-term average annual return of 16% while managing the King's College Cambridge endowment fund from 1921 to 1946. This performance significantly outperformed the overall market during that period. In the 1921--1929 period, he experimented with investments in art and currency, as well as cyclical equity investing. However, later in the 1930s and onwards, Keynes transitioned to a value investing strategy, focusing on undervalued stocks with strong fundamentals. This coincided with the Great Depression, where such investments offered significant opportunities. This shift led to outperformance, with the King's College endowment generating returns exceeding the market on average. In our analysis, we consider his returns during the 1928--1945 period. Below is the plot of his returns.
-```{r keynes, echo=-2}
-#| fig-height: 2
+John Maynard Keynes was a good investor, achieving an average annual return of 16% from 1921 to 1946 on the part of the King's College Cambridge endowment that he managed at his discretion [@chambers2016keynes]. This performance significantly outperformed the overall market during that period. In the 1921--1929 period, he experimented with investments in art and currency, as well as cyclical equity investing. However, later in the 1930s and onwards, Keynes transitioned to a value investing strategy, focusing on undervalued stocks with strong fundamentals. This coincided with the Great Depression, where such investments offered significant opportunities. This shift led to outperformance, with the King's College endowment generating returns exceeding the market on average. In our analysis, we consider his returns during the 1928--1945 period. Below is the plot of his returns.
+```{r keynes, echo=1}
 keynes <- read.csv("data/keynes.csv", header = T)
 knitr::kable(head(keynes))
+```
+
+```{r keynes-returns}
+#| echo: true
+#| fig-height: 2
+#| fig-cap: "Annual returns of the Keynes portfolio, 1928 to 1945."
 attach(keynes)
 # Plot the data
-plot(Year, Keynes, pch = 20, col = 34, cex = 3, type = "l", lwd = 3)
+plot(Year, Keynes, type = "l", lwd = 1.5, ylab = "Annual return (%)")
 mean(Keynes)
 ```
 
-Let's compare his performance to the overall stock market. The Dow Jones Industrial Average, grew at an average annual rate of 8.5% during the same period (1921--1946).
-Keynes was able to generate alpha, exceeding the market's overall returns.
+Let's compare his performance to the overall stock market. The U.K. stock market returned $10.4$% a year on average during the same period (1921--1946) [@chambers2016keynes].
+Keynes was able to generate alpha, exceeding the market's overall returns. The market column of our table is a different series and covers only 1928--1945: it averages $-0.1$% a year, against $13.1$% for Keynes.
 
 The dots in @fig-keynes-plot below show the market returns vs Keynes portfolio returns. The correlation coefficient is 0.74, which is high; when markets are doing well, Keynes also did well.
 
@@ -162,9 +169,10 @@ Note that here, instead of generic notations $\beta_0$ for intercept and $\beta_
 #| fig-cap: "Scatterplot of the market returns vs Keynes portfolio returns."
 #| label: fig-keynes-plot
 #| echo: true
-plot(Market, Keynes, xlab = "Market Return", ylab = "Keynes Return", col = 20, bg = "lightblue", pch = 21, cex = 0.8)
+plot(Market, Keynes, xlab = "Market return (%)", ylab = "Keynes return (%)",
+  bg = "lightblue", pch = 21, cex = 0.8)
 model <- lm(Keynes ~ Market)
-abline(model, lwd = 3)
+abline(model, lwd = 2)
 ```
 
 ```{r}
@@ -174,7 +182,7 @@ model %>%
   tidy() %>%
   knitr::kable(digits = 2)
 ```
-The intercept of the least squares line is $\alpha = 13.2$, which is significantly higher than 0. This indicates that Keynes was able to generate higher returns than the market, even when the market was performing well. This is consistent with his value investing strategy, which allowed him to identify undervalued stocks and generate significant alpha.
+The intercept of the least squares line is $\alpha = 13.2$, which is significantly higher than 0. This indicates that Keynes was able to generate higher returns than the market: when the market return is zero, the predicted return of his portfolio is $13.2$%. This is consistent with his value investing strategy, which allowed him to identify undervalued stocks and generate significant alpha.
 
 Now we adjust for the risk-free returns and calculate excess return.
 ```{r}
@@ -210,7 +218,6 @@ y_i \mid \beta,x_i \overset{\text{ind}}{\sim}  N(\beta^\top x_i, \sigma^2).
 $$
 
 
-
 The additional term $\epsilon$ is a random variable that captures the uncertainty in the relationship between $y$ and $x$; it is called the error term. The error term is assumed to be normally distributed with mean zero and variance $\sigma^2$. Thus, the linear regression model has a new parameter $\sigma^2$ that models the dispersion of $y_i$ around the mean $\beta^\top x_i$.
 
 
@@ -224,7 +231,7 @@ We used the `lm` function to estimate the parameters of the linear model. The es
 
 ::: {#exm-houses2}
 ## House Prices
-Let's go back to the Saratoga Houses dataset
+Let's go back to the Saratoga Houses dataset.
 
 
 ```{r}
@@ -237,17 +244,13 @@ l %>%
   kable()
 ```
 
-The output of the `lm` function has several components. Besides calculating the estimated values of the coefficients, given in the `estimate` column, the method also calculates the standard error (`std.error`) and the $t$-statistic (`statistic`) for each coefficient. The $t$-statistic is the ratio of the estimated coefficient to its standard error. The $p$-value (`p.value`) is the probability of observing a value at least as extreme as the one observed, assuming the null hypothesis is true. The null hypothesis is that the coefficient is equal to zero. If the $p$-value is less than 0.05, we typically reject the null hypothesis and conclude that the coefficient is statistically significant. In this case, the $p$-value for the `livingArea` coefficient is less than 0.05, so we conclude that the coefficient is statistically significant. This means that the size of the house is a statistically significant predictor of the price. The residual standard error, which `summary(l)` reports but the table does not show, is $\hat\sigma = \sqrt{\sum_{i=1}^n (y_i - \hat y_i)^2/(n-2)}$, the estimate of the standard deviation of the errors; here it is `r sprintf("%.1f", sigma(l))`, in thousands of dollars. The share of the variance of $y$ that the model explains is $R^2 = 1 - \sum_{i=1}^n (y_i - \hat y_i)^2/\sum_{i=1}^n (y_i - \bar y)^2$, here `r sprintf("%.2f", summary(l)$r.squared)`.
+The output of the `lm` function has several components. Besides calculating the estimated values of the coefficients, given in the `estimate` column, the method also calculates the standard error (`std.error`) and the $t$-statistic (`statistic`) for each coefficient. The $t$-statistic is the ratio of the estimated coefficient to its standard error. The $p$-value (`p.value`) is the probability of observing a value at least as extreme as the one observed, assuming the null hypothesis is true. The null hypothesis is that the coefficient is equal to zero. If the $p$-value is less than 0.05, we typically reject the null hypothesis and conclude that the coefficient is statistically significant. In this case, the $p$-value for the `livingArea` coefficient is less than 0.05, so we conclude that the coefficient is statistically significant. This means that the size of the house is a statistically significant predictor of the price. The residual standard error, which `summary(l)` reports but the table does not show, is $\hat\sigma = \sqrt{\sum_{i=1}^n (y_i - \hat y_i)^2/(n-2)}$, the estimate of the standard deviation of the errors; it is also written $s_e$; here it is `r sprintf("%.1f", sigma(l))`, in thousands of dollars. The share of the variance of $y$ that the model explains is $R^2 = 1 - \sum_{i=1}^n (y_i - \hat y_i)^2/\sum_{i=1}^n (y_i - \bar y)^2$, here `r sprintf("%.2f", summary(l)$r.squared)`.
 :::
 
-The estimated values of the parameters were calculated using the least squares loss function discussed above. The residual standard error is also relatively easy to calculate from the model residuals 
-$$
-s_e = \sqrt{ \frac{1}{n-2} \sum_{i=1}^n ( \hat y_i - y_i )^2 }.
-$$
-Now the question is, how was the $p$-value for the estimates calculated (it is derived below)? And why did we assume that $\epsilon$ is normally distributed in the first place? 
+The estimated values of the parameters were calculated using the least squares loss function discussed above. Now the question is, how was the $p$-value for the estimates calculated (it is derived below)? And why did we assume that $\epsilon$ is normally distributed in the first place? 
 The normality of $\epsilon$ and as a consequence, the conditional normality of $y_i \mid x_i \overset{\text{ind}}{\sim}  N(\beta^\top x_i, \sigma^2)$ is easy to explain; it is simply due to mathematical convenience. Plus, this assumption happens to describe reality well in a wide range of applications. One of those conveniences is our ability to calculate the mean and variance of the distribution of $\hat \beta_0$ and $\hat \beta_1$.
 
-To understand how to calculate the $p$-values, we first notice that there is uncertainty about the values of the parameters $\beta_i$s. To get a feeling for the amount of variability in our experiments, imagine that we have two sample datasets. For example, we have housing data from two different realtor firms. Do you think that the estimated value of price per square foot will be the same for both of those? The answer is no. Let's demonstrate with an example; we resample 10 datasets from the data and estimate 10 different linear models.
+To understand how to calculate the $p$-values, we first notice that there is uncertainty about the values of the parameters $\beta_i$s. To get a feeling for the amount of variability in our experiments, imagine that we have two sample datasets. For example, we have housing data from two different realtor firms. Do you think that the estimated value of price per square foot will be the same for both of those? The answer is no. Let's demonstrate with an example; we resample 10 datasets of 100 houses each from the data and estimate 10 different linear models.
 ```{r}
 #| fig-cap: Ten different linear models estimated using a randomly selected subsample of the data.
 #| label: fig-simbeta
@@ -256,15 +259,15 @@ d <- read.csv("data/SaratogaHouses.csv")
 d$price <- d$price / 1000
 d$livingArea <- d$livingArea / 1000
 plot(d$livingArea, d$price,
-  col = "lightblue", xlab = "Living Area",
-  ylab = "Price", bg = "lightblue", pch = 21, cex = 0.6
+  col = 3, xlab = "Living area (1000 sq ft)",
+  ylab = "Price ($1000)", pch = 20, cex = 0.6
 )
 for (i in 1:10) {
   # Sample with replacement
   dnew <- d[sample(1:nrow(d), replace = T), ]
   # Fit a linear model
   l <- lm(price ~ livingArea, data = dnew, subset = sample(1:nrow(d), 100))
-  abline(l, col = "green", lwd = 3)
+  abline(l, lwd = 0.8)
 }
 ```
 @fig-simbeta shows the results of this simulation. We can see that the estimated coefficients $\hat \beta_i$ are different for each of the 10 samples. This is due to the sampling error. The sampling error is the difference between the estimated value of a parameter and its true value. The value of $\hat\beta_1$ will differ from sample to sample. In other words, it will be a random variable. The sampling distribution of $\hat\beta_1$ describes how it varies over different samples. Statistical view of linear regression allows us to calculate confidence and prediction intervals for estimated parameters. It turns out that when the errors are normal, the least squares estimate is normally distributed: $\hat\beta_1\mid \beta_1 \sim N( \beta_1 , \Var{\hat\beta_1})$. Let's see how we can derive this result.
@@ -299,7 +302,9 @@ We can think of the estimated coefficients $\hat \beta_i$ as an average amount o
 
 In summary, the statistical view of the linear regression model is useful for understanding the uncertainty associated with the estimated parameters. It also allows us to calculate confidence intervals and prediction intervals for the output variable.
 
-1. Average value of output $y$ is a linear function of input $x$ and lie on the straight line of regression $\beta^\top x_i$.
+The model says the following:
+
+1. The average value of output $y$ is a linear function of input $x$ and lies on the straight line of regression $\beta^\top x_i$.
 2. The values of $y$ are statistically independent.
 3. The true value $y_i = \beta^\top x_i + \epsilon_i$ is a random variable, and it is normally distributed around the mean with variance $\sigma^2$. This variance is the same for all values of $x$.
 4. The estimated values of the parameters $\hat \beta_i$ are calculated from observed data and are subject to sampling error, and we are not certain about them. This uncertainty is modeled by treating $\hat\beta$ as normally distributed around the true values $\beta$. Given that errors $\epsilon_i$ are homoscedastic and independent,  we have $\Var{\hat{\beta}} = \sigma^2 (X^\top X)^{-1}$.
@@ -341,12 +346,21 @@ for (i in 1:n) {
 }
 ```
 ```{r}
+#| label: fig-resample-coef
+#| fig-cap: "Coefficients of 1000 linear models, each fitted to a resample of the houses."
+#| fig-subcap:
+#|   - "Intercept and slope; the dashed lines mark the estimates from the full sample."
+#|   - "Distribution of the slope."
+#| layout-ncol: 2
+#| layout-valign: top
+#| fig-width: 2.6
+#| fig-height: 2
 fit <- lm(price ~ livingArea, data = d)
 # Plot the results
-plot(beta[, 1], beta[, 2], col = "blue", xlab = "Intercept", ylab = "Slope", bg = "lightblue", cex = 0.8)
-abline(h = coef(fit)[2], lwd = 3, col = "red")
-abline(v = coef(fit)[1], lwd = 3, col = "red")
-hist(beta[, 2], col = "lightblue", xlab = "Slope", main = "", freq = F)
+plot(beta[, 1], beta[, 2], col = "grey50", xlab = "Intercept ($1000)", ylab = "Slope ($1000 per 1000 sq ft)", cex = 0.5)
+abline(h = coef(fit)[2], lty = 2)
+abline(v = coef(fit)[1], lty = 2)
+hist(beta[, 2], col = "lightblue", xlab = "Slope ($1000 per 1000 sq ft)", main = "", freq = F)
 ```
 The standard deviation of the resampled slopes is `r sprintf("%.2f", sd(beta[, 2]))`, while the formula above gives `r sprintf("%.2f", summary(fit)$coef[2, 2])`, the `std.error` of the table. The two differ because the spread of the price grows with the size of the house, so the assumption of constant variance fails for these data and the `std.error` of the table is too small.
 
@@ -374,7 +388,6 @@ Conversely, if the top performers were praised and retested, we might find their
 In conclusion, in pilot training and other fields, it's important to consider regression to the mean when evaluating the effectiveness of interventions. Without this consideration, one might draw incorrect conclusions about the impact of training or other changes.
 
 
-
 ::: {#exm-googspy}
 ## Google vs S&P 500
 We will demonstrate how we can use statistical properties of a linear regression model to understand the relationship between returns of a google stock and the S&P 500 index. We will use the Capital Asset Pricing Model (CAPM) regression model [@sharpe1964capital; @lintner1965valuation] to estimate the expected return of an investment into Google stock and to price the risk.
@@ -388,7 +401,7 @@ On the left-hand side, we have the return on Google stock. In the CAPM model, th
 The input variable `SP500`  represents the average return of the entire US market (the code below uses the SPY fund as its proxy). Beta measures the systematic risk of a security or a portfolio, its co-movement with the market as a whole. A beta greater than 1 indicates that the security tends to move more than the market, while a beta less than 1 indicates that it tends to move less. Alpha is the intercept of the regression line, it measures the return of the security beyond what its beta predicts. The error term $\epsilon$ captures the uncertainty in the relationship between the returns of Google stock and the market.
 
 
-In a CAPM regression analysis, the goal is to find out how well the model explains the returns of a security based on its beta. This involves regressing the security's excess returns (returns over the risk-free rate) against the excess returns of the market. The slope of the regression line represents the beta, and the intercept should ideally be close to zero, although in practice it often deviates. This model helps in understanding the relationship between the expected return and the systematic risk of an investment.
+In a CAPM regression analysis, the goal is to find out how well the model explains the returns of a security based on its beta. This involves regressing the security's excess returns (returns over the risk-free rate) against the excess returns of the market. In daily returns the risk-free rate is very small, so the code below uses the returns themselves. The slope of the regression line represents the beta, and the intercept should ideally be close to zero, although in practice it often deviates. This model helps in understanding the relationship between the expected return and the systematic risk of an investment.
 
 Based on the uncertainty associated with the estimates for alpha and beta, we can formulate several hypothesis tests, for example:
 
@@ -406,9 +419,9 @@ l <- lm(gret ~ spyret)
 tidy(l) %>% knitr::kable(digits = 4)
 ```
 ```{r}
-#| fig-cap: Google vs S&P 500 returns between 2017-2023.
-plot(spyret, gret, bg = "lightblue", xlab = "SPY Return", ylab = "Google Return")
-abline(l, lwd = 3, col = "red")
+#| fig-cap: "Daily returns of Google stock against SPY, 2017 to 2023, with the least squares line."
+plot(spyret, gret, pch = 16, cex = 0.5, col = "grey55", xlab = "SPY daily return", ylab = "Google daily return")
+abline(l, lwd = 2)
 ```
 Our best estimates are
 $$
@@ -440,10 +453,10 @@ tidy(l) %>% knitr::kable(digits = 4)
 ```
 
 ```{r}
-#| fig-cap: Google vs S&P 500 returns between 2005-2016.
+#| fig-cap: "Daily returns of Google stock against SPY, 2005 to 2016, with the least squares line."
 #| label: fig-googspy
-plot(spyret, gret, col = "blue", ylab = "Google Return", xlab = "SPY Return", bg = "lightblue", cex = 0.8)
-abline(l, lwd = 3, col = "red")
+plot(spyret, gret, pch = 16, cex = 0.5, col = "grey55", xlab = "SPY daily return", ylab = "Google daily return")
+abline(l, lwd = 2)
 ```
 In this period the estimated alpha is positive, and the $p$-value for $H_0: \alpha = 0$ is 0.03, so we reject the null hypothesis at the 5% level.
 :::
@@ -479,17 +492,17 @@ To measure the riskiness of Yahoo! notice that the daily historical volatility i
 ## Factor Regression and Feature Engineering
 A linear model assumes that the output variable is proportional to the input variable plus an offset. However, this is not always the case. Often, we need to transform input variables by combining multiple inputs into a single predictor, for example by taking a ratio or putting inputs on a different scale, e.g., log-scale. In machine learning, this process is called feature engineering. 
 
-One of the classic examples of feature engineering is Fama-French three-factor model [@fama1993common] which is used in asset pricing and portfolio management. The model states that asset returns depend on (1) market risk, (2) the outperforming of small versus big companies, and (3) the outperformance of high book/market versus low book/market companies, mathematically $$r = R_f + \beta(R_m - R_f) + b_s\cdot SMB + b_v\cdot HML + \alpha$$ Here $R_f$ is risk-free return, $R_m$ is the return of the market, $SMB$ stands for \"Small market capitalization Minus Big\" and $HML$ for \"High book-to-market ratio Minus Low\"; they measure the historic excess returns of small caps over big caps and of value stocks over growth stocks. These factors are calculated with combinations of portfolios composed by ranked stocks (BtM ranking, Cap ranking) and available historical market data.
+One of the classic examples of feature engineering is Fama-French three-factor model [@fama1993common] which is used in asset pricing and portfolio management. The model states that asset returns depend on (1) market risk, (2) the outperforming of small versus big companies, and (3) the outperformance of high book/market versus low book/market companies, mathematically $$r = R_f + \beta(R_m - R_f) + b_s\cdot SMB + b_v\cdot HML + \alpha$$ Here $R_f$ is risk-free return, $R_m$ is the return of the market, $SMB$ stands for "Small market capitalization Minus Big" and $HML$ for "High book-to-market ratio Minus Low"; they measure the historic excess returns of small caps over big caps and of value stocks over growth stocks. These factors are calculated with combinations of portfolios composed by ranked stocks (BtM ranking, Cap ranking) and available historical market data.
 
 ### Logarithmic and Power Transformations
-Consider the growth of the Apple stock between 2000 and 2023. With the exception of the 2008 financial crisis period and 2020 COVID 19 related declines, the stock price has been growing exponentially. @fig-aapl shows the price of Apple stock between 2000 and 2023. The price is closely related to the company's growth. 
+Consider the growth of the Apple stock between 2000 and 2023. Apart from several declines, among them those of 2000 to 2003, of the 2008 financial crisis, of the COVID 19 shock in 2020, and of 2022, the stock price has been growing roughly exponentially. @fig-aapl shows the price of Apple stock between 2000 and 2023. The price is closely related to the company's growth. 
 ```{r}
-#| fig-cap: Apple stock price growth in the 2000-2023 period.
+#| fig-cap: "Adjusted price of Apple stock, 2000 to 2023, on a log scale, where growth at a constant rate is a straight line."
 #| label: fig-aapl
 #| fig-height: 3
 library(quantmod)
 getSymbols(Symbols = "AAPL", from = "2000-01-01", to = "2023-12-31", auto.assign = TRUE) |> invisible()
-plot(AAPL$AAPL.Adjusted, type = "l", col = "blue", xlab = "", ylab = "Price", grid.col = NA, main = "")
+plot(zoo::index(AAPL), as.numeric(AAPL$AAPL.Adjusted), type = "l", log = "y", xlab = "Year", ylab = "Adjusted price ($, log scale)")
 ```
 The 2008 and 2020 declines are more related to extraneous factors, rather than the growth of the company. Thus, we can conclude that the overall growth of the company is exponential. The growth of a successful company typically follows the rule of compounding. Compounding is a fundamental principle that describes how some quantity grows over time when this quantity increases by a fixed percentage periodically. This is a very common phenomenon in nature and business. For example, if two parents have 2.2 children on average, then the population increases by 10% every generation.
 
@@ -516,14 +529,15 @@ $$
 when you will end up with merely 81 thousand. This is why compounding is often referred to as the "eighth wonder of the world" in investing contexts.
 
 
-In general, as $n$ goes up, the growth factor of the quantity approaches a limit
+In general, as $n$ goes up, the growth factor of the quantity approaches a limit.
 ```{r}
 #| fig-cap: Growth of an investment in a savings account when n increases and return rate is 100% per year.
 #| label: fig-compound
 ns <- 1:100
 r <- 1
-plot(ns, (1 + r / ns)^ns, type = "l", col = "blue", ylab = "Future Value")
-abline(h = exp(r), col = "red", lwd = 3)
+plot(ns, (1 + r / ns)^ns, type = "l", lwd = 2, ylim = c(2, 2.8), xlab = "Payments per year, n", ylab = "Growth factor after one year")
+abline(h = exp(r), col = 3, lty = 2)
+text(95, exp(r) + 0.05, "e")
 ```
 
 @fig-compound shows the growth of an investment in a savings account when $n$ increases, and the return rate is $100\%$ per year. We can see that the growth factor approaches the constant $e \approx 2.72$ as $n$ increases.
@@ -558,7 +572,7 @@ However, there are several caveats when putting variables on the log-scale. We n
 
 ::: {#exm-mammal}
 ## World's Smartest Mammal
-We will demonstrate the power relation using data on brain (measured in grams) and body (measured in kilograms) weights for 62 mammal species. The data were collected by Harry J. Jerison in 1973. The first rows of the dataset are
+We will demonstrate the power relation using data on brain (measured in grams) and body (measured in kilograms) weights for 62 mammal species. The data are the set `mammals` of the R package `MASS`, selected from a study of sleep in mammals [@allison1976sleep]. The first rows of the dataset are
 ```{r}
 mammals <- read.csv("data/mammals.csv")
 knitr::kable(head(mammals))
@@ -571,8 +585,9 @@ Let's build a linear model.
 #| echo: true
 attach(mammals)
 model <- lm(Brain ~ Body)
-plot(Body, Brain, pch = 21, bg = "lightblue")
-abline(model, col = "red", lwd = 3)
+plot(Body, Brain, pch = 21, bg = "lightblue", xlab = "Body weight (kg)",
+  ylab = "Brain weight (g)", ylim = c(0, 6600))
+abline(model, lwd = 1.5)
 ```
 
 We see a few outliers with large residuals. This  suggests that the normality assumption is violated. We can check the residuals by plotting  residuals against fitted values and plotting fitted vs true values. 
@@ -585,16 +600,16 @@ We see a few outliers with large residuals. This  suggests that the normality as
 #|   - "Fitted y vs true y"
 #| label: fig-mammals
 plot(model$fitted.values, model$residuals, pch = 21, bg = "lightblue", xlab = "Fitted y", ylab = "Residuals", lab = c(5, 3, 7))
-abline(h = 0, col = "red", lwd = 3)
+abline(h = 0, col = 2, lwd = 2)
 plot(Brain, model$fitted.values, pch = 21, bg = "lightblue", xlab = "True y", ylab = "Fitted y")
-abline(a = 0, b = 1, col = "red", lwd = 3)
+abline(a = 0, b = 1, col = 2, lwd = 2)
 ```
 
 Remember that residuals should roughly follow a normal distribution with mean zero and constant variance. We can see that the residuals are not normally distributed and the variance increases with the fitted values. This is a clear indication that we need to transform the data. We can try a log-log transformation.
 
 ```{r mammals2}
 #| echo: true
-model <- lm(log(mammals$Brain) ~ log(mammals$Body))
+model <- lm(log(Brain) ~ log(Body), data = mammals)
 model %>%
   tidy() %>%
   knitr::kable(digits = 2)
@@ -609,12 +624,12 @@ model %>%
 #|   - "Fitted log y vs true log y"
 #| label: fig-mammalslog
 plot(model$fitted.values, model$residuals, pch = 21, bg = "lightblue", xlab = "Fitted log y", ylab = "Residuals")
-abline(h = 0, col = "red", lwd = 3)
+abline(h = 0, col = 2, lwd = 2)
 plot(log(Brain), model$fitted.values, pch = 21, bg = "lightblue", xlab = "True log y", ylab = "Fitted log y")
-abline(a = 0, b = 1, col = "red", lwd = 3)
+abline(a = 0, b = 1, col = 2, lwd = 2)
 ```
 
-That is much better! The residuals variance is constant, and the plot of fitted vs true values shows a linear relationship. The log-log model is given by the formula
+That is much better! The variance of the residuals is constant, and the plot of fitted vs true values shows a linear relationship. The log-log model is given by the formula
 $$
 \log \mathrm{Brain} = 2.18 + 0.74 \log \mathrm{Body}.
 $$
@@ -628,18 +643,18 @@ Both log transformations seem to achieve two important goals, namely linearity a
 Although the log-log model fits the data rather well, there are a couple of outliers there. Let us print the observations with the largest residuals.
 ```{r mammals4}
 #| label: tbl-mammals-outliers
-#| tbl-cap: "Mammals with the largest standardized residuals of the log-log model."
+#| tbl-cap: "Mammals with the largest positive standardized residuals of the log-log model."
 # res = rstudent(model)
 res <- model$residuals / sd(model$residuals)
 outliers <- order(res, decreasing = TRUE)[1:10]
 cbind(mammals[outliers, ],
   Std.Res = res[outliers], Residual = model$residuals[outliers],
   Fit = exp(model$fitted.values[outliers])
-) %>% knitr::kable(digits = 2)
+) %>% knitr::kable(digits = 2, col.names = c("Mammal", "Brain", "Body", "Standardized residual", "Residual", "Fit"))
 ```
 There are two outliers, the Chinchilla and the Human, both have disproportionately large brains!
 
-In fact, the Chinchilla has the largest standardized residual of 3.41. Meaning that the predicted value of 4.7 g is, on the log scale, 3.41 standard deviations away from the recorded value of 64 g. This suggests that the Chinchilla is an intellectually superior species! However, after checking more carefully we realized that there was a recording error and the actual weight of an average Chinchilla's brain is 6.4. We mistyped the decimal separator! Thus the actual residual is 0.4.
+In fact, the Chinchilla has the largest standardized residual of 3.41. Meaning that the predicted value of 4.7 g is, on the log scale, 3.41 standard deviations away from the recorded value of 64 g. This suggests that the Chinchilla is an intellectually superior species! However, after checking more carefully we realized that there was a recording error and the actual weight of an average Chinchilla's brain is 6.4. We mistyped the decimal separator! Thus the actual standardized residual is about 0.4, measured against the line fitted with the mistyped value.
 ```{r}
 #| echo: true
 abs(model$fitted.values[11] - log(6.4)) / sd(model$residuals)
@@ -670,21 +685,22 @@ First, let's examine the correlation matrix to understand the relationships betw
 #| echo: true
 newfood <- read.csv("data/newfood.csv")
 attach(newfood)
-names(newfood)
-head(newfood)
+knitr::kable(head(newfood[, 1:6]))
 # correlation matrix
 cm <- cor(cbind(sales, price, adv, locat, income, svol))
 cm[upper.tri(cm, diag = TRUE)] <- NA
-as.table(round(cm, 3)) %>% knitr::kable()
+options(knitr.kable.NA = "")
+as.table(round(cm[-1, -6], 3)) %>% knitr::kable()
 ```
 
-Remember, correlations between variables are not the same as regression coefficients ($\beta$'s)! Looking at the correlation matrix, we can see that total sales volume (`svol`) is negatively correlated with advertising (`adv`), and income (`income`) is also negatively correlated with advertising (`adv`). The question is how might these negative correlations impact our ability to estimate the true advertising effects in our regression model?
+Remember, correlations between variables are not the same as regression coefficients ($\beta$'s)! Looking at the correlation matrix, we can see that store size (`svol`) is negatively correlated with advertising (`adv`), and income (`income`) is also negatively correlated with advertising (`adv`). The question is how might these negative correlations impact our ability to estimate the true advertising effects in our regression model?
 
 ```{r abtable}
 as.table(round(cm[2:4, 1:3], 3)) %>% knitr::kable()
+options(knitr.kable.NA = NULL)
 ```
 
-There is no correlation among `price`, `adv` and `locat`, the variables the analyst set by design. Let's start by only including `price`, `adv`, `locat`
+There is no correlation among `price`, `adv` and `locat`, the variables the analyst set by design. Let's start by only including `price`, `adv`, `locat`:
 
 ```{r newfood-lm1}
 #| echo: true
@@ -709,7 +725,7 @@ Why no logs for `adv` and `locat` variables? The log(`svol`) coefficient is clos
 
 The reason we don't apply logarithms to `adv` and `locat` variables is because they are binary categorical variables (taking values 0 or 1). Taking the logarithm of 0 is undefined, and taking the logarithm of 1 equals 0, which would not provide any meaningful transformation. For binary variables, the exponential transformation in the final model interpretation directly gives us the multiplicative effect on sales when the variable changes from 0 to 1.
 
-Regarding the log(`svol`) coefficient being close to one (1.03), this suggests that sales scale approximately proportionally with store volume. A coefficient of 1.0 would indicate perfect proportional scaling, meaning a 1% increase in store volume would lead to a 1% increase in sales. With a standard error of 0.25, our coefficient of 1.03 is consistent with proportional scaling.
+Regarding the log(`svol`) coefficient being close to one (1.03), this suggests that sales scale approximately proportionally with store volume. A coefficient of 1.0 would indicate perfect proportional scaling, meaning a 1% increase in store volume would lead to a 1% increase in sales. With a standard error of 0.26, our coefficient of 1.03 is consistent with proportional scaling.
 
 On the transformed scale (log-log model),
 $$
@@ -721,7 +737,7 @@ $$
 $$
 In the log-log regression model, the relationship between sales and the continuous variables (price, income, and store volume) follows a power function relationship. This means that a 1% change in these variables leads to a proportional change in sales according to their respective coefficients. Specifically, a 1% increase in price leads to a 1.74% decrease in sales, a 1% increase in income leads to a 0.524% decrease in sales, and a 1% increase in store volume leads to a 1.03% increase in sales.
 
-In contrast, the binary variables (advertising and location) follow an exponential relationship with sales. When advertising is present (adv=1), sales increase by a factor of $e^{0.15} = 1.16$, representing a 16% improvement. Similarly, when `locat` equals 1, sales increase by a factor of $e^{0.001} = 1.001$, representing a 0.1% improvement. This exponential relationship arises because these variables are binary (0 or 1) and cannot be log-transformed, so their effects are multiplicative on the original sales scale.
+In contrast, the binary variables (advertising and location) follow an exponential relationship with sales. When advertising is high (adv=1), sales increase by a factor of $e^{0.15} = 1.16$, representing a 16% improvement. Similarly, when `locat` equals 1, sales increase by a factor of $e^{0.001} = 1.001$, representing a 0.1% improvement. This exponential relationship arises because these variables are binary (0 or 1) and cannot be log-transformed, so their effects are multiplicative on the original sales scale.
 
 
 - Price elasticity is $\hat{\beta}_{\text{price}} = - 1.74$. A $1$% increase in price will drop sales $1.74$%
@@ -729,7 +745,7 @@ In contrast, the binary variables (advertising and location) follow an exponenti
 
 We should delete the `locat` variable from our regression model. The coefficient for `locat` has a very small magnitude (0.001) and a $p$-value of 0.99, indicating that there is insufficient evidence to reject the null hypothesis that this variable has no effect on sales. Including statistically insignificant variables in a model can lead to overfitting and reduce the model's predictive accuracy on new data. By removing `locat`, we create a more parsimonious model. We keep `adv`, the question of the study, although its effect is estimated imprecisely, and `log(income)` ($p$-value 0.29), which the earlier discussion of the marketer's regression showed to be tied to the advertising coefficient.
 
-Now, we are ready to use our model for prediction. `predict.lm` provides a $\hat{Y}$-prediction given a new $X_f$
+Now, we are ready to use our model for prediction. `predict.lm` provides a $\hat{Y}$-prediction given a new $X_f$:
 ```{r oj-lm-log}
 #| echo: true
 modelnew <- lm(log(sales) ~ log(price) + adv + log(income) + log(svol))
@@ -737,7 +753,7 @@ modelnew %>%
   tidy() %>%
   knitr::kable(digits = 2)
 newdata <- data.frame(price = 30, adv = 1, income = 8, svol = 34)
-predict.lm(modelnew, newdata, interval = "confidence", level = 0.99)
+predict.lm(modelnew, newdata, interval = "prediction", level = 0.99)
 ```
 
 Exponentiating back gives $\text{sales} = e^{5.1739} = 176.60$, a prediction of the median of sales rather than the mean.
@@ -769,7 +785,7 @@ estimates $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_1 x_2 + \epsilon$
 #| eval: false
 model <- lm(y ~ x1:x2)
 ```
-estimates only $y = \beta_0 + \beta_3 x_1 x_2 + \epsilon$
+estimates only $y = \beta_0 + \beta_3 x_1 x_2 + \epsilon$.
 
 
 If $\beta_3$ is significant, there's an interaction effect, and we must leave $\beta_1$ and $\beta_2$ in the model whether they are significant or not.
@@ -782,13 +798,13 @@ The coefficient $\beta_1 + \beta_2$ is the effect of $x_1$ when $D=1$. The coeff
 ::: {#exm-oj}
 ## Orange Juice
 
-Understanding how advertising affects consumer price sensitivity is a fundamental question in marketing analytics. Do promotional campaigns make consumers more or less sensitive to price changes? To explore this question, we analyze a dataset from the orange juice category that includes sales data from 83 Chicagoland stores. This dataset provides rich information including price, sales volume (measured as log units moved), brand identity, and whether the product was featured in store displays or advertising circulars.
+Understanding how advertising affects consumer price sensitivity is a fundamental question in marketing analytics. Do promotional campaigns make consumers more or less sensitive to price changes? To explore this question, we analyze a dataset from the orange juice category that includes sales data from 83 Chicagoland stores. This dataset provides rich information including price, sales volume (measured as the log of the ounces sold), brand identity, and whether the product was featured in store displays or advertising circulars.
 
-We read the data into the data frame `oj`, print its first rows, and fit two small regressions: the log of sales on the log of price with a separate slope for weeks with a feature ad, and the log of price on the brand with no intercept, whose coefficients are the average log prices of the three brands.
+We read the data into the data frame `oj`, print two rows for each brand, and fit two small regressions: the log of sales on the log of price with a separate slope for weeks with a feature ad, and the log of price on the brand with no intercept, whose coefficients are the average log prices of the three brands.
 
 ```{r oj-lm}
 oj <- read.csv("data/oj.csv")
-knitr::kable(oj[1:5, c(1:7, 10)], digits = 2)
+knitr::kable(oj[ave(oj$week, oj$brand, FUN = seq_along) <= 2, 1:6], digits = 2, row.names = FALSE)
 model <- lm(logmove ~ log(price) * feat, data = oj)
 model %>%
   tidy() %>%
@@ -796,22 +812,27 @@ model %>%
 model <- lm(log(price) ~ brand - 1, data = oj)
 model %>%
   tidy() %>%
-  knitr::kable(digits = 2)
+  knitr::kable(digits = 4)
 ```
 
 The dataset includes three major brands: Dominick's (the store brand), Minute Maid, and Tropicana. We can visualize the price distributions and the relationship between price and sales for these brands.
 
-```{r oj-lm-plot}
+```{r}
+#| label: fig-oj-brands
+#| fig-cap: "Orange juice prices and sales by brand."
+#| fig-subcap:
+#|   - "Log price by brand."
+#|   - "Log ounces sold against log price; circles are Dominick's, triangles Minute Maid, crosses Tropicana."
 #| layout-ncol: 2
+#| layout-valign: top
 #| fig-width: 2.6
 #| fig-height: 1.8
-brandcol <- c("green", "red", "gold")
+brandname <- c("Dominick's", "Minute Maid", "Tropicana")
+brandcol <- c("gray45", "gray62", "gray78")
+brandpch <- c(1, 2, 3)
 oj$brand <- factor(oj$brand)
-boxplot(log(price) ~ brand,
-  data = oj, col = brandcol, xlab = "Brand", ylab = "Log price",
-  names = c("Dominick's", "Minute Maid", "Tropicana")
-)
-plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = 20, xlab = "Log price", ylab = "Log units sold")
+boxplot(log(price) ~ brand, data = oj, col = "grey90", xlab = "Brand", ylab = "Log price", names = brandname)
+plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, xlab = "Log price", ylab = "Log ounces sold")
 ```
 
 The boxplot reveals that Tropicana commands premium pricing, while Dominick's store brand is positioned as the value option. The scatterplot shows a clear negative relationship between price and sales, as expected from basic economic theory: higher prices lead to lower sales volume.
@@ -821,34 +842,39 @@ A critical modeling decision is whether to use logarithmic transformations for o
 First, we plot sales against price on the original scale:
 
 ```{r plot-oj-lm, echo=-(1:2)}
-plot(exp(logmove) ~ price, data = oj, col = brandcol[oj$brand], pch = 16, cex = 0.5, xlab = "Price", ylab = "Units sold")
-legend("topright", c("Dominick's", "Minute Maid", "Tropicana"), col = brandcol, pch = 16, bty = "n", cex = 0.7)
+#| fig-cap: "Ounces sold against price, by brand."
+plot(exp(logmove) / 1000 ~ price, data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, xlab = "Price ($)", ylab = "Ounces sold (thousands)")
+legend("topright", brandname, col = brandcol, pch = brandpch)
 ```
 
 The pattern suggests a nonlinear relationship that might be better captured with a transformation. Next, we examine the relationship between price and log(sales):
 
-```{r lines-smoothed1, echo=-1}
+```{r lines-smoothed1, echo=1:5}
 #| cache: true
-par(mar = c(2.5, 2.5, 0.5, 1), bty = "n")
+#| fig-cap: "Log ounces sold against price, by brand, with a smooth fit to all the data."
 l1 <- loess(logmove ~ price, data = oj, span = 2)
 smoothed1 <- predict(l1)
 ind <- order(oj$price)
-plot(logmove ~ price, data = oj, col = brandcol[oj$brand], pch = 16, cex = 0.5, xlab = "Price", ylab = "Log units sold")
-lines(smoothed1[ind], x = oj$price[ind], col = "blue", lwd = 2)
+plot(logmove ~ price, data = oj, col = brandcol[oj$brand],
+  pch = brandpch[oj$brand], cex = 0.4, ylim = c(4, 16), xlab = "Price ($)",
+  ylab = "Log ounces sold")
+lines(smoothed1[ind], x = oj$price[ind], lwd = 2)
+legend("topright", brandname, col = brandcol, pch = brandpch, horiz = TRUE)
 ```
 
 While this shows some improvement, the relationship still exhibits curvature. Finally, we examine the log-log specification:
 
 ```{r lines-smoothed2}
-par(mar = c(2.5, 2.5, 0.5, 1), bty = "n")
-plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = 16, cex = 0.5, xlab = "Log price", ylab = "Log units sold")
+#| fig-cap: "Log ounces sold against log price, with a separate fitted line for each brand."
+plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, ylim = c(4, 16), xlab = "Log price", ylab = "Log ounces sold")
 for (i in 1:3) {
   brand_data <- oj[oj$brand == levels(oj$brand)[i], ]
   l2 <- lm(logmove ~ log(price), data = brand_data)
   smoothed2 <- predict(l2)
-  ind <- order(brand_data$price)
-  lines(smoothed2[ind], x = log(brand_data$price[ind]), col = "blue", lwd = 2)
+  ind <- c(which.min(brand_data$price), which.max(brand_data$price))
+  lines(smoothed2[ind], x = log(brand_data$price[ind]), lty = i, lwd = 2)
 }
+legend("topright", brandname, pch = brandpch, lty = 1:3, horiz = TRUE)
 ```
 
 The log-log specification produces a much more linear relationship. This makes economic sense: the relationship between price and sales is multiplicative rather than additive. A 10% increase in price leads to a proportional percentage decrease in sales, regardless of the starting price level. This constant elasticity model is the standard approach in demand analysis.
@@ -911,23 +937,23 @@ This result seems counterintuitive at first. We might expect that advertising wo
 
 The explanation lies in the promotional strategy employed by retailers. Let's examine the pricing behavior during advertising campaigns:
 
-```{r oj-box}
+```{r}
+#| label: fig-oj-box
 #| message: false
+#| fig-cap: "Price without and with a feature ad, by brand."
+#| fig-subcap:
+#|   - "Dominick's"
+#|   - "Minute Maid"
+#|   - "Tropicana"
 #| layout-ncol: 3
 #| fig-width: 1.74
 #| fig-height: 1.5
-boxplot(price ~ feat,
-  data = oj[oj$brand == "dominicks", ], col = c(2, 3),
-  main = "Dominick's", xlab = "Featured", ylab = "Price ($)", names = c("No", "Yes")
-)
-boxplot(price ~ feat,
-  data = oj[oj$brand == "minute.maid", ], col = c(2, 3),
-  main = "Minute Maid", xlab = "Featured", ylab = "Price ($)", names = c("No", "Yes")
-)
-boxplot(price ~ feat,
-  data = oj[oj$brand == "tropicana", ], col = c(2, 3),
-  main = "Tropicana", xlab = "Featured", ylab = "Price ($)", names = c("No", "Yes")
-)
+for (b in c("dominicks", "minute.maid", "tropicana")) {
+  boxplot(price ~ feat,
+    data = oj[oj$brand == b, ], col = c("white", "grey70"), ylim = range(oj$price),
+    xlab = "Featured", ylab = "Price ($)", names = c("No", "Yes"), outcex = 0.6
+  )
+}
 ```
 
 The boxplots reveal the key insight: prices are systematically lower when products are featured (`feat` = 1) compared to when they are not (`feat` = 0). This is a classic promotional pricing strategy where advertising and price discounts are bundled together. Retailers use advertising to draw attention to temporary price reductions.
@@ -942,7 +968,7 @@ What appears to be an advertising effect on price sensitivity may be a selection
 In our orange juice analysis, we want to understand how brand affects sales. Intuitively, we might want to include brand in our regression model:
 
 $$
-\log(\mathrm{sales}) = \beta_0 + \beta_1\log(\mathrm{price}) + \xcancel{\beta_2\mathrm{brand}}
+\log(\mathrm{sales}) = \beta_0 + \beta_1\log(\mathrm{price}) + \cancel{\beta_2\mathrm{brand}}
 $$
 
 However, we immediately encounter a problem: brand is a categorical variable, not a numerical one. We have three brands in our dataset (Dominick's, Minute Maid, and Tropicana), but these are labels, not numbers. How can we incorporate such categorical information into a mathematical equation that requires numerical coefficients?
@@ -992,42 +1018,47 @@ Now, we demonstrate how to use data to improve your golf game. We analyze the da
 | `avgputts`  | The average number of putts on the holes where the green was reached in regulation (the PGA Tour's putting average)                                                                     |
 :::
 
-We will analyze these data to determine which of the variables `nevents`, `drivedist`, `gir`, and `avgputts` is most important for winning money on the PGA Tour. We begin by performing a regression of `money` on all explanatory variables for the 2000 season (data frame `d00`); the 2018 season (`d18`) serves for a comparison at the end of the example:
+We will analyze these data to determine which of the variables `nevents`, `drivedist`, `gir`, and `avgputts` is most important for winning money on the PGA Tour. We begin by performing a regression of `money` on all explanatory variables:
 
 ```{r load-pga-data, message=FALSE}
 d00 <- read_csv("data/pga-2000.csv")
-d18 <- read_csv("data/pga-2018.csv")
 ```
 ```{r pga-lm}
 #| echo: true
 model00 <- lm(money ~ nevents + drivedist + gir + avgputts, data = d00)
 model00 %>%
   tidy() %>%
-  knitr::kable(digits = 2)
+  knitr::kable(digits = c(0, 0, 0, 2, 2), format.args = list(big.mark = ","))
 ```
 
 Let's look at the residuals:
-```{r pga-lm-plot}
+```{r}
+#| label: fig-pga-resid
+#| fig-cap: "Standardized residuals, prize money in dollars."
 hist(rstandard(model00),
   breaks = 20, col = "lightblue",
   xlab = "Standardized Residual", main = ""
 )
 arrows(x0 = 7.5, y0 = 22 - strheight("Tiger Woods"), x1 = 8.5, y1 = 2, length = 0.1)
-text(x = 7, y = 22, labels = "Tiger Woods", cex = 1)
+text(x = 7, y = 22, labels = "Tiger Woods", cex = 0.7)
 ```
 
 It seems like we need to measure `money` on a log scale. Let's transform with `log(money)` as it has much better residual diagnostic plots. 
-```{r pga-lm-log-1, echo=-2}
+```{r pga-lm-log-1, echo=1}
 model00log <- lm(log(money) ~ nevents + drivedist + gir + avgputts, data = d00)
 model00log %>%
   tidy() %>%
   knitr::kable(digits = 2)
+```
+
+```{r pga-lm-log-hist}
+#| fig-cap: "Standardized residuals, log prize money."
 hist(rstandard(model00log),
   breaks = 20, col = "lightblue",
   xlab = "Standardized Residual", main = ""
 )
 arrows(x0 = 3, y0 = 20, x1 = 3.2, y1 = 2, length = 0.1)
-text(x = 2.6, y = 22, labels = "Notah Begay III", cex = 1)
+text(x = 2.6, y = 22, labels = "Notah Begay III", cex = 0.7)
 ```
 Using log scale for `money` gives us a better model. We will keep it for now. How about selecting variables? Notice that the $t$-statistic of `nevents` is $-0.94$, so $|t| < 1.5$. Thus, we can remove it.
 ```{r pga-lm-final}
@@ -1045,10 +1076,10 @@ It is obvious that fewer putts indicate a better golfer. The coefficient of `avg
 1.  Greens in Regulation (GIR) has a $\hat{\beta} = 0.166$. If I can
     increase my GIR by one percentage point, I'll earn $e^{0.166} = 1.18$, an extra $18$%.
 
-2.  `drivedist` has a $\hat{\beta} = 0.015$. A $10$ yard improvement, I'll
+2.  `drivedist` has a $\hat{\beta} = 0.015$. With a $10$ yard improvement, I'll
     earn $e^{0.015 \times 10} = e^{0.15} = 1.16$, an extra $16$%.
 
-Caveat: Everyone has gotten better since 2000!
+Caveat: these are estimates for the 2000 season, and everyone has gotten better since then!
 
 Tiger Woods was nine standard deviations better than what the untransformed model predicted. On the log scale he is not an outlier: `m1` predicts \$12.0 million for him, more than the \$9.2 million he earned, because he was first in the field in greens in regulation and second in driving distance and in putting, and on the log scale these advantages multiply. Taking the natural logarithm of money earnings significantly improves the residual diagnostics, and an exponential model appears to fit the data well, as evidenced by the good residual diagnostic plots; furthermore, the $t$-ratio for the number of events is only $-0.94$ in the log model, indicating it may not be a significant predictor.
 
@@ -1060,7 +1091,7 @@ We can see the over-performers and under-performers in the data, the players who
 ind <- which(rstandard(m1) > 2)
 tb <- data.frame(Name = d00$name[ind], Money = d00$money[ind], Predicted = exp(m1$fitted.values[ind]))
 tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Over-Performers", align = "c", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
+knitr::kable(tb, caption = "Over-Performers", align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
 ```
 
 Now, let's extract the list of underperformers, which are given by large negative residuals. According to our model, Perry Moss, Casey Martin and Tommy Tolles should win more money based on their performance statistics: each earned about a quarter of his prediction. This could be due to several factors: they could be playing in fewer high-payout events, or their performance metrics might not capture other important aspects of tournament success like clutch putting or mental toughness during critical moments.
@@ -1069,40 +1100,10 @@ Now, let's extract the list of underperformers, which are given by large negativ
 ind <- which(rstandard(m1) < -2)
 tb <- data.frame(Name = d00$name[ind], Money = d00$money[ind], Predicted = exp(m1$fitted.values[ind]))
 tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Under-Performers", align = "c", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
+knitr::kable(tb, caption = "Under-Performers", align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
 ```
 
-Let's look at the 2018 data. Refitted to the 2018 season, the log model with the same three predictors gives driving distance about twice the weight it had in 2000 (0.032 per yard against 0.015) and greens in regulation a little less (0.131 against 0.166); the over- and under-performers below come from this refitted model. The highest earners are
-
-```{r Highest, echo=F} 
-tb <- d18 %>%
-  arrange(desc(money)) %>%
-  dplyr::select(-ROUNDS) %>%
-  as.data.frame() %>%
-  head()
-knitr::kable(tb, caption = "Highest earners 2018", align = "c")
-```
-
-Overperformers
-
-```{r, echo=F} 
-m18 <- lm(log(money) ~ drivedist + gir + avgputts, data = d18)
-ind <- which(rstandard(m18) > 2)
-tb <- data.frame(Name = d18$name[ind], Money = d18$money[ind], Predicted = exp(m18$fitted.values[ind]))
-tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Overperformers 2018", align = "c", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
-```
-
-Underperformers
-
-```{r, echo=F}
-ind <- which(rstandard(m18) < -2)
-tb <- data.frame(Name = d18$name[ind], Money = d18$money[ind], Predicted = exp(m18$fitted.values[ind]))
-tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Underperformers 2018", align = "c", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
-```
-
-Our analysis reveals three particularly interesting insights from the golf performance data. First, Tiger Woods appears as an outlier nine standard deviations above the untransformed model's predictions, but not on the log scale, where his statistics, among the best in the field, predict more than he earned: earnings grow multiplicatively with skill, and a model on the dollar scale misses this. Second, the model shows that increasing driving distance by ten yards is associated with a sixteen percent increase in earnings, suggesting that power off the tee may give a competitive advantage. Finally, improving greens in regulation (GIR) by one percentage point is associated with an eighteen percent increase in earnings. This highlights the importance of approach shot accuracy in determining financial success on the PGA Tour.
+Our analysis reveals three particularly interesting insights from the golf performance data. First, Tiger Woods appears as an outlier nine standard deviations above the untransformed model's predictions, but not on the log scale, where his statistics, among the best in the field, predict more than he earned: earnings grow multiplicatively with skill, and a model on the dollar scale misses this. Second, the model shows that increasing driving distance by ten yards is associated with a sixteen percent increase in earnings, suggesting that power off the tee may give a competitive advantage. Finally, improving greens in regulation (GIR) by one percentage point is associated with an eighteen percent increase in earnings. This highlights the importance of approach shot accuracy in determining financial success on the PGA Tour. Per standard deviation of the variable, putting has the largest effect, then greens in regulation, and driving distance by far the smallest.
 :::
 
 ## Quantile Regression
@@ -1137,7 +1138,7 @@ Applying this to our minimization problem, the subgradient of the sum of absolut
 $$
 -\sum_{i=1}^n \operatorname{sign}(y_i - \beta).
 $$
-This equals to zero only when the number of positive items equals the number of negative which happens when $\beta$ is the median.
+This equals zero only when the number of positive terms equals the number of negative terms, which happens when $\beta$ is the median.
 
 <!-- https://math.stackexchange.com/questions/113270/the-median-minimizes-the-sum-of-absolute-deviations-the-ell-1-norm -->
 A more rigorous and non-calculus proof is due to @schwertman1990simple, and it works by pairing observations from the outside in. Let $y_{(1)} \leq \cdots \leq y_{(n)}$ be the ordered data and pair $y_{(i)}$ with $y_{(n+1-i)}$. For any $\beta$,

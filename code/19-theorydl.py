@@ -10,6 +10,7 @@ import numpy as np
 import numpy.random as rand
 import numpy.linalg as la
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 
 # Set random seed for reproducibility
 np.random.seed(42)
@@ -43,18 +44,17 @@ def poly(pts, beta, d):
 def run(d, ax):
     """Compute the regressor for degree d, and plot the solution."""
     betaHat, mseos, mseois = fit(d)
-    ax.plot(xdense, ygt, label='ground-truth')
-    ax.scatter(x, y, c='r', label='samples')
-    ax.plot(xdense, poly(xdense, betaHat, d), label='model')
+    ax.plot(xdense, ygt, color='0.55', ls='--', lw=1.2, label='truth')
+    ax.scatter(x, y, s=14, facecolors='none', edgecolors='black', linewidths=0.7, label='samples', zorder=3)
+    ax.plot(xdense, poly(xdense, betaHat, d), color='black', ls='-', lw=1.2, label='model')
     ax.set_ylim(-2, 2)
-    ax.axis('off')
-    ax.legend()
-    ax.set_title('d=%d, MSE: Test=%.2f, Train=%.2f' % (d, mseos, mseois))
+    ax.set_xticks([-1, 0, 1])
+    ax.set_yticks([-2, 0, 2])
+    ax.set_title('degree %d: test %.2f, training %.2f' % (d, mseos, mseois), fontsize=8)
 
 # [fig-double-descent-grid]
 # Create 2x2 subplot grid
 fig, axes = plt.subplots(2, 2, figsize=(5.5, 4.6))
-fig.suptitle('Double Descent Phenomenon: Polynomial Regression', fontsize=10)
 
 # Plot each degree in its respective subplot
 run(1, axes[0, 0])   # Top left
@@ -62,11 +62,8 @@ run(5, axes[0, 1])   # Top right
 run(20, axes[1, 0])  # Bottom left
 run(50, axes[1, 1])  # Bottom right
 
-for ax in axes.flat:
-    ax.legend(fontsize=6)
-    ax.title.set_fontsize(8)
-
-plt.tight_layout()
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, loc='outside lower center', ncol=3)
 plt.show()
 
 # [fig-mse-curve]
@@ -81,24 +78,17 @@ for d in range(1, nd):
     mse2[d] = mseois
 fig, ax1 = plt.subplots()
 ax1.set_xlabel('Polynomial Degree')
-ax1.set_ylabel('log10(Test MSE)', color='blue')
-ln1 = ax1.plot(range(1, nd), np.log10(mse1[1:]), color='blue', label='out-of-sample')
-ax1.tick_params(axis='y', labelcolor='blue')
+ax1.set_ylabel('log10(Test MSE)')
+ln1 = ax1.plot(range(1, nd), np.log10(mse1[1:]), color='black', ls='-', label='test (left axis)')
+ax1.axvline(19, color='0.5', ls=':', lw=0.8)
 
 ax2 = ax1.twinx()
-ax2.set_ylabel('log10(Train MSE)', color='red')
-ln2 = ax2.plot(range(1, nd), np.log10(mse2[1:]), color='red', linestyle='--', label='in-sample')
-ax2.tick_params(axis='y', labelcolor='red')
+ax2.set_ylabel('log10(Train MSE)', labelpad=9)
+ln2 = ax2.plot(range(1, nd), np.log10(mse2[1:]), color='0.35', linestyle='--', label='training (right axis)')
 
 # Combined legend with no box
 lns = ln1 + ln2
 labs = [l.get_label() for l in lns]
 ax1.legend(lns, labs, loc='upper right', frameon=False)
 
-# Remove the box (spines)
-ax1.spines['top'].set_visible(False)
-ax2.spines['top'].set_visible(False)
-ax1.spines['right'].set_visible(False)
-ax2.spines['left'].set_visible(False)
-
-plt.tight_layout()
+ax2.spines['right'].set_visible(True)

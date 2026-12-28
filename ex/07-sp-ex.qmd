@@ -340,6 +340,7 @@ cat("P(S_1 > 400) =", round(prob, 4), "\n")
 
 d) Simulation:
 ```{r}
+#| fig-cap: "Five simulated price paths over one year."
 set.seed(42)
 n_days <- 252
 dt <- 1/252
@@ -355,9 +356,9 @@ for (i in 1:n_paths) {
   }
 }
 
-matplot(0:n_days, paths, type = "l", lty = 1,
-        xlab = "Trading Days", ylab = "Stock Price ($)",
-        main = "Tesla GBM Sample Paths")
+matplot(0:n_days, paths, type = "l", lty = 1:5,
+        col = c("black", "grey55", palette()[c(4, 2)], "black"),
+        xlab = "Trading days", ylab = "Stock price ($)")
 abline(h = S0, lty = 2, col = "gray")
 ```
 
@@ -369,7 +370,7 @@ abline(h = S0, lty = 2, col = "gray")
 
 Consider a volatile technology stock with expected excess return (over the risk-free rate) $\mu = 0.10$ (10%) and annual volatility $\sigma = 0.40$ (40%), noticeably higher than the S&P 500's historical $\sigma \approx 0.16$ used in @exm-merton-sp500.
 
-a) Compute the full-Kelly (Merton) allocation $f^* = \mu/\sigma^2$ for this asset. Does it call for leverage, unlike the S&P 500 example in the text?
+a) Compute the full-Kelly (Merton) allocation $f^* = \mu/\sigma^2$ for this asset. Does it call for leverage, as the S&P 500 example in the text does?
 b) Compute the half-Kelly fraction ($\gamma = 2$) and an "over-betting" fraction equal to twice the full-Kelly fraction $f^*$.
 c) For each of the three fractions from (a)-(b), simulate 2,000 independent 20-year wealth paths under geometric Brownian motion (daily steps, $dt=1/252$) and report the median annualized log-growth rate (above the risk-free rate, taken as zero) and the median maximum drawdown. Set a seed for reproducibility.
 d) Show algebraically that betting exactly twice the full-Kelly fraction drives the expected log-growth rate to exactly zero, for any $\mu, \sigma$. Does your simulation in (c) confirm this?
@@ -486,15 +487,15 @@ cat("P(Home wins) =", round(win_prob, 4), "\n")
 
 b) Win probability vs time remaining:
 ```{r}
+#| fig-cap: "Win probability with a 5-point lead as a function of the time remaining."
 tau_grid <- seq(0.1, 48, by = 0.5)
 win_probs <- sapply(tau_grid, function(tau) {
   pnorm(0, -(l + mu * tau), sigma * sqrt(tau))
 })
 
 plot(tau_grid, win_probs, type = "l", lwd = 2,
-     xlab = "Time Remaining (minutes)",
-     ylab = "Win Probability",
-     main = "Win Probability with 5-Point Lead")
+     xlab = "Time remaining (minutes)",
+     ylab = "Win probability")
 abline(h = 0.5, lty = 2, col = "gray")
 ```
 
@@ -645,7 +646,7 @@ round(c(half_life = log(0.5) / log(beta_v), acf1_y2 = cor(A$y[-Tn]^2, A$y[-1]^2)
 #| fig-height: 3.2
 op <- par(mfrow = c(2, 1), mar = c(3, 4, 1, 1))
 plot(A$y, type = "l", xlab = "", ylab = expression(y[t]))
-plot(sqrt(A$v), type = "l", col = 4, xlab = "day", ylab = expression(sqrt(v[t])))
+plot(sqrt(A$v), type = "l", col = 4, xlab = "Day", ylab = expression(sqrt(v[t])))
 par(op)
 ```
 

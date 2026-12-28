@@ -29,7 +29,7 @@ $$
 
 ::: {#exr-}
 ## Lung Cancer
-According to the Center for Disease Control (CDC), we know that "compared to nonsmokers, men who smoke are about $23$ times more likely to develop lung cancer and women who smoke are about $13$ times more likely" You are also given the information that $17.9$% of women in 2016 smoke.
+According to the Centers for Disease Control and Prevention (CDC), we know that "compared to nonsmokers, men who smoke are about $23$ times more likely to develop lung cancer and women who smoke are about $13$ times more likely" You are also given the information that $17.9$% of women smoked in 2009.
 
 If you learn that a woman has been diagnosed with lung cancer, and you know nothing else, what's the probability she is a smoker?
 
@@ -38,13 +38,13 @@ If you learn that a woman has been diagnosed with lung cancer, and you know noth
 
 If we draw the decision tree we get
 
-![Lung Cancer Tree.](fig/lungcancer.png){width="35%"}
+![Lung Cancer Tree.](fig/diagrams/02-bayes-lungcancer.png){width="51%"}
 
 If $y$ is the fraction of women who smoke, and $x$ is the fraction of nonsmokers who get lung cancer, the number of smokers who get cancer is proportional to 13xy, and the number of nonsmokers who get lung cancer is proportional to x(1-y).
 
 Of all women who get lung cancer, the fraction who smoke is $13xy / (13xy + x(1-y))$.
 
-The x's cancel, so it turns out that we don't actually need to know the absolute risk of lung cancer, just the relative risk. But we do need to know y, the fraction of women who smoke. According to the CDC, y was 17.9% in 2016. So we just have to compute
+The x's cancel, so it turns out that we don't actually need to know the absolute risk of lung cancer, just the relative risk. But we do need to know y, the fraction of women who smoke. According to the [CDC](https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5935a3.htm), y was 17.9% in 2009. So we just have to compute
 $$
 13y / (13y + 1-y) \approx 74\%
 $$ 
@@ -128,7 +128,7 @@ a) Based on these data, explain how you would assess the probability of guilt of
 
 a) We're given that     $0.95= \frac{ \text{number of true negatives}}{\text{number of true negatives + false positives}}.$\     \     $P( \text{8 negatives} \mid \text{not guilty})= P(\text{8 true negatives})=0.95^8$.
 a) False Positive rate =     $\frac {\text{False positives}}{\text{False positives + True negatives}}=\frac{1}{100}=0.01.$
-a) $P(8 negatives\mid \text{not guilty})=P(\text{8 true negatives})=0.95^8$     (or $0.99^8$ if we follow the part 2).\     $P(\text{at least 1 positive}\mid\text{not guilty})=1-P(\text{8 negatives}\mid\text{not guilty})=1-0.95^8\approx 0.34$.     Hence, if the specificity is 0.95, the chance of a false positive is     0.34, which is pretty large.
+a) $P(\text{8 negatives}\mid \text{not guilty})=P(\text{8 true negatives})=0.95^8$     (or $0.99^8$ if we follow the part 2).\     $P(\text{at least 1 positive}\mid\text{not guilty})=1-P(\text{8 negatives}\mid\text{not guilty})=1-0.95^8\approx 0.34$.     Hence, if the specificity is 0.95 and the samples are independent, the chance of at least one false positive in the $8$ samples is 0.34, which is pretty large (0.08 if the specificity is 0.99). With $E$ for at least one positive, this is $P(E\mid \text{not guilty})$, and not $P(\text{not guilty}\mid E)$. To find the probability of guilt we use Bayes' rule, which also needs the prior $P(\text{guilty})$ and the probability $P(E\mid \text{guilty})$. For example, if $P(E\mid \text{guilty})=1$ and the prior is $1/2$, then $P(\text{guilty}\mid E) = 0.5/(0.5+0.5\times 0.34)\approx 0.75$ if the specificity is 0.95, and $0.5/(0.5+0.5\times 0.077)\approx 0.93$ if it is 0.99. With a prior of $1/10$ the same evidence gives only 0.25 and 0.59.
 
 :::
 :::
@@ -195,7 +195,7 @@ P(G \mid E_1, E_2) = \frac{135/199}{1 + 135/199} = \frac{135}{334} \approx 0.404
 $$
 about $40.4\%$.
 
-g) No. Even a seemingly decisive $45\times$ forensic match together with corroborating eyewitness evidence ($3\times$) raises the probability of guilt only to about $40\%$, well short of any "beyond a reasonable doubt" standard. The reason is the same base-rate lesson as the Prosecutor's Fallacy (@exm-prosecutors-fallacy), the Island Problem (@exm-island), and the Nakamura case (@exm-nakamura): a small prior probability of guilt cannot be overturned by a single strong likelihood ratio. Confusing $P(E \mid \bar G)$ (small) with $P(\bar G \mid E)$ (still large) is exactly the fallacy those examples warn against. The payoff of the odds form is that each new, conditionally independent piece of evidence contributes its own Bayes factor multiplicatively, $O(G \mid E_1, \dots, E_k) = BF_k \times \cdots \times BF_1 \times O(G)$, so evidence accumulates sequentially without recomputing a marginal probability from scratch each time. This is precisely the sequential accounting Turing used in Banburismus.
+g) No. Even a seemingly decisive $45\times$ forensic match together with corroborating eyewitness evidence ($3\times$) raises the probability of guilt only to about $40\%$, well short of any "beyond a reasonable doubt" standard. The reason is the same base-rate lesson as the Prosecutor's Fallacy (@exm-prosecutors-fallacy), the Island Problem (@exm-island), and the Nakamura case (@exm-nakamura): a small prior probability of guilt is not overturned by a likelihood ratio that is smaller than the prior odds against guilt (here $45$, or $135$ for both pieces, against $199$). Confusing $P(E \mid \bar G)$ (small) with $P(\bar G \mid E)$ (still large) is exactly the fallacy those examples warn against. The payoff of the odds form is that each new, conditionally independent piece of evidence contributes its own Bayes factor multiplicatively, $O(G \mid E_1, \dots, E_k) = BF_k \times \cdots \times BF_1 \times O(G)$, so evidence accumulates sequentially without recomputing a marginal probability from scratch each time. This is precisely the sequential accounting Turing used in Banburismus.
 :::
 :::
 
@@ -258,13 +258,14 @@ For the high-end of the BRCA1 mutation $P(B) = 0.002$, we get
 $$
 P(C\mid BT) = 0.02571956
 $$
-Slightly large probability of 2.57%.
+This probability, 2.57%, is about twice as large.
 
 ```{r}
+#| fig-cap: "Probability of cancer given a positive test, as a function of the prevalence of the BRCA1 mutation."
 PB = seq(0.0004,0.002, by = 0.0001)
 PBT = 0.999*PB + 0.1*(1-PB)
 PCBT = (0.1*(1-PB)*(0.01 - 0.9*PB)/(1-PB) + 0.999*PB*0.9) / PBT
-plot(PB,PCBT, type = "l", xlab = "P(B)", ylab = "P(C|BT)")
+plot(PB, PCBT, type = "l", lwd = 2, xlab = "Prevalence of the BRCA1 mutation", ylab = "P(cancer | positive test)")
 ```
 
 :::
@@ -367,86 +368,6 @@ The probability that it is drawer A is 75%.
 
 
 
-::: {#exr-Monty}
-## The Monty Hall Problem
-
-This problem is named after the host of the long-running TV show, *Let's Make a Deal*. A contestant is given a choice of 3 doors. There is a prize (a car, say) behind one of the doors and something worthless behind the other two doors (say two goats).
-
-After the contestant chooses a door, Monty, who knows where the prize is, always opens one of the other two doors, revealing a goat. If both of them hide goats, he picks one at random. The contestant has the choice of switching doors. Is it advantageous to switch doors or not?
-
-::: {.content-hidden unless-meta="showsln"}
-**Solution**:
-
-
-Suppose you plan to switch:
-
-You can either pick a winner, a loser, or the other loser when you make your first choice. Each of these options has a probability of $1/3$ and are marked by a "1" below. In each case, Monty will reveal a loser (X). In the first case, he has a choice, but whichever he reveals, you will switch to the other and lose. But in the other two cases, there is only one loser for him to reveal. He must reveal this one, leaving only the winner. So, if you initially pick a loser, you will win by switching. That is, there is a $2/3$ chance of winning if you use the switch strategy.
-
-         W   L   L
-  ----- --- --- ---
-   1/3   1   X  
-   1/3       1   X
-   1/3       X   1
-
-Not convinced?  Try thinking about it this way: Imagine the question with 1000 doors, and Monty will reveal 998 wrong doors after you pick one, so you are left with your choice, and one of the remaining 999 doors. Now do you want to stay or switch?
-
-Again, suppose you are going to switch. Define the events
-
-- W = the one you switch to is a winner
-- FW = your first choice is a winner
-- FL = your first choice is a loser
-
-
-Since you must pick either a winner or loser with your first choice, and cannot pick both, FW and FL are mutually exclusive and collectively exhaustive. By the rule of total probability:
-$$
-P(W) = P(W \text{ and }FW) + P(W \text{ and }FL) = P(W\mid FW)P(FW) + P(W\mid FL)P(FL)
-$$
-$$
-P(W) = 0 \times \frac{1}{3} + 1 \times \frac{2}{3} = \frac{2}{3}
-$$ 
-Why is $P(W\mid FW)=0$? Because if we choose correctly, and we do switch, we must be on a loser.
-
-Why is $P(W\mid FL)=1$? If we first picked a loser, and then switched, we will now have a winner. These both come from above.
-
-There's a longer explanation: Suppose you choose door A and Monty opens B.
-
-Consider the events
-
-- A=prize is behind A
-- B=prize is behind B
-- C=prize is behind C
-- MA=Monty opens A
-- MB=Monty opens B
-- MC=Monty Opens C
-
-Before we choose, each door was equally likely: $P(A)=P(B)=P(C)=1/3$.
-
-In this case, we know Monty opened B. To decide whether to switch, we want to know if $P(A \mid MB)$ and $P(C\mid MB)$ are the same. If they are, then
-there is no gain in switching:
-$$
-P(A\mid MB) = \frac{P(A \text{ and }MB)}{P(MB)} = \frac{P(MB\mid A)P(A)}{P(MB)}
-$$ 
-We need these components: $P(A)=1/3,~P(MB\mid A)=1/2$. This is because you picked A, and Monty can open either B
-or C, and picks each with probability 1/2 when the prize is behind A. He cannot open A. He can open B or C because the condition in this conditional probability is that the prize is actually behind A.
-$$
-\begin{aligned}
-P(MB) & = P(MB \text{ and }A) + P(MB \text{ and }B) + P(MB \text{ and }C)\\
-&= P(MB\mid A)P(A) + P(MB\mid B)P(B) + P(MB\mid C)P(C)\\
-& = \frac{1}{2}\times\frac{1}{3} + 0\times \frac{1}{3} + 1\times \frac{1}{3} = \frac{1}{6} + \frac{1}{3} = \frac{1}{2}
-\end{aligned}
-$$
-I already showed that $P(MB \mid A)=1/2$. We have that $P(MB\mid B)=0$ because Monty cannot reveal B if this is where the prize is. If the prize is
-behind C, he must open B, since you have picked A.
-
-Putting it all together: $P(A\mid MB) = \frac{P(MB\mid A)P(A)}{P(MB)} = \frac{\frac{1}{2}\times \frac{1}{3}}{\frac{1}{2}} = \frac{1}{3}$
-
-Similarly for C: $P(C\mid MB) = \frac{P(MB\mid C)P(C)}{P(MB)} = \frac{1\times \frac{1}{3}}{\frac{1}{2}} = \frac{2}{3}$
-
-So we are always better off switching!
-
-:::
-:::
-
 ::: {#exr-}
 ## Medical Testing for HIV
 
@@ -457,7 +378,7 @@ The test's effectiveness is summarized by the following two attributes:
 -   The *sensitivity* is about 0.993. That is, if someone has HIV, there is a probability of 0.993 that they will test positive.
 -   The *specificity* is about 0.9999. This means that if someone doesn't have HIV, there is a probability of 0.9999 that they will test negative.
 
-In the general population, the prevalence of HIV is low. It is estimated that the chance that a randomly chosen person has HIV is $0.000025$.
+In the general population, the prevalence of HIV is low. For this exercise, suppose that the chance that a randomly chosen person has HIV is $0.000025$. The actual prevalence depends on the country and can be much higher.
 
 To investigate the possibility of implementing a random HIV-testing policy with the ELISA test, calculate the following:
 
@@ -485,7 +406,7 @@ a) $$\begin{aligned}
 a) $P(T) = P(T \text{ and }H) + P(T \text{ and }\bar{H}) = 0.000024825 + 0.0000999975 = 0.0001248225$
 a) $P(H\mid T) = \frac{P(H \text{ and }T)}{P(T)} = \frac{0.000024825}{0.0001248225} = 0.1989$
 
-This says that if you test positive, you have a 20% chance of having the disease. In other words, 80% of people who test positive will not have the disease. The large number of false positives means that implementing such a policy will be pretty unpopular among the people who have to be tested. Testing high risk people only might be a better idea, as this will increase the $P(H)$ in the population.
+This says that, at this prevalence, if you test positive, you have a 20% chance of having the disease. In other words, 80% of people who test positive will not have the disease. The answer depends strongly on the base rate: with $P(H) = 0.0035$ the same test gives $P(H\mid T) = 0.97$. The large number of false positives means that implementing such a policy will be pretty unpopular among the people who have to be tested. Testing high risk people only might be a better idea, as this will increase the $P(H)$ in the population.
 
 :::
 :::
@@ -493,7 +414,7 @@ This says that if you test positive, you have a 20% chance of having the disease
 ::: {#exr-}
 ## The Three Prisoners
 
-An unknown two will be shot, the other freed. Prisoner A asks the warder
+Of three prisoners, A, B and C, an unknown two will be shot, the other freed. Prisoner A asks the warder
 for the name of one other than himself who will be shot, explaining that
 as there must be at least one, the warder won't really be giving
 anything away. The warder agrees, and says that B will be shot. This
@@ -503,8 +424,8 @@ cheers A up a little: his judgmental probability for being shot is now
 Show (via Bayes' theorem) that
 
 a) A is mistaken, assuming that he thinks the warder is as likely to
-say \"C\" as \"B\" when he can honestly say either; but that
-a) A would be right, on the hypothesis that the warder will say \"B\"
+say "C" as "B" when he can honestly say either; but that
+a) A would be right, on the hypothesis that the warder will say "B"
 whenever he honestly can.
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -570,7 +491,7 @@ $P(BB\mid W_B) = \frac{1 \times 1/4}{1/4} = 1$.
 ## Medical Exam
 
 As a result of a medical examination, one of the tests revealed a serious
-illness in a person. This test has a high precision of 99% (the
+illness in a person. This test has a high accuracy of 99% (the
 probability of a positive response in the presence of the disease is
 99%, the probability of a negative response in the absence of the
 disease is also 99%). However, the detected disease is quite rare and
@@ -683,11 +604,10 @@ A screening test for high blood pressure, corresponding to a diastolic
 blood pressure of $90$ mm Hg or higher, produced the following
 probability table
 
-          Hypertension  
-  ------ -------------- --------
-   Test     Present      Absent
-   +ve        0.09        0.03
-   -ve        0.03        0.85
+| Test | Hypertension present | Hypertension absent |
+|:-----|:--------------------:|:-------------------:|
+| Positive | 0.09 | 0.03 |
+| Negative | 0.03 | 0.85 |
 
 a) What's the probability that a random person has hypertension?
 a) What's the probability that someone tests positive on the test?
@@ -695,7 +615,7 @@ a) Given a person who tests positive, what is the probability that they
     have hypertension?
 a) What would happen to your probability of having hypertension given
     you tested positive if you initially thought you had a $50$% chance
-    of having hypertension.
+    of having hypertension?
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -737,7 +657,7 @@ P( T \mid S ) = 0.95 \; \; \text{ and} \; \; P( T \mid \bar{S} ) = 0.10
 $$ 
 For our prior distributions we have $P_{ Bud } ( S  ) = 0.01$ and $P_{ Jose } ( S  ) = 0.30$.
 
-From Bayes' rule and we have
+From Bayes' rule we have
 $$
 P( S \mid T )  = \frac{ P( T \mid S ) P( S )}{ P(T )}
 $$ 
@@ -764,7 +684,7 @@ A Breathalyzer test is calibrated so that if it is used on a driver whose blood 
 
 a) If a driver tests positive, what is the posterior probability that they are above the legal limit?
 a) At Christmas, $20$% of the drivers on the road are above the legal limit. If all drivers were tested, what proportion of those testing positive would actually be above the limit
-a) How does your answer to part a) change. Explain
+a) How does your answer to part a) change? Explain.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -814,9 +734,9 @@ Compared to Part 1, the posterior probability increases due to the fact that the
 
 ::: {#exr-}
 ## Chicago Bearcats
-The Chicago bearcats baseball team plays $60$% of its games at night and $40$% in the daytime. They win $55$% of their night games and only $35$% of their day games. You found out the next day that they won their last game
+The Chicago Bearcats baseball team plays $60$% of its games at night and $40$% in the daytime. They win $55$% of their night games and only $35$% of their day games. You found out the next day that they won their last game.
 
-a) What is the probability that the game was played at night
+a) What is the probability that the game was played at night?
 a) What is the marginal probability that they will win their next game?
 
 Explain clearly any rules of probability that you use.
@@ -878,7 +798,7 @@ $P(A\mid B) = \frac{P(A\;and\;B)}{P(B)}$
 
 ::: {#exr-}
 ## Chicago Cubs
-The Chicago Cubs are having a great season. So far they've won $72$ out
+The Chicago Cubs are having a great season. They've won $72$ out
 of the $100$ games played so far. You also have the expert opinion of
 Bob, the sports analyst. He tells you that he thinks the Cubs will win.
 Historically, his predictions have a $60$% chance of coming true.
@@ -1000,7 +920,7 @@ print(paste("P(V=1|T=1,H=1) =", round(P_V1_T1H1, 4)))
 ::: {#exr-}
 ## True/False
 a) In a sample of $100{,}000$ emails, you found that $550$ are spam. Your next email contains the word "bigger". From historical experience, you know that half of all spam email contains the word "bigger" and only $2$% of non-spam emails contain it. The probability that this new email is spam is approximately $12$%.
-a) Suppose that there's a $5$% chance that it snows tomorrow, an $80$% chance that the Chicago bears play their football game tomorrow given that it snows, and that they are certain to play if it does not snow. The probability that they play tomorrow is then $80$%.
+a) Suppose that there's a $5$% chance that it snows tomorrow, an $80$% chance that the Chicago Bears play their football game tomorrow given that it snows, and that they are certain to play if it does not snow. The probability that they play tomorrow is then $80$%.
 a) Bayes' rule states that $p(A\mid B) =p(B\mid A)$.
 a) If $P( A  \text{ and }B ) = 0.4$ and $P( B) = 0.8$, then $P( A\mid B ) = 0.5$.
 
@@ -1026,7 +946,7 @@ This test will always identify a defective chip as defective and will
 only "falsely" identify a good chip as defective with probability $1$%.
 
 a) What are the sensitivity and specificity of your testing device?
-a) Given that the test identifies a defective chip, what's the
+a) Given that the test identifies a chip as defective, what's the
     posterior probability that it is actually defective?
 a) What percentage of the chips will the new technology identify as
     being defective?
@@ -1101,10 +1021,10 @@ cat("Democrat: mean EV", round(mean(dem_ev)), ", 50% interval",
     quantile(dem_ev, c(0.25, 0.75)), "\n")
 cat("Republican: mean EV", round(mean(rep_ev)), ", 50% interval",
     quantile(rep_ev, c(0.25, 0.75)), "\n")
-hist(dem_ev, breaks = 30, col = rgb(0, 0, 1, 0.5), xlim = c(0, 538),
-     main = "Electoral Votes Distribution", xlab = "Electoral Votes")
-hist(rep_ev, breaks = 30, col = rgb(1, 0, 0, 0.5), add = TRUE)
-legend("topright", c("Dem", "Rep"), fill = c(rgb(0, 0, 1, 0.5), rgb(1, 0, 0, 0.5)))
+# The Republican votes are 538 minus the Democratic ones
+hist(dem_ev, breaks = 30, col = 3, main = "",
+     xlab = "Electoral votes of the Democrat", ylab = "Simulated elections")
+abline(v = 270, lwd = 2)
 ```
 
 Limitations of the independence assumption:
@@ -1241,10 +1161,10 @@ classify_bern <- function(msg) {
   names(which.max(score))
 }
 test$pred_bern <- vapply(test$msg, classify_bern, character(1))
-test
+setNames(test, c("Message", "True label", "Multinomial", "Bernoulli"))
 ```
 
-Both event models classify all six test messages correctly, an accuracy of 100% each, and the column `pred_bern` agrees with the multinomial predictions `pred` of part (c) on every message. The agreement is not automatic, because the two scores differ: the Bernoulli score also counts every one of the 34 vocabulary words that a message lacks, and its smoothing divides by the number of messages plus 2, not by the number of word tokens plus 34. On these six messages the choice of event model does not matter.
+Both event models classify all six test messages correctly, an accuracy of 100% each, and the Bernoulli column agrees with the multinomial predictions of part (c) on every message. The agreement is not automatic, because the two scores differ: the Bernoulli score also counts every one of the 34 vocabulary words that a message lacks, and its smoothing divides by the number of messages plus 2, not by the number of word tokens plus 34. On these six messages the choice of event model does not matter.
 :::
 :::
 

@@ -1,5 +1,20 @@
 {{< include ./misc/common.qmd >}}
 
+```{r prop-test-table}
+#| include: false
+#| cache: false
+fmt_prop_test <- function(test_result) {
+  r <- broom::tidy(test_result)
+  out <- data.frame(Estimate = format(signif(if ("estimate" %in% names(r)) r$estimate else NA, 2)), r$statistic, r$p.value, r$parameter,
+    format(signif(r$conf.low, 2), scientific = FALSE), format(signif(r$conf.high, 2)))
+  out[[2]] <- sprintf("%.2f", r$statistic)
+  out[[3]] <- if (r$p.value < 0.001) "< 0.001" else sprintf("%.3f", r$p.value)
+  names(out) <- c("Estimate", "Chi-squared", "p-value", "df", "Lower", "Upper")
+  if (!"estimate" %in% names(r)) out$Estimate <- NULL
+  kable(out, row.names = FALSE, align = "r")
+}
+```
+
 # A/B Testing {#sec-abtesting}
 
 The Internet age opened the door to enormous data collection on personal preferences, behaviors, and actions. The data collected are observational rather than data collected from designed experiments, where we can control the environment to find the effects of interventions. User interface design is a prime example of this. Companies like Google, Amazon, and Netflix run thousands of experiments a year [@kohavi2020trustworthy] to optimize user experience and revenue. A/B testing is essentially a randomized controlled trial at scale, where two variants (A and B) are compared to determine which one performs better on a specific metric. The statistical machinery remains the same: we formulate a null hypothesis (no difference between variants), collect data, and compute a statistic to see if the observed difference is significant or just noise. The A/B variations can be physical, such as different colors or layouts, or they can be algorithmic, such as different search algorithms or recommendation systems.
@@ -26,13 +41,13 @@ The trial starts by selecting $n$ coins from each batch produced by the Royal Mi
 
 Suppose we have minted one million coins and collected the sample of $n=100$ coins, the legal weight tolerance for a certain coin is 0.05 grams. 
 
-We will use the simulated data for our analysis. Let's simulate the weights of all of the coins produced
+We will use the simulated data for our analysis. Let's simulate the weights of all of the coins produced:
 ```{r mi-vote-sim}
 #| echo: true
 set.seed(17) # Kharlamov
 allcoins <- runif(1000000, 4.95, 5.05)
 ```
-Now, we sample 100 coins at random
+Now, we sample 100 coins at random:
 ```{r}
 #| echo: true
 survey_sample <- sample(allcoins, size = 100, replace = FALSE)
@@ -50,9 +65,10 @@ A second sample gives a sample mean of `r xbar`. Now, we simulate 2000 samples a
 #| fig-cap: Histogram of sample means from 2000 simulated samples.
 #| echo: true
 prep <- replicate(2000, mean(sample(allcoins, size = 100, replace = FALSE)))
-hist(prep, breaks = 30, freq = F, main = "", xlab = "Sample mean weight (grams)", col = "lightblue")
+hist(prep, breaks = 30, freq = F, main = "", xlab = "Sample mean weight (grams)",
+  col = "lightblue")
 p <- seq(4.9, 5.1, length.out = 500)
-lines(p, dnorm(p, mean(prep), sd(prep)), col = "red", lwd = 3)
+lines(p, dnorm(p, mean(prep), sd(prep)), col = 2, lwd = 2)
 ```
 
 We see that the bell-curve (normal density) is a good model for the distribution over the means calculated from samples. In fact, the *central limit theorem* says that, for large samples, sample means approximately follow a normal distribution. We need to estimate the mean and standard deviation of this bell curve. It is natural to use the sample mean as the estimate of the mean of the bell curve `mean(prep)`: `r mean(prep)`.
@@ -62,7 +78,7 @@ $$
 $$
 is close to the true population mean of 5. We sometimes use the notation $\hat \mu$ to denote an estimate. So we have $\hat \mu = \bar x$. 
 
-However, the standard deviation is much lower compared to the standard deviation of the population
+However, the standard deviation is much lower compared to the standard deviation of the population.
 ```{r}
 #| echo: true
 sd(prep)
@@ -75,10 +91,6 @@ $$
 \Var{\bar X} = \Var{\frac{1}{n} \sum_{i=1}^{n} X_i} = \frac{1}{n^2} \sum_{i=1}^{n} \Var{X_i} = \frac{\sigma^2}{n}.
 $$
 
-Therefore, the variance of the mean formula is
-$$
-\Var{\bar X} = \frac{\sigma^2}{n}.
-$$
 If we know the population variance $\Var{X_i} = \sigma^2$, then we can calculate the variance of the mean. However, in practice, we do not know the population variance. Instead, we estimate it using the sample variance $s^2$. The estimated variance of the mean is then
 $$
 \widehat{\text{Var}}(\bar X) = \frac{s^2}{n}.
@@ -89,7 +101,7 @@ s_{\bar X} = \sqrt{\widehat{\text{Var}}(\bar X)} = \frac{s}{\sqrt{n}}.
 $$
 
 
-Let's compare the standard error of the mean and standard deviation calculated from the simulations
+Let's compare the standard error of the mean and standard deviation calculated from the simulations:
 ```{r}
 #| echo: true
 sd(prep)
@@ -156,7 +168,7 @@ We can estimate the mean of this bell curve using $\bar x$ and the standard devi
 
 The square-root nature of this relation is somewhat unfortunate. To halve the standard error of the mean, you need to quadruple the sample size.
 
-One of the main applications of this result is the construction of *confidence intervals*. A confidence interval is a range of values that is likely to contain the true value of the population mean. The 95% confidence interval is calculated using the sample mean $\bar x$ and the standard error $s/\sqrt{n}$ as follows
+One of the main applications of this result is the construction of *confidence intervals*. A confidence interval is a range of values computed by a rule that, over repeated samples, contains the true value of the population mean with a stated frequency, for example 95%. The 95% confidence interval is calculated using the sample mean $\bar x$ and the standard error $s/\sqrt{n}$ as follows
 $$
 \bar x \pm 1.96s_{\bar X}, ~ s_{\bar X} = \frac{s}{\sqrt{n}}.
 $$
@@ -171,7 +183,7 @@ Here are a few conclusions we can make thus far
 3. Using properties of the Normal distribution, we can construct $95$% Confidence Intervals  
    This provides us with a plausible range for the quantity we are trying to estimate.
 
-Recall the Patriots coin toss example from @sec-prob, we know that they won 19 out of 25 tosses during the 2014--2015 season. In this example, our observations are values 0 (lost toss) and 1 (won toss), and the average over those 0-1 observations is called the *proportion* and is denoted by $\hat p$ *instead of* $\bar x$. When we deal with proportions, we can estimate the variance of the proportion from $\hat p$ as follows
+Recall the Patriots coin toss example from @sec-prob, we know that they won 19 out of 25 tosses around the 2014 and 2015 seasons. In this example, our observations are values 0 (lost toss) and 1 (won toss), and the average over those 0-1 observations is called the *proportion* and is denoted by $\hat p$ *instead of* $\bar x$. When we deal with proportions, we can estimate the variance of the proportion from $\hat p$ as follows
 $$
 s^2_{\hat p} = \frac{\hat p(1-\hat p)}{n}.
 $$
@@ -190,7 +202,7 @@ Our status-quo assumption (there is no effect) is called the null hypothesis and
 
 ### Mythbusters Example
 
-While A/B testing is industry-standard for software, the same methodology applies to testing physical phenomena or human behavior, dealing with small sample sizes where uncertainty is higher. In 2006 the creators of Mythbusters TV show on Discovery channel wanted to test whether yawning is contagious in humans. They recruited 50 participants and each of those went through an interview. At the end of 34 randomly selected interviews, the interviewer did yawn. Then participants were asked to wait in a next-door room. Out of 34 participants from the experimental group, 10 did yawn (29.4%), and only 4 out of 16 (25%) in the control group did yawn. The difference in the proportion of those who did yawn was 4.4%. The show hosts Kari Byron, Tory Belleci and Scottie Chapman concluded that yawn is indeed contagious.
+While A/B testing is industry-standard for software, the same methodology applies to testing physical phenomena or human behavior, dealing with small sample sizes where uncertainty is higher. In 2005 the creators of the MythBusters TV show on Discovery channel wanted to test whether yawning is contagious in humans. They recruited 50 participants and each of those went through an interview. At the end of 34 randomly selected interviews, the interviewer did yawn. Then participants were asked to wait in a next-door room. Out of 34 participants from the experimental group, 10 did yawn (29.4%), and only 4 out of 16 (25%) in the control group did yawn. The difference in the proportion of those who did yawn was 4.4%. The show hosts Kari Byron, Tory Belleci and Scottie Chapman concluded that yawn is indeed contagious.
 
 To translate the question from this experiment into language of hypothesis testing, we say that our null hypothesis is that the proportion of yawning participants in the control group ($p_c$) and in the experimental group ($p_e$) is the same, $H_0: p_c - p_e = 0$, and the alternative hypothesis is $H_1: p_c < p_e$. Hypotheses are always statements about the population proportions $p_c$ and $p_e$, never about the sample estimates $\hat p_c$ and $\hat p_e$, which are what we observe. The goal is to use the data to tell us if the hypothesis is correct or not.
 
@@ -200,26 +212,28 @@ $$
 $$
 
 Let us use a simple simulated dataset to demonstrate the central limit theorem. We generate 100 outcomes of a Bernoulli trial with $p=0.3$ and calculate the mean of this sample $\hat p$. We repeat it 2000 times and compare the empirical distribution of $\hat p$ with $N(0.3, 0.046^2)$.
-```{r, echo=-1}
-par(mar = c(2.5, 2.5, 0.7, 1.5), bty = "n")
+```{r}
+#| echo: true
+#| fig-cap: "Density of 2000 simulated sample proportions (solid) and its normal approximation (dashed)."
 set.seed(1)
 a <- replicate(2000, mean(rbinom(100, 1, 0.3)))
-plot(density(a), main = "", xlab = expression(hat(p)))
+plot(density(a), main = "", xlab = "Sample proportion", lwd = 2)
 se <- sqrt(0.3 * (1 - 0.3) / 100) #  0.046
 x <- seq(0, 0.5, length.out = 300)
-lines(x, dnorm(x, mean = 0.3, sd = se), col = "red", lwd = 3)
-legend("topright", c("simulated", "normal approximation"), col = c("black", "red"), lwd = c(1, 3), bty = "n", cex = 0.7)
+lines(x, dnorm(x, mean = 0.3, sd = se), col = 2, lwd = 2, lty = 2)
+legend("topright", c("simulated", "normal approximation"), col = 1:2, lwd = 2,
+  lty = 1:2)
 ```
 
-There are three ways to quantify uncertainty in hypothesis testing. The first approach relies on calculating confidence intervals, as we will do for the yawn example in @exm-Mythbusters. There are two complementary approaches. One is to calculate what is called a $p$-value, that is the probability of a result at least as extreme as the one observed in the data, assuming the null hypothesis is true. If $p$-value is low, then we reject the null-hypothesis. For the yawn example, the conditional probability that the observed difference in proportions is greater than 0.044, given null hypothesis is true is given by
+There are three ways to quantify uncertainty in hypothesis testing. The first approach relies on calculating confidence intervals, as we will do for the yawn example in @exm-Mythbusters. There are two complementary approaches, the $p$-value and the $Z$-score. One is to calculate what is called a $p$-value, that is the probability of a result at least as extreme as the one observed in the data, assuming the null hypothesis is true. If $p$-value is low, then we reject the null-hypothesis. For the yawn example, the conditional probability that the observed difference in proportions is greater than 0.044, given null hypothesis is true is given by
 
 $$
 p\text{-value} = P(\hat p_e - \hat p_c \ge 0.044 \mid H_0),
 $$
-which can be calculated using `pnorm` function, with the variance 0.0177 of the difference derived in @exm-Mythbusters
+which can be calculated using `pnorm` function, with the variance 0.0179 of the difference derived in @exm-Mythbusters:
 ```{r}
 #| echo: true
-1 - pnorm(0.044, 0, sqrt(0.0177))
+1 - pnorm(0.044, 0, sqrt(0.0179))
 ```
 
 The $p$-value of 0.37 means that there is a 37% chance to observe the difference to be greater than 0.044 assuming the null-hypothesis. It is quite high! We want the $p$-value to be low, only then we can claim that we have discovered a new fact, i.e., that yawning is contagious. In many applications we require this number to be at most 0.05. This cut-off is called the *significance level* and is typically denoted as $\alpha$. We can test the hypothesis at different levels of significance $\alpha$.
@@ -234,7 +248,7 @@ Fundamentally, a statistical hypothesis is a testable statement about a populati
 
 In Steps 1-2 we formulate the hypothesis. In steps 3-5 we make a decision.
 
-In the context of hypothesis testing, we come back to the type I and type II errors we already discussed. They can be used to describe two types of errors you can make when testing
+In the context of hypothesis testing, we come back to the type I and type II errors we already discussed. They can be used to describe two types of errors you can make when testing:
 
 | Error Type | Description |
 |------------|-------------|
@@ -255,11 +269,11 @@ Z = \frac{ \bar{x} - \mu_0 }{s/\sqrt{n}},
 $$ 
 where $\mu_0$ is the mean assumed under null-hypothesis. The square root of the statistic's variance $s/\sqrt{n}$ is called standard error and is denoted by $s_{\bar X}$.
 
-Let's calculate the $Z$-score for the yawning example. Let $\mu_0 = 0$, $\hat d = \hat p_e - \hat p_c = 0.044$, $\Var{\hat d}=\Var{\hat p_e - \hat p_c} = 0.0177$, we get $Z$ statistic to be 0.33 (derived in @exm-Mythbusters). Thus, our observed difference is very close to 0.
+Let's calculate the $Z$-score for the yawning example. Let $\mu_0 = 0$, $\hat d = \hat p_e - \hat p_c = 0.044$, $\Var{\hat d}=\Var{\hat p_e - \hat p_c} = 0.0179$, we get $Z$ statistic to be 0.33 (derived in @exm-Mythbusters). Thus, our observed difference is very close to 0.
 
 To summarize the duality of confidence interval, $p$-value and $Z$-score, the following statements are equivalent (for a two-sided test, with the same standard error throughout):
 
-| Statement | Condition |
+| This statement | holds exactly when |
 |-----------|-----------|
 | 0 is inside the 95% confidence interval | two-sided $p$-value is greater than 0.05 |
 | two-sided $p$-value is greater than 0.05 | $\lvert Z\rvert$ is less than 1.96 |
@@ -268,7 +282,7 @@ To summarize the duality of confidence interval, $p$-value and $Z$-score, the fo
 ::: {#exm-crash1987}
 ### Stock Market Crash 1987 (Z-score)
 
-Prior to the October, 1987 crash, SP500 monthly returns were 1.2% with a risk/volatility of 4.3%. The question is how extreme was the 1987 crash of $-21.76$%?
+We return to the crash of @exm-crash. Prior to the October, 1987 crash, SP500 monthly returns were 1.2% with a risk/volatility of 4.3%. The question is how extreme was the 1987 crash of $-21.76$%?
 $$
 X \sim N \left(1.2, 4.3^2 \right )
 $$
@@ -309,6 +323,7 @@ $$Z = \frac{ \hat{p} - p_0 }{ \sqrt{p_0(1-p_0)/n}} = \frac{ 0.56-0.5}{0.05} = 1.
 Let's take the usual $\alpha = 0.05$. 
 ```{r}
 #| echo: true
+#| tbl-cap: "One-sided test of p = 1/2, 56 of 100 drinkers."
 prop.test(56, 100, alternative = "greater", conf.level = 0.95) %>% fmt_prop_test()
 ```
 
@@ -317,7 +332,7 @@ Don't reject $H_0$ for a one-sided test at $5$% level (`prop.test` $p$-value wit
 
 ::: {#exm-Avonex}
 #### Avonex
-Biogen made the following assertion: "Avonex delivers the highest rate of satisfaction: 95% among patients" In response to that statement, the U.S. Food and Drug Administration (FDA) on October 30th, 2002, informed the biotech company Biogen to stop publishing misleading promotions for its multiple sclerosis drug Avonex. To clarify the issue, suppose a random sample of $75$ patients is surveyed and only 60% say they are satisfied with Avonex (an illustrative survey). The question is: Who is right?
+Biogen made the following assertion: "Avonex delivers the highest rate of satisfaction: 95% among patients." In response to that statement, the U.S. Food and Drug Administration (FDA) on October 30th, 2002, told the biotech company Biogen to stop publishing misleading promotions for its multiple sclerosis drug Avonex. To clarify the issue, suppose a random sample of $75$ patients is surveyed and only 60% say they are satisfied with Avonex (an illustrative survey). The question is: Who is right?
 
 Let's use hypothesis testing to get an answer. Following our five-step process, we set up the Hypothesis Test:
 
@@ -325,11 +340,12 @@ Let's use hypothesis testing to get an answer. Following our five-step process, 
 2. We'll use a small significance level, 1%.
 3. The appropriate test statistic is $Z = -14$.
 
-To complete our analysis, we need to determine the critical region and calculate the $p$-value for this test. For a one-sided test at the 1% significance level, the critical region is $Z < -2.32$. Since our observed test statistic of $Z = -14$ falls well within this rejection region, we reject the null hypothesis.
+To complete our analysis, we need to determine the critical region and calculate the $p$-value for this test. For a one-sided test at the 1% significance level, the critical region is $Z < -2.33$. Since our observed test statistic of $Z = -14$ falls well within this rejection region, we reject the null hypothesis.
 
 This procedure can be implemented in `R` in the `prop.test` function.
 ```{r}
 #| echo: true
+#| tbl-cap: "One-sided test of p = 0.95, 45 of 75 patients satisfied."
 prop.test(45, 75, 0.95, alternative = "less") %>% fmt_prop_test()
 ```
 The $p$-value is less than $2.2 \times 10^{-16}$, which is essentially zero. This extremely small $p$-value provides overwhelming statistical evidence against Biogen's 95% claim.
@@ -338,7 +354,7 @@ The $p$-value is less than $2.2 \times 10^{-16}$, which is essentially zero. Thi
 
 ::: {#exm-Pfizer}
 #### Pfizer
-Pfizer introduced Viagra in early 1998. During $1998$, of the $6$ million Viagra users, $77$ died from coronary problems such as heart attacks. Pfizer claimed that this rate is no more than the general population. Suppose that, among $1{,}500{,}000$ comparable men who were not on Viagra, $11$ died of coronary problems during the same length of time as the $77$ Viagra users who died in $1998$ (illustrative numbers, the comparison is observational). The question is whether the drug is safe. Let's calculate the confidence interval. A 95% confidence interval for a difference in proportions $p_1 - p_2$ is
+Pfizer introduced Viagra in early 1998. By mid-November $1998$ more than $6$ million prescriptions had been filled, and the FDA had reports of $77$ users who died from coronary problems such as heart attacks ([FDA summary](https://webarchive.library.unt.edu/eot2008/20090117042926/http://www.fda.gov/cder/consumerinfo/viagra/safety3.htm)). We count each prescription as one user. Many men filled more than one, so this understates the rate per user. Pfizer claimed that this rate is no more than the general population. Suppose that, among $1{,}500{,}000$ comparable men who were not on Viagra, $11$ died of coronary problems during the same length of time as the $77$ Viagra users who died in $1998$ (illustrative numbers, the comparison is observational). The question is whether the drug is safe. Let's calculate the confidence interval. A 95% confidence interval for a difference in proportions $p_1 - p_2$ is
 $$
 ( \hat{p}_1 - \hat{p}_2 ) \pm 1.96 
 \sqrt{ \frac{ \hat{p}_1 ( 1 - \hat{p}_1 ) }{ n_1 }  + 
@@ -352,36 +368,48 @@ Since this confidence interval does not contain zero, we have evidence that the 
 
 ```{r}
 #| echo: true
-prop.test(x = c(77, 11), n = c(6000000, 1500000), alternative = "greater", conf.level = .95) %>%
+#| tbl-cap: "One-sided test of equal death rates, Viagra users against other men."
+prop.test(x = c(77, 11), n = c(6000000, 1500000), alternative = "greater",
+  conf.level = .95) %>%
   fmt_prop_test()
 ```
 
-The $p$-value for the Null is 0.052. This $p$-value is greater than 0.01, so we cannot reject the null hypothesis. These two conclusions are not contradictory: the evidence is borderline, significant at the 5% two-sided level of the interval but not at the stricter 1% one-sided level of the test.
+The $p$-value for the Null is 0.052. This $p$-value is greater than 0.01, so we cannot reject the null hypothesis. The evidence is borderline: the interval just excludes zero, while the test, which uses the pooled standard error and a continuity correction, does not reject even at the 5% level.
 :::
 
 
 ::: {#exm-Rayleigh}
 ### Lord Rayleigh's Argon Discovery
-Lord Rayleigh won the Nobel Prize for discovery of Argon. This discovery occurred when he noticed a small discrepancy between two sets of measurements on nitrogen gas that he had extracted from the air and one he had made in the lab.
+Lord Rayleigh won the Nobel Prize for discovery of Argon. This discovery occurred when he noticed a small discrepancy between two sets of measurements on nitrogen gas, one that he had extracted from the air and one that he had made in the lab.
 
-First, he removed all oxygen from a sample of air. He measured the density of the remaining gas in a fixed volume at constant temperature and pressure. Second, he prepared the same volume of pure nitrogen by the chemical decomposition of nitrous oxide (N$_2$O) and nitric oxide (NO). Here are the results. Table on the left shows the measurements. Boxplot on the right shows the distribution of the measurements.
+First, he removed all oxygen from a sample of air. He measured the density of the remaining gas in a fixed volume at constant temperature and pressure. Second, he prepared the same volume of pure nitrogen by the chemical decomposition of nitric oxide (NO), nitrous oxide (N$_2$O) and ammonium nitrite. Here are the results [@rayleigh1894density]. The table shows the measurements and @fig-argon their distribution.
+
+:::: {layout-ncol=2 layout-valign="top"}
 
 ```{r}
-#| layout-ncol: 2
-#| fig-width: 2.6
-#| fig-height: 2.25
 air <- c(2.31017, 2.30986, 2.31010, 2.31001, 2.31024, 2.31010, 2.31028, NA) # Missing data point
 decomp <- c(2.30143, 2.29890, 2.29816, 2.30182, 2.29869, 2.29940, 2.29849, 2.29889)
 d <- data.frame("Air" = air, "Chemical Decomposition" = decomp, check.names = FALSE)
-knitr::kable(d, booktabs = TRUE, digits = 5)
-boxplot(d, col = c("red", "green"), names = c("Air", "Chemical decomposition"), ylab = "Gas density")
+d[] <- lapply(d, function(x) ifelse(is.na(x), "", sprintf("%.5f", x)))
+knitr::kable(d, booktabs = TRUE, align = "r")
 ```
+
+```{r}
+#| label: fig-argon
+#| fig-width: 2.6
+#| fig-height: 2.25
+#| fig-cap: "Nitrogen density measurements from air (filled circles) and from chemical decomposition (open circles): weight in grams of the gas that fills the same globe."
+stripchart(list(air, decomp), vertical = TRUE, method = "jitter", pch = c(16, 1), group.names = c("Air", "Chemical"), ylab = "Weight of the gas (g)", xlim = c(0.5, 2.5))
+```
+
+::::
+
 Although the averages are very close 2.31 vs 2.30, the small standard deviations ($1.43 \times 10^{-4}$ and $1.38 \times 10^{-3}$) suggest that the measurements are very precise. 
 ```{r argon-code, echo=-1}
 # \ echo: true
 print(t.test(air, decomp, var.equal = T), digits = 6)
 ```
-The $t$-test confirms that with the $t$-statistic of 20, the difference is statistically significant. It is a 20-sigma event and we've found Argon!
+The $t$-test confirms that with the $t$-statistic of 20 on 13 degrees of freedom, the difference is statistically significant. The $p$-value is $3.3 \times 10^{-11}$, that of a 6.6-sigma event under a normal distribution, and we've found Argon! The two standard deviations differ by a factor of ten, but Welch's test, which does not assume equal variances, leads to the same conclusion ($t = 21.7$ on 7.2 degrees of freedom, $p$-value $8.4 \times 10^{-8}$).
 :::
 
 
@@ -389,22 +417,22 @@ The $t$-test confirms that with the $t$-statistic of 20, the difference is stati
 
 ::: {#exm-simcity}
 ### SimCity
-In the gaming industry, A/B testing is central to optimizing revenue. Electronic Arts is a company that makes video games. SimCity 5, one of EA's most popular video games, sold 1.1 million copies in the first two weeks of its launch. 50% of sales were digital downloads.
+In the gaming industry, A/B testing is central to optimizing revenue. Electronic Arts is a company that makes video games. SimCity 5, one of EA's most popular video games, sold [1.1 million copies in the first two weeks of its launch](https://www.gamespot.com/news/simcity-sells-11-million-in-two-weeks-6405505) in March 2013. About half of the sales were digital downloads.
 
 As EA prepared to release the new version of SimCity, they released a promotional offer to drive more game pre-orders. The offer was displayed as a banner across the top of the pre-order page, front and center for shoppers. But according to the team, the promotion was not driving the increase in pre-orders they had expected.
 
 They decided to test some other options to see what design or layout would drive more revenue.
 
-::: {#fig-simcity layout-ncol=2}
+::: {#fig-simcity layout-ncol=2 layout-valign="top"}
 
-![Original](fig/simcity_original.jpg){width="87%"}
+![Original](fig/simcity_original.jpg){width="97%" fig-alt="SimCity pre-order page with a banner offering 20 dollars off the next purchase above the two editions on sale"}
 
-![Variation](fig/simcity_variation.jpg){width="100%"}
+![Variation](fig/simcity_variation.jpg){width="97%" fig-alt="The same SimCity page without the promotional banner, with the two editions and their prices at the top"}
 
-SimCity banner
+The SimCity pre-order page, with the promotional banner (original) and without it (variation).
 :::
 
-One variation removed the promotional offer from the page altogether. The test led to some very surprising results: The variation with no offer messaging whatsoever drove 43.4% more purchases. Data revealed that customers preferred a direct purchase path, indicating that additional incentives were unnecessary.
+One variation removed the promotional offer from the page altogether. The test led to some very surprising results: The variation with no offer messaging whatsoever [increased the revenue from pre-orders by 43.4%](https://www.casestudies.com/company/optimizely/case-study/removing-promotional-offer-increases-simcity-pre-order-revenue-by-434). Data revealed that customers preferred a direct purchase path, indicating that additional incentives were unnecessary.
 
 Most people believe that direct promotions drive purchases, but for EA, this turned out not to be true in this test. Testing gave them the information needed to maximize revenue in a way that would not have been otherwise possible.
 
@@ -428,7 +456,7 @@ abtestfunc <- function(ad1, ad2) {
 }
 abtestfunc(site1, site2)
 ```
-The pink background sells to 10 more visitors in 100, with a 95% confidence interval of 4.2 to 15.8 points, and $z = 3.40$ (two-sided $p$-value 0.0007), so the purchase rate of the pink background is significantly higher. A common shortcut compares the two separate intervals, here the 80% intervals [37, 43] for pink and [28, 32] for black, and calls the difference significant when they do not overlap. That is not a test of the difference: two intervals can overlap while the difference is significant, and the level of the separate intervals says nothing about the level of the comparison.
+The pink background sells to 10 more visitors in 100, with a 95% confidence interval of 4.2 to 15.8 points, and $z = 3.40$ (two-sided $p$-value 0.0007), so the purchase rate of the pink background is significantly higher. A common shortcut compares the two separate intervals, here the 80% intervals [37, 43] for pink and [27, 33] for black, and calls the difference significant when they do not overlap. That is not a test of the difference: two intervals can overlap while the difference is significant, and the level of the separate intervals is not the level of the comparison.
 :::
 
 
@@ -450,32 +478,35 @@ $$
 \hat p_e\overset{\cdot}{\sim} N(p_e, 0.208/34),~~~ \hat p_c\overset{\cdot}{\sim} N(p_c, 0.188/16),
 $$
 and replace $p_e$ and $p_c$ by their estimates 0.294 and 0.25 to plot the estimated sampling distributions.
-Now, instead of comparing proportions (numbers), we can compare their distributions and thus quantify uncertainties. If we plot density functions of those two Normal variables, we can see that although means are different, there is a large overlap of the two density functions.
-```{r, echo=-1}
-par(mar = c(4, 4, 0.1, 0.1), bty = "n")
-p <- seq(0.0, 0.6, length.out = 200)
-plot(p, dnorm(p, 0.25, sqrt(0.188 / 16)), col = 2, type = "l", lwd = 3, ylab = "Density", ylim = c(0, 5))
-lines(p, dnorm(p, 0.294, sqrt(0.208 / 34)), col = 3, lwd = 3, lty = 2)
-legend("topright", c("control", "experiment"), col = c(2, 3), lwd = 3, lty = c(1, 2), bty = "n")
-```
-
-The amount of overlap is the measure of how certain we are that $p_e$ and $p_c$ are different. Large overlap means we are not very certain if proportions are truly different. For example, both $p_e$ and $p_c$ have a high probability of being between 0.2 and 0.4. We can use properties of normal distribution to say specifically what is the amount of this overlap by calculating the corresponding 95% confidence interval of the difference between the proportions. Note that the difference of two Normal random variables is another Normal
-$$
-\hat p_e - \hat p_c \overset{\cdot}{\sim} N(p_e - p_c, 0.208/34 + 0.188/16) = N(p_e - p_c, 0.0177)
-$$ 
-Now we can calculate the 95% confidence interval for $p_e - p_c$ centered at the estimate 0.044, again using properties of Normal
+Now, instead of comparing proportions (numbers), we can compare their distributions and thus quantify uncertainties. If we plot density functions of those two Normal variables (@fig-yawn-densities), we can see that although means are different, there is a large overlap of the two density functions.
 ```{r}
 #| echo: true
-0.044 + c(-1.96, 1.96) * sqrt(0.0177)
+#| label: fig-yawn-densities
+#| fig-cap: "Estimated sampling distributions of the proportion of yawners in the control group (solid) and the experimental group (dashed)."
+p <- seq(0.0, 0.6, length.out = 200)
+plot(p, dnorm(p, 0.25, sqrt(0.188 / 16)), type = "l", lwd = 2,
+  xlab = "Proportion of yawners", ylab = "Density", ylim = c(0, 5.5))
+lines(p, dnorm(p, 0.294, sqrt(0.208 / 34)), col = 2, lwd = 2, lty = 2)
+legend("topright", c("control", "experiment"), col = 1:2, lwd = 2, lty = 1:2)
 ```
-The interval is wide and most importantly, it does contain 0. Thus, we cannot say for sure that the proportions are different. They might just appear to be different due to chance (sampling error). The data are consistent with any true difference between -0.22 and 0.30.
+
+The overlap gives a first impression of how certain we are that $p_e$ and $p_c$ are different, not a test. Large overlap means we are not very certain if proportions are truly different. For example, under the plotted distributions $\hat p_e$ falls between 0.2 and 0.4 with probability 0.80 and $\hat p_c$ with probability 0.59. To test the difference, we use properties of the normal distribution and calculate the 95% confidence interval of the difference between the proportions. Note that the difference of two Normal random variables is another Normal
+$$
+\hat p_e - \hat p_c \overset{\cdot}{\sim} N(p_e - p_c, 0.208/34 + 0.188/16) = N(p_e - p_c, 0.0179)
+$$ 
+Now we can calculate the 95% confidence interval for $p_e - p_c$ centered at the estimate 0.044, again using properties of Normal:
+```{r}
+#| echo: true
+0.044 + c(-1.96, 1.96) * sqrt(0.0179)
+```
+The interval is wide and most importantly, it does contain 0. Thus, we cannot say for sure that the proportions are different. They might just appear to be different due to chance (sampling error). The data are consistent with any true difference between -0.22 and 0.31.
 
 Thus, statistical analysis does not confirm the conclusion made by the show hosts and indicates that there is little evidence that the proportion of yawners is different between the control and experimental groups.
 :::
 
 ::: {#exm-google}
 ### Search Algorithm
-For tech giants, even small improvements in metrics can lead to massive gains. Let's look at another (hypothetical) example and test effectiveness of Google's new search algorithm. We measure effectiveness by the number of users who clicked on one of the search results. As users send the search requests, they will be randomly processed with Algo 1 or Algo 2. We wait until 2500 search requests were processed by each of the algorithms and calculate the following table based on how often people clicked through
+For tech giants, even small improvements in metrics can lead to massive gains. Let's look at another (hypothetical) example and test effectiveness of Google's new search algorithm. We measure effectiveness by the number of users who clicked on one of the search results. As users send the search requests, they will be randomly processed with Algo 1 or Algo 2. We wait until 2500 search requests were processed by each of the algorithms and calculate the following table based on how often people clicked through:
 
 |                | Algo1 | Algo2 |
 |----------------|:-----:|:-----:|
@@ -483,7 +514,7 @@ For tech giants, even small improvements in metrics can lead to massive gains. L
 | failure        |  745  |  672  |
 | total          |  2500 |  2500 |
 
-  : Google Search Algorithm
+  : Clicks on a search result for two algorithms, 2500 requests each.
 
 
 The probability of success is estimated to be $\hat{p}_1 = 1755/2500 = 0.702$ for the current algorithm and $\hat{p}_2 = 1828/2500 = 0.731$ for the new algorithm. We can calculate the 95% confidence interval for both estimated proportions.
@@ -494,7 +525,8 @@ p1 <- 1755 / 2500
 p2 <- 1828 / 2500
 Algo1 <- round(p1 + c(-1.96, 1.96) * sqrt(p1 * (1 - p1) / 2500), 3)
 Algo2 <- round(p2 + c(-1.96, 1.96) * sqrt(p2 * (1 - p2) / 2500), 3)
-kable(rbind(Algo1, Algo2), col.names = c("Lower", "Upper"), caption = "95% Confidence Interval for the Proportions")
+kable(rbind(Algo1, Algo2), digits = 3, col.names = c("Lower", "Upper"),
+  caption = "95% Confidence Interval for the Proportions")
 ```
 The intervals slightly overlap, but as @exm-simcity showed, the overlap of two separate intervals is not a test of the difference. The right tool is a confidence interval for the difference of the proportions. Since $\hat p_1$ and $\hat p_2$ are approximately normal, so is their difference
 $$
@@ -508,7 +540,7 @@ print(ci_diff, digits = 5)
 ```
 The confidence interval for the difference is (`r round(ci_diff[1], 3)`, `r round(ci_diff[2], 3)`), which does not contain 0, and thus we can say that we are confident that algorithms are different!
 
-More generally, if the number of observations in two groups are different, say $n_1$ and $n_2$ then the 
+More generally, if the numbers of observations in the two groups are different, say $n_1$ and $n_2$, then the standard error of the difference in means is
 $$
 s_{ \bar{X}_1 - \bar{X}_2 } = \sqrt{ \frac{ s^2_1 }{n_1} + \frac{ s^2_2 }{n_2} }
 $$ 
@@ -523,13 +555,13 @@ $$
 ## Challenges in A/B Testing
 
 ### Multiple Testing {#sec-multiple-testing}
-Consider this simple multiple-testing scenario. If we want to test 1000 hypotheses and we test each hypothesis one-by-one, say the ground truth is that only 10% (100) of those hypotheses have a real effect (the null is false). Using $\alpha=0.05$ rule, we assume that out of 900 true nulls $0.05 \cdot 900 = 45$ will show up as positive (false positives). Now we run our one-by-one hypothesis tests (with power 0.8), and our procedure correctly identified 80 out of 100 true positives and incorrectly identified 45 false positives and 20 false negatives. Now, among 125 hypotheses identified as positives, 45 in fact are not! Another way to look at it is to calculate the probability of at least one false positive $P(\mbox{at least one false positive}) = 1 - (1-0.05)^{1000} \approx 1$ for independent tests when all nulls are true. We are almost guaranteed to see at least one false positive.
+Consider this simple multiple-testing scenario. If we want to test 1000 hypotheses and we test each hypothesis one-by-one, say the ground truth is that only 10% (100) of those hypotheses have a real effect (the null is false). Using $\alpha=0.05$ rule, we assume that out of 900 true nulls $0.05 \cdot 900 = 45$ will show up as positive (false positives). Now we run our one-by-one hypothesis tests (with power 0.8, the probability of rejecting a false null), and our procedure correctly identified 80 out of 100 true positives and incorrectly identified 45 false positives and 20 false negatives. Now, among 125 hypotheses identified as positives, 45 in fact are not! Another way to look at it is to calculate the probability of at least one false positive $P(\mbox{at least one false positive}) = 1 - (1-0.05)^{1000} \approx 1$ for independent tests when all nulls are true. We are almost guaranteed to see at least one false positive.
 ```{r}
 #| label: fig-fwer
-#| fig-cap: Probability of At Least 1 False Positive.
+#| fig-cap: "Probability of at least one false positive, $1-(1-0.05)^m$, as the number $m$ of independent tests at the 5% level grows."
 plot(1:100, 1 - (1 - 0.05)^{
   1:100
-}, type = "l", ylab = "P(at least one false positive)", xlab = "Number of Tests", col = "red", lwd = 2)
+}, type = "l", ylab = "P(at least one false positive)", xlab = "Number of tests", lwd = 2)
 ```
 
 One way to deal with the problem is to lower the cut-off to $\alpha/m$. This approach is called the Bonferroni correction. For the case of 1000 hypotheses, we set $\alpha = 0.00005$. However, this conservative approach will lead to many false negatives. If all 1000 null hypotheses are true and the tests are independent, the probability of at least one false positive is then $1 - (1-0.00005)^{1000} = 0.049$.
@@ -554,7 +586,8 @@ As an example, @garcia-arenzana2014calorie tested associations of 25 dietary var
 ```{r cancer-diad}
 #| tbl-cap: Dietary variables and mammographic density, first seven of 25 tests by rank
 d <- read.csv("data/cancer-diet.csv")
-knitr::kable(d[1:7, ], booktabs = TRUE, digits = 3)
+knitr::kable(d[1:7, ], booktabs = TRUE, digits = 3,
+             col.names = c("Label", "$p$-value", "Rank", "Critical value"))
 ```
 
 If we choose $Q = 0.25$, then $k=6$ (Nuts) is our cut-off rank, because its $p$-value $0.06$ equals $(6/25) \cdot 0.25$. Thus we reject $H_0$ for the first six tests. Note that the traditional hypothesis testing procedure controls the Type I error rate of each single test, while the FDR-based procedure controls the expected proportion of false discoveries among the discoveries and has more power than the Bonferroni correction.
@@ -573,15 +606,15 @@ Washington documented his experiments in his agricultural diaries. He recorded p
 
 Washington's experiments yielded valuable insights into sustainable agricultural practices. He discovered that crop rotation and fertilization improved soil health and increased crop yields over time. He abandoned tobacco as his primary crop and shifted towards wheat, which was less soil-depleting and offered a more stable income source.
 
-The historic trades staff at [Mount Vernon](https://www.mountvernon.org/george-washington/farming/re-creating-a-washington-farming-experiment/) have recreated Washington's experiment at the Pioneer Farm, using the same plot layout, crops, and fertilization methods described in his diaries. This allows visitors to learn about his innovative farming techniques and their impact on the land. @fig-gw shows the plot layout at the Pioneer Farm.
+The historic trades staff at [Mount Vernon](https://www.mountvernon.org/george-washington/farming/re-creating-a-washington-farming-experiment/) have recreated Washington's experiment at the Pioneer Farm, using the same plot layout, crops, and fertilization methods described in his diaries. This allows visitors to learn about his innovative farming techniques and their impact on the land. @fig-gw shows a wooden box with numbered compartments at the Pioneer Farm.
 
-![Plot layout at Mount Vernon's Pioneer Farm.](fig/mv.jpeg){#fig-gw width="70%"}
+![A wooden box with numbered compartments at Mount Vernon's Pioneer Farm.](fig/mv.jpeg){#fig-gw width="70%"}
 
 Later, in the 1920s and 1930s, Ronald Fisher (1890--1962) developed the theory of experimental design [@fisher1935design] which allowed for controlled experiments, known as randomized controlled trials (RCT). Fisher's work laid the foundation for modern experimental design and analysis, providing a rigorous statistical framework for conducting randomized controlled trials. His contributions to experimental design and ANOVA established the importance of randomized trials in research. He emphasized the importance of randomization and control groups in experimental design, recognizing their central role in establishing causal relationships.
 
 ### The Question of Causation
 
-Randomized controlled trials (RCTs) and field experiments are widely considered the gold standard for establishing causation because they allow researchers to isolate the effect of a specific intervention or treatment from other confounding factors. The importance of distinguishing causation from correlation is not merely academic: it lies at the heart of rational decision-making. As Newcomb's problem illustrates (@exm-newcomb), even the definition of "rational choice" becomes contentious when the causal structure between decisions and outcomes is unclear. Randomization makes treatment assignment independent of potential outcomes. The main principle of RCTs and field experiments is randomization, which ensures that the treatment and control groups are similar in all respects except for the treatment. This allows researchers to attribute differences in outcomes beyond chance variation to the treatment, rather than to other factors.
+Randomized controlled trials (RCTs) and field experiments are widely considered the gold standard for establishing causation because they allow researchers to isolate the effect of a specific intervention or treatment from other confounding factors. The importance of distinguishing causation from correlation is not merely academic: it lies at the heart of rational decision-making. As Newcomb's problem illustrates (@exm-newcomb), even the definition of "rational choice" becomes contentious when the causal structure between decisions and outcomes is unclear. Randomization makes treatment assignment independent of potential outcomes. The main principle of RCTs and field experiments is randomization, which makes the treatment and control groups similar on average in all respects except for the treatment. This allows researchers to attribute differences in outcomes beyond chance variation to the treatment, rather than to other factors.
 
 Randomization helps to control for confounding variables, which are factors that are associated with both the treatment and the outcome variable. By randomly assigning participants to groups, confounding variables are balanced between the groups in expectation. The control group serves as a baseline for comparison. It is a group that is not exposed to the treatment or intervention being studied. By comparing the outcomes of the treatment group and the control group, researchers can isolate the effect of the treatment. Differences in outcomes larger than chance variation can be attributed to the treatment.
 
@@ -591,7 +624,7 @@ The modern randomized controlled trial (RCT) in medicine is most often attribute
 
 Randomized trials and observational studies are two distinct approaches to gathering and analyzing data in research studies. Their key differences are:
 
-:::: {layout-ncol="2"}
+:::: {.stack-in-pdf layout-ncol="2"}
 
 :::: {.column}
 #### Randomized Trials
@@ -626,12 +659,14 @@ Ultimately, both randomized trials and observational data play important roles i
 
 @enikolopov2013field show how a field experiment can be used to estimate electoral fraud in Russian parliamentary elections held on December 4, 2011. They randomly assigned independent observers to 156 of 3,164 polling stations in the city of Moscow. The observers were trained by the nongovernmental organization Citizen Observer. The authors compared the vote shares of the incumbent United Russia party at polling stations with and without observers. They found that the presence of observers decreased the reported vote share of United Russia by almost 11 percentage points. This suggests that the extent of the fraud was sufficient to have changed the outcome of the elections.
 
+@fig-russianfraud and @fig-russianfraud2 show the results of the experiments and plot the distributions of the vote shares. The first plot compares the share of the ruling United Russia party at the polling stations without observers and with observers. On average, United Russia vote share is decreased by 11 percentage points when observers were present. While "adding" votes for UR, the results indicate that all other parties were hurt by electoral fraud. The Liberal Democratic Party of Russia (LDPR) was hurt the least in percentage points and is believed to be the most loyal to the ruling party.
+
 ```{r}
 #| label: fig-russianfraud
-#| fig-cap: "Density comparison of the share of votes received by different parties and the share of those eligible voters who actually voted (turnout)."
-#| layout-nrow: 3
-#| fig-width: 2.6
-#| fig-height: 1.8
+#| fig-cap: "Densities of party vote shares and of turnout across polling stations with observers (solid) and without (dashed)."
+#| layout-ncol: 3
+#| fig-width: 1.8
+#| fig-height: 1.6
 #| fig-subcap:
 #|  - "United Russia Share"
 #|  - "Turnout Share"
@@ -641,72 +676,40 @@ Ultimately, both randomized trials and observational data play important roles i
 #|  - "Communists Share"
 d <- read.csv("data/PNAS_data_2011.csv")
 
-d %>% ggplot(aes(x = er_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
-d %>% ggplot(aes(x = turnout_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
-d %>% ggplot(aes(x = apple_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
-d %>% ggplot(aes(x = sr_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
-d %>% ggplot(aes(x = ldpr_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
-d %>% ggplot(aes(x = com_share, fill = as.factor(all_observers))) +
-  geom_density(alpha = 0.6, color = "#e9ecef") +
-  labs(fill = "Observers") +
-  xlab(NULL) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), labels = c("Without", "With")) +
-  theme_gray(base_size = 8) +
-  theme(legend.position = "bottom")
+obs_density <- function(share, xname) {
+  ggplot(d, aes(x = {{ share }}, linetype = factor(all_observers), colour = factor(all_observers))) +
+    geom_line(stat = "density", linewidth = 0.7) +
+    scale_linetype_manual(values = c("22", "solid"), labels = c("Without observers", "With observers")) +
+    scale_colour_manual(values = c("grey50", "black"), labels = c("Without observers", "With observers")) +
+    labs(x = xname, y = "Density") +
+    theme(legend.position = "none")
+}
+obs_density(er_share, "Share of votes")
+obs_density(turnout_share, "Turnout")
+obs_density(apple_share, "Share of votes")
+obs_density(sr_share, "Share of votes")
+obs_density(ldpr_share, "Share of votes")
+obs_density(com_share, "Share of votes")
 ```
 
 ```{r}
 #| label: fig-russianfraud2
-#| fig-cap: "Bar plot comparison of the share of votes received by different parties and the share of those eligible voters who actually voted (turnout). Bars show means with 99% confidence intervals."
+#| fig-cap: "Mean vote share of each party and mean turnout, with 99% confidence intervals, at polling stations without observers (open circles) and with observers (filled circles)."
 #| fig-width: 5.5
-#| fig-height: 4.2
+#| fig-height: 2.6
 dl <- d %>% dplyr::select(ends_with("_share"), all_observers, uik)
 dl <- dl %>% pivot_longer(cols = c(er_share, apple_share, turnout_share, sr_share, ldpr_share, com_share), names_to = "party", values_to = "share")
 df2 <- dl %>%
   group_by(party, all_observers) %>%
   dplyr::summarise(mu = mean(share), sd = sd(share) / sqrt(dplyr::n()))
-ggplot(df2, aes(x = party, y = mu, fill = as.factor(all_observers))) +
-  geom_bar(stat = "identity", color = "#e9ecef", position = position_dodge()) +
-  geom_errorbar(aes(ymin = mu - 2.58 * sd, ymax = mu + 2.58 * sd), width = .2, position = position_dodge(.9)) +
-  scale_fill_manual(values = c("#69b3a2", "#404080"), name = "", labels = c("Control group", "Treatment group")) +
-  scale_x_discrete(labels = c("Yabloko", "Communist", "United Russia", "LDPR", "Just Russia", "Turnout")) +
-  ylab("Mean Share") +
-  xlab(NULL) +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-  theme(legend.position = "right", legend.margin = margin(r = -5), plot.margin = margin(5.5, 20, 5.5, 5.5))
+ggplot(df2, aes(x = mu, y = party, shape = factor(all_observers))) +
+  geom_errorbar(aes(xmin = mu - 2.58 * sd, xmax = mu + 2.58 * sd), width = 0.3, orientation = "y", position = position_dodge(0.6)) +
+  geom_point(size = 1.8, position = position_dodge(0.6)) +
+  scale_shape_manual(values = c(1, 16), labels = c("Without observers", "With observers")) +
+  scale_y_discrete(labels = c("Yabloko", "Communist", "United Russia", "LDPR", "Just Russia", "Turnout")) +
+  labs(x = "Mean share", y = NULL) +
+  theme(legend.position = "top")
 ```
-
-[@fig-russianfraud; @fig-russianfraud2] show the results of the experiments and plot the distributions of the vote shares. The first plot compares the share of the ruling United Russia party at the polling stations without observers (treatment = 0) and with observers (treatment = 1). On average, United Russia vote share is decreased by 11 percentage points when observers were present. The calculations made by @enikolopov2013field showed that this amount of manipulation was enough to preserve the majority of United Russia in the parliament; it would have lost it without manipulations. While "adding" votes for UR, the results indicate that all other parties were hurt by electoral fraud. The Liberal Democratic Party of Russia (LDPR) was hurt the least and is believed to be the most loyal to the ruling party.
 ::::
 
 ::: {#exm-pollution}
@@ -729,15 +732,15 @@ In the control group, auditors were paid by the plants they audited. This create
 
 Backchecks are follow-up visits conducted by independent technical agencies to verify the accuracy of pollution readings reported by third-party auditors. They serve as a quality control mechanism to monitor whether auditors are truthfully reporting actual pollution levels or manipulating data to show false compliance with regulatory standards.
 
-@fig-spm (copied from the original paper) displays the distribution of Suspended Particulate Matter (SPM) concentrations measured in boiler-stack samples during the midline survey. Left plot presents the distributions of readings from both audits and backchecks at control plants, while right plot presents the corresponding distributions for treatment plants. A vertical line indicates the regulatory maximum concentration limit of 150 mg/N m3 for SPM, with the region between 75% and 100% of this limit highlighted in gray shading.
+@fig-spm (redrawn from the original paper) displays the distribution of Suspended Particulate Matter (SPM) concentrations measured in boiler-stack samples during the midline survey. Left plot presents the distributions of readings from both audits and backchecks at control plants, while right plot presents the corresponding distributions for treatment plants. A vertical line indicates the regulatory maximum concentration limit of 150 mg/Nm$^3$ for SPM, with the region between 75% and 100% of this limit highlighted in gray shading.
 
 ::: {#fig-spm layout-ncol=2}
 
-![Control plants](fig/control-plants.jpg)
+![Control plants](fig/diagrams/05-ab-spm-control.png){fig-alt="Histograms of pollution readings at control plants: audit readings bunch just below the limit, backcheck readings spread widely"}
 
-![Treatment plants](fig/treatment-plants.jpg)
+![Treatment plants](fig/diagrams/05-ab-spm-treatment.png){fig-alt="Histograms of pollution readings at treatment plants: audit readings still peak just below the limit but spread more widely than at control plants, backcheck readings spread widely"}
 
-Distribution of Suspended Particulate Matter. Source: @duflo2013truthtelling.
+Readings of suspended particulate matter, in mg/Nm$^3$, from audits (upper panels) and backchecks (lower panels). Mass is the share of readings between 75% and 100% of the limit. Source: @duflo2013truthtelling.
 :::
 
 This figure clearly demonstrates how the RCT revealed systematic misreporting in the status quo audit system and how the treatment intervention improved reporting accuracy. The stark difference between audit reports and backcheck readings in the control group (@fig-spm, left) provides visual evidence of corruption that would have been difficult to establish through observational methods alone.
@@ -765,9 +768,9 @@ In a split-plot design, the experimental units are nested:
 
 This design is a compromise. By restricting randomization of the main factor to larger blocks, we sacrifice some precision in estimating the main effect of Factor A (irrigation). However, we gain higher precision in estimating the effect of Factor B (fertilizer) and the interaction between A and B, because comparisons between fertilizers are made within the same whole plot, holding the irrigation method constant.
 
-![Split-plot design](fig/split-plot-gpt.png){width="70%"}
+![A split-plot design: irrigation (flood or drip) is randomized to whole plots, fertilizer (X or Y) to the subplots within each.](fig/diagrams/05-ab-split-plot.png){width="80%" fig-alt="Four large plots in a row, irrigated by flood, drip, drip and flood, each split into two subplots with fertilizers X and Y in random order; the plots with drip irrigation are shaded"}
 
-This hierarchical structure is not limited to agriculture. In modern industrial and medical experiments, we often see similar structures. For instance, in a hospital trial, a new sanitation protocol (Factor A) might be applied to entire hospital wings (Whole Plots) because it's hard to have different protocols for adjacent rooms, while individual patients within those wings (Subplots) might be randomized to receive different medications (Factor B). Understanding these constraints is needed to ensure that the statistical analysis accounts for the correlations among subplots within the same whole plot; ignoring this nesting leads to underestimated standard errors and overconfident conclusions.
+This hierarchical structure is not limited to agriculture. In modern industrial and medical experiments, we often see similar structures. For instance, in a hospital trial, a new sanitation protocol (Factor A) might be applied to entire hospital wings (Whole Plots) because it's hard to have different protocols for adjacent rooms, while individual patients within those wings (Subplots) might be randomized to receive different medications (Factor B). Understanding these constraints is needed to ensure that the statistical analysis accounts for the correlations among subplots within the same whole plot; ignoring this nesting leads to underestimated standard errors and overconfident conclusions for the whole-plot factor.
 
 ### Digital Experimentation (A/B Testing)
 

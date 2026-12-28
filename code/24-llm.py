@@ -25,13 +25,13 @@ sorted_letter_counts = sorted(letter_counts.items(), key=lambda x: x[1], reverse
 
 # [plot-letter-frequencies]
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 sorted_letter_counts = sorted_letter_counts[:26];  # Limit to top 26 letters
 letters, counts = zip(*sorted_letter_counts);
-plt.bar(letters, counts, color='skyblue')
-plt.xlabel('Letters')
-plt.ylabel('Frequency')
+plt.bar(letters, counts, color='0.45')
+plt.xlabel('Letter')
+plt.ylabel('Count')
 plt.xticks(rotation=0);
-plt.tight_layout()
 plt.show()
 
 # [generate-random-letters]
@@ -63,12 +63,11 @@ bigram_matrix = np.zeros((26, 26))
 for (a, b), count in sorted_bigram_counts:
     bigram_matrix[ord(a) - ord('a'), ord(b) - ord('a')] = count
 
-sns.heatmap(bigram_matrix, cmap='Blues')
+sns.heatmap(bigram_matrix, cmap='Greys')
 plt.xlabel('Second Letter')
 plt.ylabel('First Letter')
-plt.xticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=8);
-plt.yticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=8);
-plt.tight_layout()
+plt.xticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=6.5);
+plt.yticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=6.5);
 
 # ---- Pretraining and Generation: One Token at a Time -----------------------
 
@@ -119,11 +118,13 @@ indices = list(range(len(suggestions)))
 words = [s[0] for s in suggestions]
 probabilities = [s[1] for s in suggestions]
 # Plotting the next word suggestions with their log probabilities
-plt.plot(indices, np.log10(probabilities), marker='o', linestyle='-', color='skyblue')
+plt.style.use("code/book.mplstyle")
+plt.figure(figsize=(5.5, 2.6))
+plt.plot(indices, np.log10(probabilities), marker='o', color='0.35', markerfacecolor='black', markeredgecolor='black', linestyle='-', linewidth=1)
 plt.xticks(indices, words, rotation=45, ha='right');
-plt.xlabel('Next Word Suggestions')
-plt.ylabel('$\\log_{10}$ Probability')
-plt.tight_layout()
+plt.ylim(-1.8, -0.4)
+plt.xlabel('Next token')
+plt.ylabel('log10 probability')
 plt.show()
 
 # [sampling-step-code]
@@ -189,5 +190,4 @@ ax.set_yscale("log")
 ax.set_xlabel("Year of release")
 ax.set_ylabel("Parameters (billions)")
 ax.set_ylim(0.05, 2000);
-plt.tight_layout()
 plt.show()

@@ -9,7 +9,7 @@ What if we can choose which data to collect *while* the experiment is running? T
 
 ![Sequential experimental design](fig/mermaid/09-rl-sequential-design.png){#fig-rl-loop width=85% fig-alt="A loop in which a decision on the next sample collects data from the system under study, and observing the system feeds the next decision."}
 
-This framework supports a wide range of applications and is implemented through several key algorithms. In this chapter, we will consider the most widely used among them: (i) Multi-Armed Bandits, (ii) Q-Learning, and (iii) Bayesian Optimization. One of the first practical demonstrations of reinforcement learning (then called *trial-and-error learning*) was Claude Shannon's 1950s mechanical mouse *Theseus*, which learned to find its way through a maze [@shannon1952maze].
+This framework supports a wide range of applications and is implemented through several key algorithms. In this chapter, we will consider the most widely used among them: (i) Multi-Armed Bandits, (ii) Q-Learning, (iii) Policy Gradients, and (iv) Bayesian Optimization. One of the first practical demonstrations of reinforcement learning (then called *trial-and-error learning*) was Claude Shannon's 1950s mechanical mouse *Theseus*, which learned to find its way through a maze [@shannon1952maze].
 
 ## Multi-Armed Bandits
 When the number of alternatives is large and the testing budget limited, a different approach to A/B testing, the *multi-armed bandit* (MAB), can be more sample-efficient. MABs allow us to balance *exploration* (trying new things) and *exploitation* (sticking with what works) simultaneously, minimizing *regret* (the difference between our choice and the optimal one). MABs require that the outcome of each experiment is available immediately or with a small delay to decide on the next experiment [@scott2015multiarmed]. When time is of the essence, and there is an opportunity cost associated with delaying the decision, MABs are a better choice than traditional A/B testing.
@@ -58,7 +58,7 @@ $$
 r^{(g)} \leftarrow r^{(g)}/v_{a^*_t}(\theta^{(g)})
 $$
 
-We can demonstrate with a small example. The function below generates samples $\theta^{(g)}$
+We can demonstrate with a small example. The function below generates samples $\theta^{(g)}$.
 ```{r}
 #| echo: true
 bandit <- function(x, n, alpha = 1, beta = 1, ndraws = 5000) {
@@ -81,7 +81,7 @@ prob <- bandit(x, n, ndraws = 6)
 rownames(prob) <- c("1", "2", "3", "4", "5", "6")
 knitr::kable(prob, digits = 2, col.name = c("$\\theta_1$", "$\\theta_2$", "$\\theta_3$"), row.names = T)
 ```
-Now, we calculate the posterior probabilities $w_{at} = P(a \text{ is optimal } \mid y^t)$ for each of the three arms
+Now, we calculate the posterior probabilities $w_{at} = P(a \text{ is optimal } \mid y^t)$ for each of the three arms.
 ```{r, echo=1}
 #| tbl-cap: "Posterior probability that each arm is the best, from six draws."
 wat <- table(factor(max.col(prob), levels = 1:3)) / 6
@@ -95,13 +95,13 @@ knitr::kable(t(regret), digits = 2)
 ```
 We compute the value row by row by subtracting the element in column 3 from the largest element of that row (arm 3 is the champion, because it has the highest chance of being optimal), and dividing by that same column 3 entry. All rows but 1 and 3 are zero. In the first row, the value is $(0.63-0.58)/0.58 = 0.09$, because column 2 is 0.05 larger than column 3. If we keep going down each row, we get a distribution of values that we could plot in a histogram. We can generate one for a larger number of draws (10000), redrawn from the same posteriors rather than continuing the six above.
 ```{r, echo=c(2,3)}
-#| fig-cap: "The histogram of the value remaining in an experiment (regret). The vertical line is the 95th percentile, or the potential value remaining."
+#| fig-cap: "The histogram of the value remaining in an experiment (regret). The dashed vertical line is the 95th percentile, or the potential value remaining."
 #| fig-height: 3
 set.seed(17)
 prob <- bandit(x, n, ndraws = 10000)
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
 hist(regret, breaks = 10, xlab = "Regret", main = "")
-abline(v = quantile(regret, 0.95), col = "red")
+abline(v = quantile(regret, 0.95), lwd = 2, lty = 2)
 ```
 ```{r, echo=1}
 #| tbl-cap: "Posterior probability that each arm is the best, from 10000 draws."
@@ -116,7 +116,7 @@ quantile(regret, 0.95)
 ```
 You interpret this number as "We're still unsure about the CvR for arm 3, but whatever it is, one of the other arms might beat it by as much as 17%."
 
-Google Analytics [@scott2013bandit], for example, "ends the experiment when there's at least a 95% probability that the value remaining in the experiment is less than 1% of the champion's conversion rate. That's a 1% improvement, not a one percentage point improvement. So if the best arm has a conversion rate of 4%, then we end the experiment if the value remaining in the experiment is less than .04 percentage points of CvR."
+The 2013 documentation of Google Analytics [@scott2013bandit], for example, says that it "ends the experiment when there's at least a 95% probability that the value remaining in the experiment is less than 1% of the champion's conversion rate. That's a 1% improvement, not a one percentage point improvement. So if the best arm has a conversion rate of 4%, then we end the experiment if the value remaining in the experiment is less than .04 percentage points of CvR."
 
 Our three-arm experiment is far from that threshold. Its potential value remaining is 17%, well above 1%, so under this rule the experiment would keep running rather than declare arm 3 the winner.
 
@@ -134,7 +134,7 @@ To mitigate the risk of being misled by distinct sub-populations, two methods ca
 $$
 \mathrm{logit} P(\text{click}_a \mid \theta, x) = \beta_{0a} + \beta_a^\top x,
 $$
-where $x$ describes the circumstances or context of the observation. The success probability for selecting arm $a$ under the context $x$ is represented as $P(\text{click}_a \mid \theta, x)$. Each arm $a$ has its own specific coefficient denoted as $\beta_{0a}$ with one arm's coefficient set to zero as a reference point. Additionally, there is another set of coefficients represented as $\beta_a$ that are associated with the contextual data and are learned as part of the model. With one $\beta$ shared by all arms, the difference between the logits of two arms would not depend on $x$, and the ranking of the arms could never change with the context. The value function can then be
+where $x$ describes the circumstances or context of the observation. The success probability for selecting arm $a$ under the context $x$ is represented as $P(\text{click}_a \mid \theta, x)$. Each arm $a$ has its own specific coefficient denoted as $\beta_{0a}$. Additionally, there is another set of coefficients represented as $\beta_a$ that are associated with the contextual data and are learned as part of the model. With one $\beta$ shared by all arms, the difference between the logits of two arms would not depend on $x$, and the ranking of the arms could never change with the context. The value function can then be
 $$
 v_a(\theta, x) = \mathrm{logit}^{-1}(\beta_{0a} + \beta_a^\top x).
 $$
@@ -156,7 +156,7 @@ Set a clear stopping criterion by deciding when to end the experiment based on a
 
 ## Bellman Principle of Optimality
 
-> "An optimum policy has the property that whatever the initial state and initial decision are, the remaining decision sequence must be optimum for the state resulting from the first decision." (Richard Bellman)
+> "An optimal policy has the property that whatever the initial state and initial decision are, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision." (Richard Bellman)
 
 To solve sequential decision problems such as the secretary problem below, we rely on a fundamental concept in dynamic programming.
 
@@ -189,7 +189,7 @@ $$
 P(\text{best of }T\mid x_t=1) = \dfrac{P(\text{best of }T)}{P(x_t=1)} = \dfrac{1/T}{1/t} = \dfrac{t}{T}.
 $$
 So the expected utility of hiring at a record at time $t$ is $\E{u \mid x_t=1, d_t=1} = t/T$, and this is the payoff that appears in the Bellman equation below.
-The $t$th offer is the best seen so far and places no restriction on the relative ranks of the first $t-1$ offers. Therefore,
+That the $t$th offer is the best seen so far places no restriction on the relative ranks of the first $t-1$ offers. Therefore,
 $$
 p(x_t=1,y^{t-1}) = p(x_t=1)p(y^{t-1}) 
 $$
@@ -206,7 +206,7 @@ Once $t/T \ge p^*(x_t=0)$, that is, past the optimal threshold, the maximum is a
 $$
 p^*(x_{t-1}=0) = \frac{t-1}{T} \sum_{\tau=t-1}^{T-1}\dfrac{1}{\tau}.
 $$
-Below the threshold it is optimal to keep looking, the maximum is attained by $p^*(x_t=0)$, and the value stays flat at whatever it reaches at the threshold. The expression above is therefore the value of the fixed policy that starts accepting at $t-1$, which is exactly how it is used next.
+Below the threshold it is optimal to keep looking, the maximum is attained by $p^*(x_t=0)$, and the value stays flat at whatever it reaches at the threshold. The expression above is therefore the value of the fixed policy that starts accepting at $t$, which is exactly how it is used next.
 
 Remember, the strategy is to reject the first $r$ candidates and then select the first candidate better than all of them. The probability of selecting the best candidate is given by
 $$
@@ -229,7 +229,8 @@ $$
 We start by showing how the secretary problem can be analyzed using simulations rather than the analytical derivations provided above. 
 ```{r eval=FALSE}
 #| echo: true
-# one trial: screen the first r - 1 candidates, then take the first one better than all of them
+# one trial: screen the first r - 1 candidates,
+# then take the first one better than all of them
 secretary <- function(n, r) {
   x <- sample(1:n, n)
   best_screen <- max(x[1:(r - 1)])
@@ -253,7 +254,10 @@ The sweep over the number of candidates screened is slow, so we ran it once and 
 ```{r}
 #| label: fig-secretary
 #| layout-ncol: 2
-#| fig-cap: "Probability of picking the best candidate (left) and average quality of the candidate chosen (right) against the number of candidates screened, out of 1000."
+#| fig-cap: "Results against the number of candidates screened, out of 1000. Quality runs from 1 (worst candidate) to 1000 (best), and the dashed line in the left panel marks $T/e \\approx 368$."
+#| fig-subcap:
+#|   - "Probability of picking the best candidate"
+#|   - "Average quality of the candidate chosen"
 #| fig-width: 2.6
 #| fig-height: 1.8
 d <- read.csv("data/secretary.csv")
@@ -261,12 +265,13 @@ d <- read.csv("data/secretary.csv")
 # so the number screened (rejected) is rules - 1.
 par(mar = c(2.5, 3.2, 0.7, 0.5))
 plot(d$rules - 1, d$cnt / d$nmc,
-  type = "l", col = 3, lwd = 3, xlab = "Number of Candidates Screened",
-  ylab = "Probability of\nPicking the Best"
+  type = "l", lwd = 1.5, xlab = "Candidates screened",
+  ylab = "Probability of\npicking the best"
 )
+abline(v = 1000 / exp(1), lty = 2)
 plot(d$rules - 1, d$quality / 1000,
-  type = "l", col = 3, lwd = 3, xlab = "Number of Candidates Screened",
-  ylab = "Average Quality\nof Candidate"
+  type = "l", lwd = 1.5, xlab = "Candidates screened",
+  ylab = "Average quality\nof candidate"
 )
 ```
 
@@ -319,7 +324,7 @@ We can consider a simpler example, a Markov reward process. This is a special ca
 ## Student Example
 The graph below represents possible states (nodes) and transitions (links). Each node has a reward assigned to it, which corresponds to the reward function $R(s)$. The transition probabilities are shown on the links. The graph represents a Markov Chain where transitions are probabilistic and not controlled by an agent. The chain is adapted from the student example in David Silver's UCL lectures on reinforcement learning [@silver2015lectures].
 
-![Student Example](fig/mermaid/09-rl-student-chain.png){#fig-rl-student width=80% fig-alt="A Markov chain over the states Facebook, Class 1, Class 2, Class 3, Pub, Pass, Fail and Sleep, with a reward for each state and a transition probability on each arrow."}
+![Markov reward process of the student example: rewards in the nodes, transition probabilities on the arrows.](fig/diagrams/09-rl-student-chain.png){#fig-rl-student width=100% fig-alt="A Markov chain over the states Facebook, Class 1, Class 2, Class 3, Pub, Pass, Fail and Sleep, with a reward for each state and a transition probability on each arrow."}
 
 There are no actions here, only transitions, so this is a Markov reward process rather than a full MDP. If we pick an initial state and sample a trajectory (a path on the graph above) by following the transition probabilities out of each state, we get a random walk on the graph. Sleep absorbs the walk: once there, it stays there and collects reward 0 forever. The reward for each state is shown in the graph. Counting from the state we currently occupy, the discounted value of the trajectory is
 $$
@@ -327,7 +332,7 @@ G_t = R(s_t) + \gamma R(s_{t+1}) + \gamma^2 R(s_{t+2}) + \cdots = \sum_{k=0}^\in
 $$
 where $\gamma$ is the discount factor. The discount factor is a number between 0 and 1 that determines the present value of future rewards. A discount factor of 0 makes the agent myopic and only concerned about immediate rewards. A discount factor of 1 makes the agent strive for a long-term high reward. The discount of less than 1 is used to avoid infinite returns in cyclic Markov chains and allows us to discount less certain future rewards. The value of $\gamma$ is usually close to 1, for example 0.9 or 0.99. The value of $\gamma$ can be interpreted as the probability of the agent surviving from one time step to the next. We use the deliberately small $\gamma = 0.5$ below so that the arithmetic stays legible and short trajectories capture most of the return.
 
-We can calculate sample returns $G_t$ for this Markov Chain. We first read in the reward vector
+We can calculate sample returns $G_t$ for this Markov Chain. We first read in the reward vector:
 ```{r}
 #| tbl-cap: Rewards
 # Reward function
@@ -335,7 +340,7 @@ R <- read.csv("data/student-reward.tab", header = T, sep = "\t", row.names = 1)
 t(R) %>% knitr::kable()
 getR <- function(s) R[s, ]
 ```
-and then the transition probability matrix
+and then the transition probability matrix:
 ```{r}
 #| tbl-cap: "Transition probability matrix of the Student example."
 # Read transition probability matrix
@@ -350,7 +355,7 @@ disp <- as.data.frame(lapply(p, function(x) ifelse(x == 0, "", as.character(x)))
 knitr::kable(disp, align = "r")
 ```
 
-Now we check that all of the rows sum to 1
+Now we check that all of the rows sum to 1:
 ```{r}
 #| tbl-cap: "Transition probability matrix row sums."
 p <- as.matrix(p)
@@ -358,7 +363,7 @@ rowSums(p) %>%
   t() %>%
   knitr::kable()
 ```
-Given the transition probability matrix `p`, we can sample possible trajectories. First, we define a `tr(s,m)` convenience function that generates a trajectory of length `m` starting from state `s`
+Given the transition probability matrix `p`, we can sample possible trajectories. First, we define a `tr(s,m)` convenience function that generates a trajectory of length `m` starting from state `s`:
 ```{r}
 #| echo: true
 set.seed(17)
@@ -374,24 +379,24 @@ tr <- function(s, m) {
 }
 ```
 
-Now, we generate 6 trajectories of length 5 starting from state "Pub"  
+Now, we generate 6 trajectories of length 5 starting from state "Pub":
 ```{r}
 #| tbl-cap: "Six sample trajectories of length 5 from Pub."
 traj <- t(replicate(6, tr("Pub", 5)))
-knitr::kable(traj)
+knitr::kable(traj, col.names = paste("Step", 0:5))
 ```
-Now we can calculate the discounted value $G_t$ of each of the trajectories
+Now we can calculate the discounted value $G_t$ of each of the trajectories:
 ```{r}
-#| tbl-cap: "Discounted value of each trajectory."
+#| tbl-cap: "Discounted value $G_t$ of each trajectory, in the order of the rows of the table of trajectories."
 trajR <- apply(traj, 1:2, getR)
 disc <- 0.5^(0:5)
 trajR %*% disc %>%
   t() %>%
-  knitr::kable()
+  knitr::kable(col.names = paste("Run", 1:6))
 ```
 
 
-We can calculate the discounted value for 1000 trajectories, where `getR(s)` returns the reward of state `s` from the reward table above
+We can calculate the discounted value for 1000 trajectories, where `getR(s)` returns the reward of state `s` from the reward table above.
 ```{r echo=T}
 #| fig-cap: "Discounted value of 1000 trajectories from Pub."
 # Value function of a trajectory
@@ -459,8 +464,10 @@ We build the transition probability array and the reward matrix of the Forest ex
 #| echo: true
 fire <- 0.01
 P_forest <- array(0, c(4, 4, 2))
-P_forest[cbind(1:4, c(2, 3, 4, 4), 1)] <- 1 - fire  # Wait: the forest grows a year older
-P_forest[, 1, 1] <- P_forest[, 1, 1] + fire         # a fire sends it back to state 1
+# Wait: the forest grows a year older
+P_forest[cbind(1:4, c(2, 3, 4, 4), 1)] <- 1 - fire
+# a fire sends it back to state 1
+P_forest[, 1, 1] <- P_forest[, 1, 1] + fire
 P_forest[, 1, 2] <- 1
 R_forest <- cbind(Wait = c(0, 0, 0, 10), Cut = c(0, 1, 1, 1))
 ```
@@ -663,11 +670,11 @@ as immediate utility $u( s,a ) = 0$. Hence as
 $$ 
 Q_{t} ( s , a=1)=5.989 <  6.052 = Q_{t} ( s , a=0)
 $$ 
-the optimal action is $a^\star = 0$, deal. Continuation value is not large enough to overcome the generous (expected value) offered by the banker.
+the optimal action is $a^\star = 0$, deal. Continuation value is not large enough to overcome the generous (expected value) offer by the banker.
 
-*Sensitivity analysis*: we perform it by assuming different Banker's bidding function. If we use the two-prize bidding function: 
+*Sensitivity analysis*: we perform it by assuming a different bidding function for the banker. We use the two-prize bidding function: 
 $$
-B( s) = 0.355 \times \text{big} + 0.5 \times \text{small},
+B( s) = 0.355 \times \text{big} + 0.5 \times \text{small}.
 $$
 Hence 
 \begin{align*}
@@ -679,7 +686,7 @@ B( s_3^\star = \{ 500,25 \}) &  = 190
 The optimal action with two prizes left for the contestant is 
 \begin{align*}
 Q_{t+1} ( s_1^\star , a=1) & = \frac{1}{2} \left (  \log (750) + \log (500) \right ) = 6.417 \\
-& > 6.246 = Q_{t+1} ( s_1^\star , a=0) = \log \left ( 516.25 \right ) \\
+& > 6.247 = Q_{t+1} ( s_1^\star , a=0) = \log \left ( 516.25 \right ) \\
 Q_{t+1} ( s_2^\star , a=1) & = \frac{1}{2} \left (  \log (750) + \log (25) \right ) = 4.9194 \\
 & < 5.63 = Q_{t+1} ( s_2^\star , a=0)  = \log \left ( 278.75 \right ) \\
 Q_{t+1} ( s_3^\star , a=1) & = \frac{1}{2} \left (  \log (500) + \log (25) \right ) = 4.717 \\
@@ -699,11 +706,11 @@ With three prizes, we have
 \begin{align*}
 Q_{t} ( s , a=0) & = u( B( s = \{ 750 , 500 , 25 \}) ) \\
 & = \log \left ( 0.305 \times 750 + 0.5 \times 25 \right ) \\
-& = \log ( 241.25 ) = 5.48.
+& = \log ( 241.25 ) = 5.486.
 \end{align*}
 The contestant is offered \$ 241.
 
-Now we have $Q_{t} ( s , a=1)= 5.765  > 5.48 = Q_{t} ( s , a=0)$ and the optimal action is $a^\star = 1$, no deal. The continuation value is large. The offer is \$241 against a certainty equivalent of \$319, a 32% premium for continuing.
+Now we have $Q_{t} ( s , a=1)= 5.765  > 5.486 = Q_{t} ( s , a=0)$ and the optimal action is $a^\star = 1$, no deal. The continuation value is large. The offer is \$241 against a certainty equivalent of \$319, a 32% premium for continuing.
 :::
 
 
@@ -730,7 +737,7 @@ The policy iteration algorithm involves two main steps: policy evaluation and po
 V^{\pi_k} &= R^{\pi_k} + \gamma P^{\pi_k} V^{\pi_k} = (I - \gamma P^{\pi_k})^{-1} R^{\pi_k} \\
 \pi_{k+1}(s) &= \arg\max_a \left( R^a + \gamma P^a V^{\pi_k} \right) = \arg\max_a Q^{\pi_k}(s,a)
 \end{align*}
-The evaluation step is run to convergence (or solved directly, as the inverse above shows) before each improvement; stopping the evaluation after a single sweep gives a different algorithm, modified policy iteration, with a different iteration count.
+The evaluation step is run to convergence (or solved directly, as the inverse above shows) before each improvement; stopping the evaluation after a few sweeps gives a different algorithm, modified policy iteration, with a different iteration count, and a single sweep gives value iteration, described below.
 The last step is to simply choose the action that maximizes the expected return in each state. Convergence is guaranteed: each improvement step yields a policy at least as good (the policy improvement theorem), and a finite MDP has finitely many deterministic policies, so policy iteration terminates after finitely many improvements. We stop when a full improvement pass leaves the policy unchanged.
 
 
@@ -772,26 +779,26 @@ We use a [`mazemdp`](https://github.com/sally-gao/mazemdp) archive by Sally Gao,
 
 @fig-maze-policy and @fig-maze-value show snapshots from policy and value iterations.
 
-::: {#fig-maze-policy layout-ncol=3}
+::: {#fig-maze-policy layout="[[28,-8,28,-8,28]]"}
 
-![$k=0$](fig/maze0.jpg)
+![$k=0$](fig/diagrams/09-rl-maze0.png)
 
-![$k=13$](fig/maze13.jpg)
+![$k=13$](fig/diagrams/09-rl-maze13.png)
 
-![$k=23$](fig/maze23.jpg)
+![$k=23$](fig/diagrams/09-rl-maze23.png)
 
-Policy Iteration Solver. Arrows show the greedy action in each cell; $k$ indexes the solver iteration, and $k=0$ is the initial policy, which points up everywhere. The goal is the open cell in the top left corner.
+Policy Iteration Solver. Arrows show the greedy action in each cell; $k$ indexes the solver iteration, and $k=0$ is the initial policy, which points up everywhere. Walls are grey, and the goal is the cell marked G in the top left corner.
 :::
 
-::: {#fig-maze-value layout-ncol=3}
+::: {#fig-maze-value layout="[[28,-8,28,-8,28]]"}
 
-![$k=0$](fig/mazev0.jpg)
+![$k=0$](fig/diagrams/09-rl-mazev0.png)
 
-![$k=15$](fig/mazev15.jpg)
+![$k=15$](fig/diagrams/09-rl-mazev15.png)
 
-![$k=30$](fig/mazev30.jpg)
+![$k=30$](fig/diagrams/09-rl-mazev30.png)
 
-Value Iteration Solver. Walls are black; in the open cells, shading encodes the value function, from white (low) to dark (high), so the high-value region spreads outward from the goal as the sweeps proceed.
+Value Iteration Solver. Walls are black and the goal is the cell marked G; in the other open cells, shading encodes the value function, from white (low) to dark (high), so the high-value region spreads outward from the goal as the sweeps proceed.
 :::
 
 Policy iteration converged after 23 iterations, the sweep at which a full pass leaves the policy unchanged.
@@ -881,6 +888,132 @@ At a terminal state $S_{t+1}$ the maximum is taken to be zero.
 
 
 
+## Policy Gradients {#sec-policy-gradient}
+Q-learning estimates the value of every action and then takes the best one. A robot arm with many joints, or a language model that writes a page of text, has too many actions to list, let alone to maximize over. *Policy gradient* methods model the policy itself. They write $\pi_\theta(a\mid s)$ as a smooth function of parameters $\theta$, for example a logistic regression or a neural network, and climb the expected return $J(\theta)=\E[\pi_\theta]{G_0}$ by gradient ascent.
+
+An episode $\tau=(S_0,A_0,R_1,S_1,\ldots,S_{T-1},A_{T-1},R_T,S_T)$ has the probability
+$$
+p_\theta(\tau) = p(S_0)\prod_{t=0}^{T-1}\pi_\theta(A_t\mid S_t)\,p(R_{t+1},S_{t+1}\mid S_t,A_t).
+$$
+The parameters enter the expected return only through this probability. The identity $\nabla p_\theta=p_\theta\nabla\log p_\theta$ makes the gradient of the expectation an expectation again,
+$$
+\nabla J(\theta)=\sum_\tau G_0(\tau)\,\nabla p_\theta(\tau)=\E[\pi_\theta]{G_0\,\nabla\log p_\theta(\tau)}=\E[\pi_\theta]{G_0\sum_{t=0}^{T-1}\nabla\log\pi_\theta(A_t\mid S_t)}.
+$$
+In the last step the logarithm turns the product into a sum, and the start distribution and the transition probabilities drop out, because they do not depend on $\theta$. Sampled episodes are therefore enough to estimate the gradient, and no model of the environment is needed.
+
+The vector $\nabla\log\pi_\theta(A_t\mid S_t)$ is the gradient of a log-likelihood, which statisticians call the *score*. Its mean given the state is zero, since $\sum_a\pi_\theta(a\mid s)\nabla\log\pi_\theta(a\mid s)=\nabla\sum_a\pi_\theta(a\mid s)=\nabla 1=0$. Any quantity that is fixed before $A_t$ is drawn can therefore be added to the factor in front of the score, and the expectation stays the same. We use this twice: the rewards before $A_t$ are left out, and a *baseline* $b(S_t)$, any function of the state, is subtracted:
+$$
+\nabla J(\theta)=\E[\pi_\theta]{\sum_{t=0}^{T-1}\gamma^t\left(G_t-b(S_t)\right)\nabla\log\pi_\theta(A_t\mid S_t)}.
+$$ {#eq-policy-gradient}
+Gradient ascent with a sampled version of this expectation is the REINFORCE algorithm of @williams1992simple, and @sutton1999policy give the form with $Q^\pi(S_t,A_t)$ in the place of $G_t$. In a simulation study the subtracted term $b(S_t)\nabla\log\pi_\theta(A_t\mid S_t)$ would be called a control variate: it leaves the mean alone and can lower the variance a great deal. The usual choice is an estimate of $V^\pi(s)$, such as the running average of the Monte Carlo method. An action then becomes more probable when its return was better than usual in that state, not merely large, and $G_t-V^\pi(S_t)$ estimates the *advantage* $Q^\pi(S_t,A_t)-V^\pi(S_t)$ of the action.
+
+The estimate has a second reading. With the weights $w_t=\gamma^t(G_t-b(S_t))$ held fixed, it is the gradient of $\sum_t w_t\log\pi_\theta(A_t\mid S_t)$, the log-likelihood of a classification model that predicts the action from the state, where observation $t$ has the weight $w_t$, which can be negative. If the actions are those of an expert and all weights are one, this is the simplest form of *imitation learning*. With reward one for a success, zero for a failure and no baseline, the policy imitates its own successes. In @sec-llm the policy is a language model, and both cases return.
+
+::: {#exm-forest-gradient}
+### The Forest Without Its Transition Matrix
+Value iteration needed the transition probabilities of the forest. The function `reinforce` uses them only to play the forest, 50 years at a time from the youngest state, and learns from the rewards it receives. The policy waits in state $s$ with probability $1/(1+e^{-\theta_s})$, so that the score is the residual of a logistic regression, $A_t-\pi_\theta(\text{Wait}\mid S_t)$ with $A_t=1$ for *Wait* and $A_t=0$ for *Cut*. The baseline `V` is the running average of the returns.
+
+```{r}
+#| label: forest-gradient
+#| echo: true
+reinforce <- function(episodes, baseline = TRUE, rate = 0.1, gamma = 0.9) {
+  theta <- V <- rep(0, 4)
+  path <- matrix(0.5, episodes + 1, 4)
+  dimnames(path) <- list(episodes = 0:episodes, state = 1:4)
+  s <- a <- r <- numeric(50)
+  for (k in 1:episodes) {
+    wait <- path[k, ]
+    now <- 1
+    for (t in 1:50) {
+      s[t] <- now
+      a[t] <- rbinom(1, 1, wait[now])  # 1 is Wait, 0 is Cut
+      r[t] <- R_forest[now, 2 - a[t]]
+      now <- sample(4, 1, prob = P_forest[now, , 2 - a[t]])
+    }
+    G <- r
+    for (t in 49:1) G[t] <- r[t] + gamma * G[t + 1]
+    step <- rate * gamma^(0:49) * (G - baseline * V[s]) * (a - wait[s])
+    for (t in 1:50) theta[s[t]] <- theta[s[t]] + step[t]
+    for (t in 50:1) V[s[t]] <- V[s[t]] + 0.1 * (G[t] - V[s[t]])
+    path[k + 1, ] <- plogis(theta)
+  }
+  path
+}
+```
+
+```{r}
+#| label: forest-gradient-run
+#| include: false
+set.seed(1)
+round(reinforce(100)[c("0", "5", "10", "20", "100"), ], 2)
+```
+
+Learning runs backward from the reward. In a first run the policy waits in the oldest state, where the reward is paid, with probability 0.97 after five episodes. In the two states before it the probability is about 0.9 after ten, and in the youngest it is 0.95 after twenty.
+
+```{r}
+#| label: forest-gradient-figure-code
+#| eval: false
+policy_values <- function(wait) {
+  P <- wait * P_forest[, , 1] + (1 - wait) * P_forest[, , 2]
+  r <- wait * R_forest[, 1] + (1 - wait) * R_forest[, 2]
+  solve(diag(4) - 0.9 * P, r)
+}
+young <- function(path) apply(path, 1, function(wait) policy_values(wait)[1])
+set.seed(2)
+with_V <- replicate(100, young(reinforce(100)))
+without_V <- replicate(100, young(reinforce(100, baseline = FALSE)))
+band <- function(x, col) {
+  q <- apply(x, 1, quantile, c(0.1, 0.9))
+  polygon(c(0:100, 100:0), c(q[1, ], rev(q[2, ])), col = adjustcolor(col, 0.25), border = NA)
+}
+plot(c(0, 100), c(0, 75), type = "n", xlab = "Episodes", ylab = "Value in state 1")
+band(without_V, 2)
+band(with_V, 1)
+lines(0:100, rowMeans(without_V), col = 2, lty = 2, lwd = 1.5)
+lines(0:100, rowMeans(with_V), lwd = 1.5)
+abline(h = vi$V[1], lty = 3)
+legend("bottomright", c("with baseline", "without baseline", "value iteration"),
+  col = c(1, 2, 1), lty = 1:3, lwd = c(1.5, 1.5, 1)
+)
+```
+
+```{r}
+#| label: fig-forest-gradient
+#| purl: false
+#| fig-cap: "Value of the policy in the youngest state during 100 episodes, with and without the baseline: means over 100 runs, and bands from the 10% to the 90% quantile (dark with the baseline, light without)."
+#| fig-alt: "Two rising curves of the value against the episodes. The curve with baseline comes close to the dotted line of value iteration at 70.7 after about twenty episodes, and its band is narrow from then on. The curve without baseline rises more slowly, stays below the line, and its band is wide."
+cached_fig("09-rl/fig-forest-gradient")
+```
+
+```{r}
+#| label: forest-gradient-variance-code
+#| eval: false
+# Variance of the gradient estimate with and without the baseline, for a policy that waits with probability 0.9
+estimates <- function(wait, V) {
+  s <- a <- r <- numeric(50)
+  now <- 1
+  for (t in 1:50) {
+    s[t] <- now
+    a[t] <- rbinom(1, 1, wait[now])
+    r[t] <- R_forest[now, 2 - a[t]]
+    now <- sample(4, 1, prob = P_forest[now, , 2 - a[t]])
+  }
+  G <- r
+  for (t in 49:1) G[t] <- r[t] + 0.9 * G[t + 1]
+  gradient <- function(b) sapply(1:4, function(j) sum((0.9^(0:49) * (G - b) * (a - wait[s]))[s == j]))
+  c(gradient(0), gradient(V[s]))
+}
+wait <- rep(0.9, 4)
+set.seed(3)
+g <- replicate(20000, estimates(wait, policy_values(wait)))
+rowMeans(g)  # the first four without, the last four with the baseline: the same means
+sum(apply(g[1:4, ], 1, var)) / sum(apply(g[5:8, ], 1, var))
+```
+
+@fig-forest-gradient shows the value of the policy in the youngest state, averaged over 100 runs. It starts at 6.6, the value of a policy that tosses a coin every year, reaches 67.9 after twenty episodes, and comes close to the 70.7 of value iteration. Without the baseline the average after twenty episodes is 57.5. No reward in this forest is negative, so every action that was followed by a reward becomes more probable, good or bad, and only the sizes of the steps tell them apart. The two estimates of the gradient have the same mean, but in 20,000 episodes of a policy that waits with probability 0.9 in every state the baseline $V^\pi$ made the variance about 8 times smaller. Five of the 100 runs without baseline had learned after 100 episodes to cut the forest while it is young. They no longer see the old forest that would correct them, because a policy gradient learns only from actions that are still tried.
+:::
+
+
 ## Bayesian Optimization
 Bayesian Optimization solves an optimization problem using sequential design of experiments, which is the same in spirit as reinforcement learning but focuses on finding the optimum of a static function rather than a policy.
 
@@ -948,7 +1081,7 @@ a(x) = \sigma^2 \phi(f^*,\mu,\sigma^2) + (f^*-\mu)\Phi(f^*,\mu,\sigma^2)
 $$
 
 
-We can implement it
+We can implement it:
 ```{r} 
 #| echo: true
 # p must be the predGP output on the grid the caller will index into.
@@ -964,19 +1097,22 @@ acq <- function(p, fstar) {
 
 We will use the taxi fleet simulator from [Emukit project](https://github.com/amzn/emukit-playground) [@paleyes2023emukit]. For a given demand (the frequency of trip requests) and the number of taxis in the fleet, it simulates the taxi fleet operations and calculates the profit. The simulator is a black-box function, meaning it does not have an analytical form and can only be evaluated at specific points. The goal is to find the optimal number of taxis in the fleet that maximizes the profit. We will use Bayesian optimization to solve this problem.
 
-![Taxi Simulator Visualization.](fig/emukit-taxi.png){width=50%}
+![Taxi Simulator Visualization.](fig/emukit-taxi.png){width=50% fig-alt="Screenshot of the Emukit playground taxi simulator, a drawing of a city."}
 
 We start with an initial set of three designs $x = (10,90,30)$, where $x$ is the number of taxis in the fleet, and observe the corresponding profits $(3.1, 3.6, 6.6)$. When $x=10$, the demand for taxis exceeds the supply and passengers need to wait for their rides, leading to missed profit opportunities. At another extreme, when we have 90 taxis, the profit is slightly better. However, there are many empty taxis, which is not profitable. The optimal number of taxis must be somewhere in the middle. Finally, we try 30 taxis and observe that the profit is higher than both of our previous attempts. However, should we increase or decrease the number of taxis from here? We can use Bayesian optimization to answer this question. First, we use a convenience function, `plotgp`, that plots the GP emulator: the observations, the posterior median and a 90% band.
 
 ```{r plotgp, }
 plotgp <- function(x, y, XX, p) {
-  q1 <- qnorm(0.05, mean = p$mean, sd = sqrt(diag(p$Sigma)))
-  q2 <- qnorm(0.95, mean = p$mean, sd = sqrt(diag(p$Sigma)))
-  q3 <- qnorm(0.5, mean = p$mean, sd = sqrt(diag(p$Sigma)))
+  q1 <- p$mean + qt(0.05, p$df) * sqrt(diag(p$Sigma))
+  q2 <- p$mean + qt(0.95, p$df) * sqrt(diag(p$Sigma))
+  q3 <- p$mean
   ggplot() +
-    geom_line(aes(x = XX, y = q3), col = 2, lwd = 2) +
-    geom_ribbon(aes(x = XX, ymin = q1, ymax = q2), fill = "blue", alpha = 0.2) +
-    geom_point(aes(x = x, y = y), shape = 21, fill = "white", size = 2.5) +
+    geom_ribbon(aes(x = XX, ymin = q1, ymax = q2), fill = "grey80") +
+    geom_line(aes(x = XX, y = q3), linewidth = 0.7) +
+    geom_point(aes(x = x, y = y), shape = 21, size = 2,
+               fill = ifelse(length(y) > 3 & seq_along(y) == length(y), "black", "white")) +
+    scale_x_continuous(breaks = seq(0, 100, 20)) +
+    coord_cartesian(ylim = c(-14, 5)) +
     labs(x = "Number of taxis", y = "Negative profit")
 }
 ```
@@ -984,7 +1120,7 @@ plotgp <- function(x, y, XX, p) {
 Now, we fit the GP emulator using our initial set of observed taxi-profit pairs, the result is shown in @fig-inittaxi.
 ```{r}
 #| fig-height: 2
-#| fig-cap: "Initial GP emulator fit to the taxi-profit pairs."
+#| fig-cap: "Initial GP emulator fit to the taxi-profit pairs. Line: posterior median; band: 90% interval; circles: observed pairs."
 #| label: fig-inittaxi
 #| echo: true
 library(laGP)
@@ -996,13 +1132,13 @@ gp <- newGP(x, profit, 1000, 1e-6, dK = TRUE)
 p <- predGP(gp, XX)
 plotgp(x, profit, XX, p)
 ```
-Instead of maximizing the profit, we minimize the negative profit. We see that there is potentially a better value at around 50 taxis. We can use the acquisition function to decide where to sample next. We define two functions: `nextsample` that uses the acquisition function to decide where to sample next and `updgp` that updates the GP emulator with the new sample. Then we call those two functions four times. The acquisition function successively suggests 48, 58, 45, and 100 taxis. The fleet simulator was run at 44, 57, 45, and 100, so the first two evaluations sit a few taxis below the acquisition maximum; this shifts the design slightly but not the region the search settles on.
+Instead of maximizing the profit, we minimize the negative profit. We see that there is potentially a better value at around 50 taxis. We can use the acquisition function to decide where to sample next. We define two functions: `nextsample` that uses the acquisition function to decide where to sample next and `updgp` that updates the GP emulator with the new sample. Then we call those two functions four times (@fig-bo-steps). The acquisition function successively suggests 48, 58, 45, and 100 taxis. The fleet simulator was run at 44, 57, 45, and 100, so the first two evaluations sit four taxis and one taxi below the acquisition maximum; this shifts the design slightly but not the region the search settles on.
 ```{r}
 #| layout: "[[1,1], [1,1], [1,1], [1,1]]"
 #| label: fig-bo-steps
 #| fig-width: 2.6
 #| fig-height: 1.5
-#| fig-cap: "Each Bayesian optimization step: expected improvement (left) and the GP emulator refitted to the taxi-profit pairs (right)."
+#| fig-cap: "Each Bayesian optimization step: expected improvement (left), with a dashed line at its maximum, and the GP emulator refitted to the taxi-profit pairs (right), with a filled circle for the new point."
 #| fig-subcap:
 #|   - "Step 1: expected improvement"
 #|   - "Step 1: refitted emulator"
@@ -1015,7 +1151,8 @@ Instead of maximizing the profit, we minimize the negative profit. We see that t
 #| echo: true
 nextsample <- function() {
   ei <- acq(p, min(profit))
-  plot(xx, ei, type = "l", col = 2, lwd = 2, xlab = "Number of taxis", ylab = "Expected improvement")
+  plot(xx, ei, type = "l", lwd = 2, xlab = "Number of taxis", ylab = "EI")
+  abline(v = xx[which.max(ei)], lty = 2)
   xnext <- as.integer(xx[which.max(ei)])
   return(xnext)
 }
@@ -1024,7 +1161,7 @@ updgp <- function(xnext, f) {
   x <<- rbind(x, xnext)
   gp <<- newGP(x, profit, 1000, 1e-6, dK = TRUE)
   p <<- predGP(gp, XX)
-  plotgp(x, profit, XX, p) + theme_gray(base_size = 8)
+  plotgp(x, profit, XX, p)
 }
 invisible(nextsample()) # suggests 48; simulator was run at 44
 updgp(44, -8.4)
@@ -1038,7 +1175,7 @@ updgp(100, -3.3)
 
 If we run `nextsample` one more time, we get 47, close to our current best of 45. Further, the model is confident at this location. It suggests that further evaluations would add little, and we stop here, as shown in @fig-stopbayes.
 ```{r }
-#| fig-cap: "The acquisition function after four optimization steps, with seven design points. The maximum is at 47."
+#| fig-cap: "The acquisition function after four optimization steps, with seven design points. The dashed line marks the maximum, at 47."
 #| label: fig-stopbayes
 #| echo: true
 nextsample()
@@ -1050,7 +1187,7 @@ nextsample()
 
 ## Concluding Remarks
 
-This chapter developed three interconnected frameworks for sequential decision-making under uncertainty: multi-armed bandits for experimentation, MDPs and Q-learning for dynamic optimization, and Bayesian optimization for expensive black-box functions. The common thread is the exploration-exploitation tradeoff, balancing information gathering against immediate reward. Thompson sampling and expected improvement each resolve this tradeoff by maintaining and updating a probabilistic model of the unknown. Bellman's principle of optimality reduces a sequential problem to one-step problems, and Q-learning applies it without a model, from sampled experience.
+This chapter developed three interconnected frameworks for sequential decision-making under uncertainty: multi-armed bandits for experimentation, MDPs with Q-learning and policy gradients for dynamic optimization, and Bayesian optimization for expensive black-box functions. The common thread is the exploration-exploitation tradeoff, balancing information gathering against immediate reward. Thompson sampling and expected improvement each resolve this tradeoff by maintaining and updating a probabilistic model of the unknown. Bellman's principle of optimality reduces a sequential problem to one-step problems, and Q-learning applies it without a model, from sampled experience. Policy gradients also learn from sampled experience, but they improve the policy itself and need no values except as a baseline.
 
 ## Exercises {.unnumbered}
 

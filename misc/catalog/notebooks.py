@@ -22,6 +22,8 @@ import urllib.parse
 from collections import Counter
 from dataclasses import dataclass, field
 
+from tangle import chapter_number
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(os.path.dirname(HERE))
 REPO = 'VadimSokolov/bayes_ai_deep_learning'
@@ -174,7 +176,7 @@ def div_kind(attrs):
 def parse_exercises(fname, stem):
     """all exercises of an exercise file, in order, with statement and solution lines separated. Fenced divs nest, a closing ::: closes the innermost one, colons in code are ignored."""
     path = os.path.join(B, 'ex', fname)
-    number = int(stem[:2])
+    number = chapter_number(stem)
     stack = []
     section = None
     fence = None
@@ -289,7 +291,7 @@ def load_sources():
     exercises = []
     for f in sorted(cmap, key=lambda f: cmap[f]):
         stem = cmap[f]
-        chapters[stem] = dict(number=int(stem[:2]), title=chapter_title(stem), exfile=f)
+        chapters[stem] = dict(number=chapter_number(stem), title=chapter_title(stem), exfile=f)
         exercises += parse_exercises(f, stem)
     return chapters, exercises
 

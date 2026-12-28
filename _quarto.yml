@@ -21,6 +21,7 @@ book:
     - index.qmd
 bibliography: 
   - BayesBook.bib 
+csl: misc/chicago-author-date.csl
 
 metadata-files:
   - bookmeta.yml
@@ -37,6 +38,7 @@ execute:
 
 filters:
   - misc/index-terms.lua
+  - misc/table-numbers.lua
   - misc/frontmatter-pdf.lua
   - misc/epub-math.lua
   - misc/epub-fixups.lua
@@ -96,6 +98,7 @@ format:
     pdf-engine: xelatex
     latex-clean: false
     keep-tex: true
+    latex-min-runs: 4
   # latex:
   #   <<: *latex-shared
 

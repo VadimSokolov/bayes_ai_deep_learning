@@ -10,7 +10,8 @@ source("code/common.R")
 
 # [tbl-boscovich-data]
 d <- read.csv("data/boscovich.csv")
-knitr::kable(d, col.names = c("Location", "Latitude", "Arc length", "$10^4 \\sin^2\\theta$"))
+d$Latitude <- sprintf("%.2f", d$Latitude)
+knitr::kable(d, col.names = c("Location", "Latitude", "Arc length", "$10^4 \\sin^2\\theta$"), align = "lrrr")
 
 # [tbl-boscovich-slopes]
 d <- read.csv("data/boscovich.csv")
@@ -24,25 +25,30 @@ for (i in 2:5) {
 }
 rownames(sl) <- d$Location
 colnames(sl) <- d$Location
-old <- options(knitr.kable.NA = "")
-tab <- knitr::kable(sl[-1, -5], digits = 4)
-options(old)
-tab
+m <- sl[-1, -5]
+tab <- ifelse(m < 0, sprintf("$-%.4f$", -m), sprintf("%.4f", m))
+tab[is.na(m)] <- ""
+dimnames(tab) <- dimnames(m)
+knitr::kable(tab, align = "rrrr")
 
 # [fig-boscovich-pairs]
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57800), xlim = c(-30, 8590))
-text(d$sin2Latitude, d$ArcLength, labels = d$Location, pos = c(3, 3, 1, 1, 2), offset = 0.6, cex = 0.7)
+plot(d$sin2Latitude, d$ArcLength, type = "n", yaxt = "n", ylab = "Arc length (toises)", xlab = expression("Transformed latitude, " * 10^4 ~ sin^2 ~ theta), ylim = c(56700, 57800), xlim = c(-30, 8590))
+axis(2, at = seq(56800, 57600, 400))
 for (i in 1:4) {
     for (j in (i + 1):5) {
         slope <- (d$ArcLength[i] - d$ArcLength[j]) / (d$sin2Latitude[i] - d$sin2Latitude[j])
         intercept <- d$ArcLength[i] - slope * d$sin2Latitude[i]
-        abline(a = intercept, b = slope, col = 2, lwd = 0.8, lty = 2)
+        abline(a = intercept, b = slope, col = "grey50", lwd = 0.8, lty = 2)
     }
 }
+points(d$sin2Latitude, d$ArcLength, pch = 16)
+text(d$sin2Latitude, d$ArcLength, labels = d$Location, pos = c(3, 3, 1, 1, 2), offset = c(0.6, 0.6, 0.6, 1.2, 0.6), cex = 0.7)
 
 # [fig-Boscovich]
 d <- read.csv("data/boscovich.csv")
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
-abline(56751, 0.06670097, lwd = 3, col = "red")
-plot(d$sin2Latitude, d$ArcLength, ylab = "Arc Length", xlab = expression(10^4 ~ sin^2 ~ (theta)), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
-abline(lm(ArcLength ~ sin2Latitude, data = d), lwd = 3, col = "red")
+plot(d$sin2Latitude, d$ArcLength, ylab = "Arc length (toises)", xlab = expression(10^4 ~ sin^2 ~ theta), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
+abline(56751, 0.06670097, lwd = 2, lty = 2)
+plot(d$sin2Latitude, d$ArcLength, ylab = "Arc length (toises)", xlab = expression(10^4 ~ sin^2 ~ theta), pch = 16, ylim = c(56700, 57450), xlim = c(-30, 8590))
+abline(lm(ArcLength ~ sin2Latitude, data = d), lwd = 2)
+abline(56751, 0.06670097, lwd = 2, lty = 2)
+legend("topleft", c("Least squares", "Average slope"), lty = c(1, 2), lwd = 2)

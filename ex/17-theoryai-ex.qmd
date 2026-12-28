@@ -163,7 +163,7 @@ d) The Laplace prior has a cusp (non-differentiable point) at $\beta_j = 0$. The
 ::: {#exr-}
 ## True/False: Regularization
 
-a) The zero-centered (original) James-Stein estimator always shrinks toward the origin (zero vector).
+a) The target of the zero-centered (original) James-Stein estimator is the origin (zero vector), not the grand mean of the observations.
 
 b) Ridge regression can set coefficients exactly to zero.
 
@@ -176,9 +176,9 @@ e) In the normal means problem, the MLE is admissible for $p = 2$.
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
 
-a) True. The zero-centered (original) JS estimator shrinks toward zero. Generalized versions (e.g., the grand-mean-centered estimator in the Computing exercises) can shrink toward other targets.
+a) True. The zero-centered (original) JS estimator multiplies $y$ by $1 - (p-2)\sigma^2/\|y\|^2$, so its target is zero. When $\|y\|^2 < (p-2)\sigma^2$ this factor is negative and the estimate overshoots the origin. Generalized versions (e.g., the grand-mean-centered estimator in the Computing exercises) can shrink toward other targets.
 
-b) False. Ridge regression shrinks coefficients toward zero but never reaches exactly zero. Only Lasso ($\ell_1$ penalty) produces exact zeros.
+b) False. Ridge regression shrinks coefficients toward zero but in general does not reach exactly zero. Of the two, only Lasso ($\ell_1$ penalty) produces exact zeros.
 
 c) True. Empirical Bayes uses the data to estimate hyperparameters via maximum marginal likelihood: $(\hat{\mu}, \hat{\tau}^2) = \arg\max m(y \mid \mu, \tau^2)$. This avoids specifying a full hierarchical prior on the hyperparameters.
 
@@ -256,7 +256,7 @@ d) Marginalizing over $\beta_i$, $y_i \mid \lambda_i \sim N(0,1+\lambda_i^2)$, s
 $$
 \pi(\lambda_i \mid y_i) \propto \frac{1}{\sqrt{1+\lambda_i^2}}\exp\left(-\frac{y_i^2}{2(1+\lambda_i^2)}\right)\cdot\frac{1}{1+\lambda_i^2}.
 $$
-For fixed, moderate $\lambda_i = O(1)$, the exponential factor decays like a Gaussian tail as $|y_i|\to\infty$ and becomes negligible unless $1+\lambda_i^2$ is comparably large, i.e., unless $\lambda_i$ grows with $|y_i|$. Because the half-Cauchy prior on $\lambda_i$ has heavy, polynomial tails (not exponential), there is enough prior mass at large $\lambda_i$ to support this reallocation: the posterior shifts mass toward $\lambda_i = \Theta(|y_i|)$ as $|y_i|$ grows. Since $\kappa_i = 1/(1+\lambda_i^2) \to 0$ as $\lambda_i \to \infty$, this posterior concentration forces $\E{\kappa_i \mid y_i} \to 0$, and therefore
+For fixed, moderate $\lambda_i = O(1)$, the exponential factor decays like a Gaussian tail as $|y_i|\to\infty$ and becomes negligible unless $1+\lambda_i^2$ is comparably large, i.e., unless $\lambda_i$ grows with $|y_i|$. Because the half-Cauchy prior on $\lambda_i$ has heavy, polynomial tails (not exponential), there is enough prior mass at large $\lambda_i$ to support this reallocation: the posterior shifts mass toward $\lambda_i = \Theta(|y_i|)$ as $|y_i|$ grows. Since $\kappa_i = 1/(1+\lambda_i^2) \to 0$ as $\lambda_i \to \infty$, this posterior concentration forces $\E{\kappa_i \mid y_i} \to 0$ at the rate $1/y_i^2$, so $y_i\,\E{\kappa_i \mid y_i} \to 0$ as well, and therefore
 $$
 \E{\beta_i \mid y_i} = (1-\E{\kappa_i\mid y_i})\,y_i \; \longrightarrow \; y_i.
 $$
@@ -320,7 +320,7 @@ $$
 $$
 Recall that the spike-and-slab MAP estimator [@mitchell1988bayesian; @george1993variable], under prior sparsity $\theta<1/2$ and weak shrinkage on the slab ($\sigma_\beta^2 \gg \sigma_e^2$), reduces to exactly this $\ell_0$ objective with $\lambda = \sigma_e^2\log\left(\frac{1-\theta}{\theta}\right)$. What is the corresponding hard threshold $t$?
 
-d) For $|z_j|$ much larger than $\lambda$ (respectively $\sqrt{2\lambda}$), compute the bias $\E{\hat\beta_j} - \beta_j$ of each estimator (treat $z_j = \beta_j+\epsilon_j$ with $\E{\epsilon_j}=0$, and assume $\beta_j$ is large enough that thresholding occurs with near-certainty). Which estimator's bias vanishes as $|\beta_j|\to\infty$, and which retains a constant bias no matter how large the signal? Explain informally why hard-thresholding's discrete keep/kill decision is more naturally aligned with the goal of *selection consistency* (correctly recovering which coefficients are truly nonzero) than soft-thresholding's simultaneous shrink-and-select behavior.
+d) For $|z_j|$ much larger than $\lambda$ (respectively $\sqrt{2\lambda}$), compute the bias $\E{\hat\beta_j} - \beta_j$ of each estimator (treat $z_j = \beta_j+\epsilon_j$ with $\E{\epsilon_j}=0$, and assume $\beta_j$ is large enough that the coefficient survives the threshold with near-certainty). Which estimator's bias vanishes as $|\beta_j|\to\infty$, and which retains a constant bias no matter how large the signal? Explain informally why hard-thresholding's discrete keep/kill decision is more naturally aligned with the goal of *selection consistency* (correctly recovering which coefficients are truly nonzero) than soft-thresholding's simultaneous shrink-and-select behavior.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -368,7 +368,7 @@ d) For $\beta_j \gg \lambda>0$ (WLOG positive), $\prob{z_j>\lambda}\to1$ as $\be
    $$
    \E{\hat\beta_j^{\ell_0}} - \beta_j \approx \E{z_j}-\beta_j = 0.
    $$
-   Hard-thresholding is exactly unbiased for large signals once they clear the threshold; soft-thresholding retains a fixed bias of $\lambda$ forever, exactly analogous to Ridge's persistent proportional bias in @exr-horseshoe-shrinkage. Selection is fundamentally a discrete decision (is $\beta_j$ zero or not), and hard-thresholding makes that decision directly: once a coefficient clears the threshold it is used at its full observed value, with no further penalty, so selection and estimation are decoupled (an oracle-like property). Soft-thresholding conflates the two: the same $\lambda$ that determines which coefficients survive also permanently shrinks the ones that do, so achieving both correct support recovery and low-bias estimation with a single convex penalty is not possible; in practice this is patched with a second, unpenalized refit on the selected variables (the "relaxed Lasso"), which is exactly an $\ell_0$-style hard decision applied after the fact.
+   Hard-thresholding is exactly unbiased for large signals once they clear the threshold; soft-thresholding retains a fixed bias of $\lambda$ forever, while Ridge's bias in @exr-horseshoe-shrinkage even grows in proportion to the signal. Selection is fundamentally a discrete decision (is $\beta_j$ zero or not), and hard-thresholding makes that decision directly: once a coefficient clears the threshold it is used at its full observed value, with no further penalty, so selection and estimation are decoupled (an oracle-like property). Soft-thresholding conflates the two: the same $\lambda$ that determines which coefficients survive also permanently shrinks the ones that do, so achieving both correct support recovery and low-bias estimation with a single convex penalty is not possible; in practice this is patched with a second, unpenalized refit on the selected variables (the "relaxed Lasso"), which is exactly an $\ell_0$-style hard decision applied after the fact.
 :::
 :::
 
@@ -496,7 +496,7 @@ lasso_fit <- function(X, y, lambda, max_iter = 1000, tol = 1e-6) {
     for (j in 1:p) {
       r <- y - X[, -j, drop = FALSE] %*% beta[-j]
       z <- sum(X[, j] * r) / nrow(X)
-      beta[j] <- soft_threshold(z, lambda / nrow(X))
+      beta[j] <- soft_threshold(z, lambda / nrow(X)) / mean(X[, j]^2)
     }
     if (max(abs(beta - beta_old)) < tol) break
   }
@@ -551,6 +551,8 @@ best_lasso <- lasso_fit(X, y - mean(y), lambdas[which.min(cv_lasso)])
 cat("Lasso nonzero coefficients:", sum(abs(best_lasso) > 1e-6), "of", ncol(X), "\n")
 cat("Ridge nonzero coefficients:", ncol(X), "(Ridge never produces exact zeros)\n")
 ```
+
+The Ridge paths shrink smoothly and stay away from zero, the Lasso paths hit zero one after the other: `age` first, then `indus`, with `rm` and `lstat` the last to leave.
 :::
 :::
 
@@ -612,10 +614,10 @@ for (l in as.character(lams))
 plot(0, type = "n", xlim = c(0, 4),
      ylim = range(unlist(lapply(fit, `[[`, "path"))),
      xlab = "iteration k", ylab = expression(f(S[k])))
-cols <- c("firebrick", "steelblue", "darkgreen")
+cols <- c(1, 2, 4)
 for (i in seq_along(lams))
-  lines(0:(length(fit[[i]]$path) - 1), fit[[i]]$path, type = "b", pch = 19, col = cols[i])
-legend("topright", legend = paste0("lambda=", lams), col = cols, lty = 1, pch = 19, bty = "n")
+  lines(0:(length(fit[[i]]$path) - 1), fit[[i]]$path, type = "b", pch = c(1, 2, 4)[i], lty = i, col = cols[i])
+legend("topright", legend = as.expression(lapply(lams, function(l) bquote(lambda == .(l)))), col = cols, lty = 1:3, pch = c(1, 2, 4))
 
 # (b) matched-sparsity Lasso from the glmnet path
 gl <- glmnet(X, y, alpha = 1, standardize = FALSE, intercept = FALSE)
@@ -689,8 +691,8 @@ summary(log_model)
 cat("\nKey coefficient interpretations:\n")
 cat("Duration: +1 month increases log-odds of default by",
     round(coef(log_model)["duration"], 3), "\n")
-cat("  Odds ratio:", round(exp(coef(log_model)["duration"]), 3), "per month\n")
-cat("Terrible history: log-odds increase by",
+cat("  Odds ratio:", format(exp(coef(log_model)["duration"]), digits = 4), "per month\n")
+cat("Terrible against good history: log-odds change by",
     round(coef(log_model)["historyterrible"], 3),
     "(OR =", round(exp(coef(log_model)["historyterrible"]), 2), ")\n")
 
@@ -727,7 +729,7 @@ cat("3. Multicollinearity among predictors\n")
 cat("4. When feature selection is valuable for interpretation\n")
 ```
 
-**Key Finding**: Compared on a common scale (mean binomial deviance), both models achieve essentially the same out-of-sample fit, so with these five relevant predictors LASSO's shrinkage provides only marginal improvement. LASSO shines when $p \gg n$ or when many candidate predictors are irrelevant and automatic feature selection is valuable.
+**Key Finding**: Longer and larger loans raise the odds of default. The sign for history is the surprise: applicants with a terrible history default less often in these data (17%, against 60% of those with a good history), so the coefficient describes an association in this sample and should not be read as the effect of a bad record. Compared on a common scale (mean binomial deviance), both models achieve essentially the same out-of-sample fit, so with these five relevant predictors LASSO's shrinkage provides only marginal improvement. LASSO shines when $p \gg n$ or when many candidate predictors are irrelevant and automatic feature selection is valuable.
 :::
 :::
 
@@ -737,7 +739,7 @@ cat("4. When feature selection is valuable for interpretation\n")
 Use the `congress109` dataset from the `textir` package containing word counts from speeches of the 109th Congress.
 
 a) Load `congress109Counts` and `congress109Ideology`. What is the dimension of the counts matrix?
-b) Use LASSO to regress `repshare` (proportion of Republican votes) on binarized word presence (>0). Which words are most associated with each party?
+b) Use LASSO to regress `repshare` (the two-party vote share of George W. Bush in the member's constituency in 2004) on binarized phrase presence (>0). Which words are most associated with each party?
 c) Perform 5-fold cross-validation. How well can we predict partisan lean from word usage?
 d) Discuss: Why might predicting partisanship from speech be easier (or harder) than predicting policy positions?
 
@@ -745,14 +747,18 @@ d) Discuss: Why might predicting partisanship from speech be easier (or harder) 
 **Solution**:
 
 ```{r}
+#| fig-height: 4
+#| fig-cap:
+#|   - "Cross-validation error of the Lasso regression of the Republican vote share on word presence."
+#|   - "Words with Lasso coefficients above 0.01 in absolute value. Positive values go with a higher Republican share."
 library(textir)
 library(gamlr)
 
 data(congress109)
 
 # a) Data dimensions
-cat("Counts matrix: ", nrow(congress109Counts), "speeches ×",
-    ncol(congress109Counts), "words\n")
+cat("Counts matrix: ", nrow(congress109Counts), "members of Congress ×",
+    ncol(congress109Counts), "phrases\n")
 
 # b) LASSO regression
 y <- congress109Ideology$repshare
@@ -777,14 +783,15 @@ cat("OOS R²:", round(1 - min(lassoslant$cvm) / var(y), 3), "\n")
 # d) Partisan words visualization
 sig_words <- B[abs(B) > 0.01]
 if (length(sig_words) > 0) {
-  barplot(sort(sig_words), horiz = TRUE, las = 1,
-          col = ifelse(sort(sig_words) > 0, "red", "blue"),
-          main = "Partisan Word Associations",
+  par(mar = c(4, 9, 0.5, 0.5))
+  barplot(sort(sig_words), horiz = TRUE, las = 1, cex.names = 0.7,
+          col = "grey70",
           xlab = "Coefficient (+ = Republican, - = Democrat)")
 }
 ```
 
-**Discussion**: Predicting partisanship from speech is often quite accurate because:
+**Discussion**: The Lasso explains about a third of the variance of the vote share out of sample ($R^2 = 0.35$), so speech carries a clear but partial signal. It carries one because:
+
 1. Politicians use different vocabulary and framing for partisan reasons
 2. Certain topics are "owned" by each party (e.g., "tax" vs "healthcare")
 3. Even neutral words may appear in different contexts

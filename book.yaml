@@ -17,12 +17,12 @@ authors:
 credit_names: ""                 # how a citation names the authors, e.g. "Polson and Sokolov"; empty: built from the family names
 year: 2026
 edition: "1"
-version: "1.0.8"                 # the release tag is v<version>
-date_released: "2026-11-08"
+version: "1.1.0"                 # the release tag is v<version>
+date_released: "2026-12-28"
 publisher: "Independently published"                    # "Independently published" (the imprint KDP shows for a free KDP ISBN)
 # no isbn: a free KDP ISBN may be used only on KDP, so it goes on the ISBN line of kdp.md (private) and is printed
 # only in the print edition (kdp.py interior); this file is published (references/publishing.md)
-doi: "10.5281/zenodo.24060823" # this edition's DOI; zenodo.py reserve writes it before the final build
+doi: "10.5281/zenodo.25707157" # this edition's DOI; zenodo.py reserve writes it before the final build
 license_text: CC-BY-4.0          # text, figures and PDF
 license_code: MIT
 repository: https://github.com/VadimSokolov/bayes_ai_deep_learning   # the public repository, named after the slug like the other books (22 Oct 2026)
@@ -49,9 +49,9 @@ short_description: "A textbook that develops Bayesian reasoning, statistical lea
 description: |
   Modern AI rests on one principle: learning from data under uncertainty. This book builds that principle from the ground up, from Bayes' rule and decision theory to the transformers behind today's large language models.
 
-  Three parts follow the way the ideas developed. Bayesian learning covers probability, utility and decisions, A/B testing, hypothesis testing, stochastic processes, Gaussian processes and reinforcement learning. Statistical learning covers data and pattern matching, regression, logistic regression, tree models, forecasting and model selection. Deep learning covers neural networks, stochastic gradient descent, convolutional networks, language models and AI agents. Worked examples come from finance, sports, medicine, marketing and operations, with code in R and Python and exercises at the end of every chapter.
+  Three parts follow the way the ideas developed. Bayesian learning covers probability, utility and decisions, A/B testing, hypothesis testing, stochastic processes, Gaussian processes and reinforcement learning. Statistical learning covers data and pattern matching, regression, logistic regression, tree models, forecasting and model selection. Deep learning covers neural networks and their theory, stochastic gradient descent, quantile neural networks, language models and AI agents. Worked examples come from finance, sports, medicine, marketing and operations, with code in R and Python and exercises at the end of every chapter.
 
-  Unlike treatments that present machine learning as a toolbox of algorithms, this book treats uncertainty as a first class concern and shows how linear regression, logistic regression and neural networks sit inside one probabilistic framework. Readers learn to quantify what a model does not know, to turn a prediction into a decision, and to see why large language models hallucinate.
+  Unlike treatments that present machine learning as a toolbox of algorithms, this book treats uncertainty as a first class concern and shows how linear regression, logistic regression and neural networks sit inside one probabilistic framework. Readers learn to quantify what a model does not know, to turn a prediction into a decision, and to see why large language models hallucinate. The chapter on AI agents, rewritten for this version, treats the choice between acting and asking as a decision problem and the evaluation of an agent as inference from a finite number of trials.
 
   The book grew out of courses the authors teach to MBA students at the University of Chicago Booth School of Business and to engineering students at George Mason University. It assumes introductory statistics and high school calculus and suits graduate students, data scientists and practitioners who want the mathematics behind the methods.
 source:
@@ -158,15 +158,12 @@ chapters:                        # from bookrepo.py scan; a key of capital lette
     title: "Quantile Neural Networks"
     stem: 21_quantile_neural_networks
   - key: "22"
-    title: "Convolutional Neural Networks"
-    stem: 22_convolutional_neural_networks
-  - key: "23"
     title: "Natural Language Processing"
     stem: 23_natural_language_processing
-  - key: "24"
+  - key: "23"
     title: "Large Language Models"
     stem: 24_large_language_models
-  - key: "25"
+  - key: "24"
     title: "AI Agents"
     stem: 25_ai_agents
 style:

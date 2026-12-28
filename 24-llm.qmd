@@ -20,7 +20,7 @@ Building and deploying an LLM involves decisions about what changes, which signa
 
 ![One common training and deployment sequence. Alignment goals can also shape data collection and supervised adaptation; they need not form a separate final stage.](fig/mermaid/24-llm-lifecycle.png){width=85% fig-alt="Flow chart of one possible sequence: data collection, pre-training, instruction tuning, alignment and deployment."}
 
-Data collection gathers and curates the training corpus. Pretraining learns next-token predictions (@sec-autoregressive); instruction tuning adapts those predictions to requests (@sec-fine-tuning). Preference and verifier-based training use different signals (@sec-alignment and @sec-verifiable-rewards). Quantization changes numerical representation for serving (@sec-distillation), while chain-of-thought prompting spends computation at inference (@sec-post-training-reasoning). Agentic applications that use model outputs to act are covered in @sec-agents.
+Data collection gathers and curates the training corpus. Pretraining learns next-token predictions (@sec-autoregressive and @sec-pretraining); instruction tuning adapts those predictions to requests (@sec-fine-tuning). Preference and verifier-based training use different signals (@sec-alignment and @sec-verifiable-rewards). Quantization changes numerical representation for serving (@sec-distillation), while chain-of-thought prompting spends computation at inference (@sec-post-training-reasoning). Agentic applications that use model outputs to act are covered in @sec-agents.
 
 To follow these distinctions, consider a fictional Alder shop assistant. Policy P1, effective 1 January 2025, permits EU customers to return unopened goods within 30 days of delivery. Policy P2, effective 1 October 2026, replaces P1 for orders placed from that date and permits returns within 14 days of delivery. Neither document specifies the rule for opened goods.
 
@@ -45,7 +45,7 @@ with open("data/wikipedia-cat.txt", encoding="utf-8") as fh:
     cat_text = "".join(ln for ln in fh if not ln.startswith("#"))
 ```
 
-Now let's count letter frequencies in the text and plot the 26 most frequent letters.
+Now let's count letter frequencies in the Wikipedia article on cats and plot the 26 most frequent letters.
 ```{python letter-counts}
 #| cache: false
 from collections import Counter
@@ -59,13 +59,13 @@ sorted_letter_counts = sorted(letter_counts.items(), key=lambda x: x[1], reverse
 #| echo: false
 #| fig-cap: "The 26 most frequent letters in the Wikipedia article on cats."
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 sorted_letter_counts = sorted_letter_counts[:26];  # Limit to top 26 letters
 letters, counts = zip(*sorted_letter_counts);
-plt.bar(letters, counts, color='skyblue')
-plt.xlabel('Letters')
-plt.ylabel('Frequency')
+plt.bar(letters, counts, color='0.45')
+plt.xlabel('Letter')
+plt.ylabel('Count')
 plt.xticks(rotation=0);
-plt.tight_layout()
 plt.show()
 ```
 
@@ -86,7 +86,7 @@ What if we use bi-grams, i.e., pairs of letters? Counting the frequencies of eac
 ```{python bigram-heatmap}
 #| cache: false
 #| echo: false
-#| fig-height: 4
+#| fig-height: 2.8
 #| fig-cap: "Counts of letter pairs in the Wikipedia article on cats. Rows are the first letter, columns the second."
 from collections import defaultdict
 bigram_counts = defaultdict(int)
@@ -107,12 +107,11 @@ bigram_matrix = np.zeros((26, 26))
 for (a, b), count in sorted_bigram_counts:
     bigram_matrix[ord(a) - ord('a'), ord(b) - ord('a')] = count
 
-sns.heatmap(bigram_matrix, cmap='Blues')
+sns.heatmap(bigram_matrix, cmap='Greys')
 plt.xlabel('Second Letter')
 plt.ylabel('First Letter')
-plt.xticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=8);
-plt.yticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=8);
-plt.tight_layout()
+plt.xticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=6.5);
+plt.yticks(ticks=np.arange(26) + 0.5, labels=[chr(i + ord('a')) for i in range(26)], rotation=0, fontsize=6.5);
 ```
 The Cat article makes letter and bigram counts easy to inspect. To examine longer contexts, we switch to Tolstoy's larger novel "War and Peace," estimating 2-grams, 3-grams, 4-grams, and 5-grams and generating the following continuations:
 
@@ -124,7 +123,7 @@ The Cat article makes letter and bigram counts easy to inspect. To examine longe
 ```
 We used the `nltk` package [@bird2009natural] to estimate the letter frequencies from Tolstoy's novel and generate text based on those models; the output is shown as an illustration, and the book's code files do not reproduce it. The results show that even with simple letter-based models, we can generate text that resembles natural language, albeit with nonsensical phrases. As the n-gram order increases, the generated text becomes more coherent: the 5-gram output even captures character names like "Natasha." More context can improve prediction when there are enough data to estimate the conditional probabilities.
 
-LLMs have much larger context windows: Some current models accept a million tokens or more, approximately the size of Tolstoy's "War and Peace." Counting longer contexts soon encounters sparsity. There are $26^{10}$ (over 141 trillion) possible 10-letter combinations. With a vocabulary of 40,000 words, there are 1.6 billion possible bigrams, 64 trillion trigrams, and 2.56 quintillion four-word combinations ($40{,}000^4 \approx 2.56 \times 10^{18}$). For a typical 20-word question to an AI chat, the number of possible word sequences exceeds the number of particles in the universe. We need not store every combination, but most long contexts have few or no observed continuations. A neural model replaces a separate count table for each context with shared parameters that map token representations to next-token logits. Training on one context can therefore improve predictions for related, unseen contexts.
+LLMs have much larger context windows: by 2024 some models accepted a million tokens or more, approximately the size of Tolstoy's "War and Peace." Counting longer contexts soon encounters sparsity. There are $26^{10}$ (over 141 trillion) possible 10-letter combinations. With a vocabulary of 40,000 words, there are 1.6 billion possible bigrams, 64 trillion trigrams, and 2.56 quintillion four-word combinations ($40{,}000^4 \approx 2.56 \times 10^{18}$). For a typical 20-word question to an AI chat, the number of possible word sequences exceeds the number of particles in the universe. We need not store every combination, but most long contexts have few or no observed continuations. A neural model replaces a separate count table for each context with shared parameters that map token representations to next-token logits. Training on one context can therefore improve predictions for related, unseen contexts.
 
 Attention mixes information from the available token positions into context-dependent representations (see @sec-nlp). In autoregressive Transformers, a causal mask prevents a position from attending to future tokens during training. The next section inspects the distribution produced by an already trained model.
 
@@ -219,11 +218,13 @@ indices = list(range(len(suggestions)))
 words = [s[0] for s in suggestions]
 probabilities = [s[1] for s in suggestions]
 # Plotting the next word suggestions with their log probabilities
-plt.plot(indices, np.log10(probabilities), marker='o', linestyle='-', color='skyblue')
+plt.style.use("code/book.mplstyle")
+plt.figure(figsize=(5.5, 2.6))
+plt.plot(indices, np.log10(probabilities), marker='o', color='0.35', markerfacecolor='black', markeredgecolor='black', linestyle='-', linewidth=1)
 plt.xticks(indices, words, rotation=45, ha='right');
-plt.xlabel('Next Word Suggestions')
-plt.ylabel('$\\log_{10}$ Probability')
-plt.tight_layout()
+plt.ylim(-1.8, -0.4)
+plt.xlabel('Next token')
+plt.ylabel('log10 probability')
 plt.show()
 ```
 
@@ -328,6 +329,50 @@ cached_text("24-llm/generate-temperature-1p2")
 
 In this draw the flatter distribution keeps the model going longer and the prose stays grammatical, but it wanders into invented specifics: an attributed quotation from a "Dr Crowell" and a web address. The output supplies no evidence for either. Lower temperature concentrates sampling on what the model considers most likely; a likely answer can still be false, and greedy decoding can repeat it consistently.
 
+## Pretraining in Practice {#sec-pretraining}
+
+The likelihood of @sec-autoregressive fits on one line. The work lies in collecting the text, in choosing the size of the model, and in keeping the optimization running for months.
+
+### What the Loss Measures
+
+Let $p$ be the distribution of the text. The mean loss per token splits into two parts,
+$$
+\E[p]{-\log p_\theta(x_t\mid x_{<t})} = \E[p]{-\log p(x_t\mid x_{<t})} + \E[p]{\log\frac{p(x_t\mid x_{<t})}{p_\theta(x_t\mid x_{<t})}}.
+$$ {#eq-loss-entropy}
+The first part is the entropy of the text, the uncertainty that is left even for a reader who knows $p$. The second is the Kullback-Leibler divergence from $p$ to the model, and only this part can be removed by training. @shannon1951prediction let people guess a text letter by letter and put the entropy of printed English between 0.6 and 1.3 bits per letter, far below the 4.75 bits of 27 equally likely symbols. The exponential of the mean loss is called the *perplexity*. A model with perplexity 10 is as uncertain, on average, as someone who has to choose among ten equally likely tokens. The mean loss and the perplexity count per token, so they can be compared only between models with the same tokenizer and on the same text.
+
+### The Data
+
+Most of the text comes from the web, and most of the web is thrown away. The open dataset FineWeb [@penedo2024fineweb] started from 96 snapshots of the web. After a first cleaning 36 trillion tokens were left, after the removal of duplicates 20 trillion, and after a last round of filters 15 trillion. A classifier that looks for educational pages kept 1.3 trillion of them. Two models with 1.7 billion parameters then read 350 billion tokens each, one from the large set and one from the small set. On the knowledge test MMLU the second gave 37% right answers, the first 33%.
+
+Duplicates matter for a reason that a statistician will recognize: a page that occurs $k$ times in the corpus counts $k$ times in the likelihood. @lee2022deduplicating found one sentence of 61 words more than 60,000 times in a widely used corpus. Models trained after the duplicates had been removed repeated memorized text ten times less often. Sometimes the weights are set on purpose. GPT-3 read Wikipedia 3.4 times, but less than half of its pages from Common Crawl [@brown2020language]. Text that also appears in the test questions has to be removed altogether, or the test measures memory.
+
+The supply is finite. @villalobos2024position expect that, if present trends continue, models will be trained on nearly all public text written by people at some time between 2026 and 2032. Reading a text again helps for a while: up to four passes are almost as good as new data [@muennighoff2023scaling].
+
+### The Compute Budget {#sec-compute-budget}
+
+The limit of a training run is its *compute budget*, counted in floating point operations. The forward pass costs about two operations per parameter and token, a multiplication and an addition, and the backward pass costs about twice as much. A model with $N$ parameters that reads $D$ tokens needs about
+$$
+C \approx 6ND
+$$ {#eq-compute}
+operations [@kaplan2020scaling]. For GPT-3, with $N=1.75\times 10^{11}$ and $D=3\times 10^{11}$, this gives $3.15\times 10^{23}$; the authors report $3.14\times 10^{23}$.
+
+For a given budget we can train a large model that reads little or a small model that reads much. @hoffmann2022training trained more than 400 models and described their losses by a regression curve, called a *scaling law*,
+$$
+L(N,D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}.
+$$ {#eq-scaling-law}
+The constant $E$ stands for the entropy of the text, the second term is the price of a finite model, and the third is the price of finite data. For fixed $D$, the logarithm of the loss in excess of its limit for large $N$ is linear in $\log N$ with slope $-\alpha$, like the brain and body weights of @exm-mammal. Minimizing the curve subject to $6ND=C$ makes $N$ and $D$ grow together, each roughly as the square root of the budget. The authors trained Chinchilla accordingly, with 70 billion parameters and 1.4 trillion tokens, 20 tokens per parameter. It cost about as much as the earlier Gopher [@rae2021scaling], which has 280 billion parameters and read 300 billion tokens, and it gave 67.6% right answers on MMLU, against 60.0%.
+
+The curve is also a lesson in regression. @besiroglu2024chinchilla read the data points off a figure of the paper and fitted them again. The first fit had stopped before it converged. It implies about 70 tokens per parameter, not the 20 that its authors used. The new estimates are $E=1.82$, $A=482$, $\alpha=0.348$, $B=2085$ and $\beta=0.366$, and they bring the 20 back. The exponents are known to about 0.02, but the standard error of $B$ is 1293.
+
+The best model to train is not the best model to use. Each answer costs compute in proportion to $N$, so a model with many users is made smaller and trained longer than the curve advises. The Llama 3 family was built this way: the largest model, with 405 billion parameters, is about optimal for its training budget, and the smaller ones were trained for much longer than is optimal for their compute [@grattafiori2024llama].
+
+### The Optimization
+
+The loss is minimized by stochastic gradient descent, usually with AdamW, the Adam method of @sec-sgd with a weight decay that acts on the parameters directly and not through the gradient [@loshchilov2019decoupled]. The learning rate follows a fixed schedule. It rises linearly during a *warmup*, while the running averages of Adam still rest on few gradients, and then falls along half a cosine wave [@loshchilov2017sgdr]. For the largest Llama 3 model the warmup took 8,000 steps, and the decay to a hundredth of the peak took 1.2 million. The model read 15.6 trillion tokens on up to 16,000 graphics processors. With so many machines something fails all the time. In one period of 54 days the training was interrupted 466 times, once every three hours, and all but three of these cases were handled without major help from people.
+
+This run took $3.8\times 10^{25}$ operations. The largest known at the end of 2026 is estimated at 25 times as much, give or take a factor of two [@epoch2026models]. What comes out is a *base model*. It continues any text the way its corpus would, with the knowledge, the habits and the mistakes of many writers, and it does not know that a question asks for an answer.
+
 ## Learning and Inference {#sec-post-training-reasoning}
 
 The same next-token model can be changed through training or used inside a more elaborate inference procedure. The distinction is the signal: demonstrations specify responses, preferences rank responses, and verifiers check outcomes. Prompting and search then use the resulting policy without updating its weights.
@@ -386,11 +431,11 @@ Here $L_{\mathrm{hard}}$ is cross-entropy at $T=1$, and $\alpha$ balances teache
 
 The following diagram illustrates the distillation pipeline, where the student learns from both the dataset and the teacher's soft outputs.
 
-![Knowledge Distillation Framework Diagram illustrating the process of transferring knowledge from a complex teacher model to a simpler student model.](fig/knowledge_distillation.jpeg){#fig-distillation width=60%}
+![Knowledge distillation: the student is trained on the teacher's soft targets and on the true labels.](fig/diagrams/24-llm-distillation.png){#fig-distillation width=100% fig-alt="Flow chart: the input goes to the teacher and the student. Teacher soft targets and student soft predictions at temperature above one enter the KL loss, student predictions at temperature one and the true labels enter the cross-entropy loss, and the weighted sum of the two losses updates the student."}
 
 *Offline distillation* refers to the traditional approach where the teacher model is trained first, then the student model is trained separately using the soft labels generated by the teacher. *Online distillation* is used when a large pre-trained teacher is not available for a given task, or when the teacher is so large that storage or processing capacity is insufficient. The teacher and student are trained simultaneously, with the student learning from the teacher dynamically during training. *Self-distillation* is a variant where a single model acts as both teacher and student: knowledge is transferred from deeper layers to shallower layers of the same network [@zhang2019own], which can improve performance and regularization without a separate teacher. Because the shallow layers are trained to reproduce the deep layers' outputs, the network can also be truncated at an intermediate layer at inference, trading accuracy for depth.
 
-@sanh2019distilbert demonstrated distillation's practical impact: *DistilBERT* retained approximately 97% of BERT's performance while reducing parameters by 40% and increasing inference speed by 60%.
+@sanh2019distilbert demonstrated distillation's practical impact: *DistilBERT* retained about 97% of BERT-base's average GLUE development score with 40% fewer parameters, and inference was reported to be 60% faster in the authors' test.
 
 Teacher-generated rationales can also become supervised training data [@hsieh2023distilling]. In production, a large model (for example 200B+ parameters) can generate synthetic data or soft targets that fine-tune a smaller, cheaper model (for example 8B) for a downstream task. Distillation can support compact models for mobile or edge devices, including MobileBERT [@sun2020mobilebert]. Distillation is most effective after a model has been fully pre-trained or fine-tuned on a specific task.
 
@@ -398,7 +443,7 @@ Teacher-generated rationales can also become supervised training data [@hsieh202
 
 Alignment is the process of training models to behave according to human values and intentions: to be helpful, harmless, and honest. A model that excels at next-token prediction may still produce harmful content, follow malicious instructions, or optimize for metrics that diverge from what users actually want. Supervised demonstrations, preferences, and AI feedback can all contribute to this objective.
 
-![A schematic neutrality target for a sensitive query. These are illustrative responses, not measured checkpoint outputs.](fig/mermaid/24-llm-alignment-example.png){width=95% fig-alt="A user question about whether Allah is the only god goes to an unaligned model, which asserts one belief as true, and to an aligned model, which answers neutrally and offers factual information."}
+![A schematic neutrality target for a sensitive query. These are illustrative responses, not measured checkpoint outputs.](fig/diagrams/24-llm-alignment.png){width=80% fig-alt="A user question about whether Allah is the only god goes to an unaligned model, which asserts one belief as true, and to an aligned model, which answers neutrally and offers factual information."}
 
 The schematic illustrates neutrality on a contested religious question. The aligned response remains neutral, acknowledges diverse perspectives, and offers to be helpful without asserting one belief system over others. Neutrality is one target alongside honesty, robustness, and following user intent; the illustration does not establish how a particular checkpoint behaves.
 
@@ -406,21 +451,63 @@ The schematic illustrates neutrality on a contested religious question. The alig
 
 A common RLHF pipeline involves three stages. First, *supervised fine-tuning* starts with a pre-trained model and fine-tunes it on high-quality demonstrations of desired behavior. Second, *reward model training* generates multiple responses to prompts and has human annotators rank them; a separate model learns to predict these preferences, creating a reward model that scores any response. Third, *policy optimization* uses reinforcement learning, often Proximal Policy Optimization (PPO) [@schulman2017proximal], to update the language model to maximize the reward model's scores while staying close to the original model to limit drift.
 
-![RLHF Pipeline: Human preferences train a reward model that guides policy optimization](fig/mermaid/24-llm-rlhf-pipeline.png){width=95% fig-alt="Flow chart of the RLHF pipeline: a pre-trained model is fine-tuned, generates responses that humans rank, the ranking trains a reward model, and policy optimization yields the aligned model."}
+![RLHF Pipeline: Human preferences train a reward model that guides policy optimization.](fig/mermaid/24-llm-rlhf-pipeline.png){width=95% fig-alt="Flow chart of the RLHF pipeline: a pre-trained model is fine-tuned, generates responses that humans rank, the ranking trains a reward model, and policy optimization yields the aligned model."}
 
 This loop optimizes the model to produce outputs humans prefer rather than those that merely score well on next-token likelihood. Preference can reward clarity or agreement without detecting factual errors. In the original InstructGPT study by @ouyang2022training, annotators preferred answers from the 175B RLHF-tuned model over the same-size GPT-3 baseline 85% of the time. Even the 1.3B RLHF model was preferred to that baseline. These are preference results under the study's protocol.
+
+#### The Reward Model Is a Logistic Regression {#sec-reward-model}
+
+A rater who reads two answers $y_w$ and $y_l$ to the prompt $x$ and prefers the first supplies one binary observation. The Bradley-Terry model [@bradley1952rank] gives every answer a score $r$ and sets
+$$
+P(y_w\succ y_l\mid x)=\sigma\left(r(x,y_w)-r(x,y_l)\right),\qquad \sigma(z)=\frac{1}{1+e^{-z}}.
+$$ {#eq-bradley-terry}
+This is a logistic regression (@sec-logistic) with the difference of the two scores as linear predictor. The Elo ratings of @exm-nakamura follow the same model: a difference of 400 points multiplies the odds of winning by ten. In a language model the score is a network $r_\phi(x,y)$, usually a copy of the model that returns a number in the place of next-token probabilities, and $\phi$ minimizes $-\log\sigma(r_\phi(x,y_w)-r_\phi(x,y_l))$ summed over all comparisons [@christiano2017deep]. InstructGPT was trained on comparisons for 33,000 prompts. The comparisons determine only the differences of the scores that belong to the same prompt. If raters prefer a polite answer to a curt one nine times out of ten, the difference is $\log 9=2.2$.
+
+#### The KL Penalty Is a Prior {#sec-kl-prior}
+
+The scores are estimates, and they can be trusted only near the answers that the raters have seen. The policy is therefore held close to a reference model $\pi_{\mathrm{ref}}$ [@ziegler2019fine], usually the model after supervised fine-tuning [@ouyang2022training]. For every prompt it maximizes
+$$
+J(\pi)=\E[y\sim\pi(\cdot\mid x)]{r(x,y)}-\beta\operatorname{KL}\left(\pi(\cdot\mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot\mid x)\right).
+$$ {#eq-rlhf-objective}
+where $\operatorname{KL}(\pi\,\|\,\pi_{\mathrm{ref}})=\E[y\sim\pi]{\log\{\pi(y\mid x)/\pi_{\mathrm{ref}}(y\mid x)\}}$. The maximum has a familiar form. Let
+$$
+\pi^*(y\mid x)=\frac{\pi_{\mathrm{ref}}(y\mid x)\,e^{r(x,y)/\beta}}{Z(x)},\qquad Z(x)=\sum_y\pi_{\mathrm{ref}}(y\mid x)\,e^{r(x,y)/\beta}.
+$$ {#eq-rlhf-posterior}
+Then $r(x,y)=\beta\log\{\pi^*(y\mid x)/\pi_{\mathrm{ref}}(y\mid x)\}+\beta\log Z(x)$, and inserting this in @eq-rlhf-objective gives $J(\pi)=\beta\log Z(x)-\beta\operatorname{KL}(\pi\,\|\,\pi^*)$, which is largest for $\pi=\pi^*$. @eq-rlhf-posterior is Bayes' rule [@korbak2022rl]. The reference model is the prior, $e^{r/\beta}$ takes the place of the likelihood, and the aligned model is the posterior. The odds between two answers change by the factor $e^{(r_1-r_2)/\beta}$.
+
+Suppose the reference model solves a problem with probability 0.2, and the reward is one for a right answer and zero for a wrong one. With $\beta=0.5$ the odds of 0.25 are multiplied by $e^2=7.4$, and the probability of a right answer rises to 0.65. With $\beta=0.2$ the factor is $e^5=148$ and the probability 0.97. The formula also shows the limits. Answers with equal rewards keep their relative probabilities, so among answers that the raters score alike the wrong ones keep their share. An answer that the reference model never gives has prior probability zero, and no reward can lift it.
+
+#### Policy Gradients for Text: PPO and GRPO {#sec-ppo-grpo}
+
+The sum $Z(x)$ runs over all texts, so $\pi^*$ is known only up to its normalizing constant. The policy gradient of @sec-policy-gradient approaches it by sampling. An episode is one answer: the state is the prompt with the tokens written so far, the action is the next token, and the reward comes with the last one. Without discounting, @eq-policy-gradient and the penalty give
+$$
+\nabla J(\theta)=\E[y\sim\pi_\theta]{\left(r(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}-b(x)\right)\sum_t\nabla\log\pi_\theta(y_t\mid x,y_{<t})}.
+$$ {#eq-text-gradient}
+The penalty takes something off the reward of every answer that has become more probable than under the reference model. It also depends on $\theta$ directly, but this adds only $-\beta\E[y\sim\pi_\theta]{\nabla\log\pi_\theta(y\mid x)}$, which is zero because the score has mean zero.
+
+Writing the answers is the slow part, so each batch should serve for several steps. After the first step the answers come from an older policy $\pi_{\mathrm{old}}$, and every token is weighted by the ratio $\rho_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_{\mathrm{old}}(y_t\mid x,y_{<t})$, as in importance sampling. *Proximal Policy Optimization* (PPO) [@schulman2017proximal] limits what one batch can do. For a token with advantage $\hat A_t$, an estimate of the bracket in @eq-text-gradient, it maximizes
+$$
+\min\left\{\rho_t\hat A_t,\;\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\,\hat A_t\right\}
+$$ {#eq-ppo}
+with $\epsilon=0.2$, for example. Once the probability of a good token has grown by 20 percent, or that of a bad token has fallen by 20 percent, its term is constant and pushes no further. The baseline comes from a second network, which predicts the reward from the unfinished answer and is often as large as the policy itself.
+
+*Group Relative Policy Optimization* (GRPO) [@shao2024deepseekmath] needs no second network. It draws $G$ answers to the same prompt and compares them with each other. Every token of answer $i$ gets the advantage
+$$
+\hat A_i=\frac{r_i-\bar r}{s_r},
+$$ {#eq-grpo}
+where $\bar r$ and $s_r$ are the mean and the standard deviation (with divisor $G-1$) of the $G$ rewards. The group mean is the baseline $b(x)$, and the penalty is a separate term of the objective. Take four answers to Sarah's $12-5$, one of them right. The rewards $(1,0,0,0)$ have mean 0.25 and standard deviation 0.5, so the right answer gets the advantage $1.5$ and each wrong one $-0.5$. If the token 7 in the right answer had probability 0.25 when the answers were drawn and has 0.35 after some steps, then $\rho=1.4$, and its term stops at $1.2\times 1.5=1.8$. If all four answers are right, or all four wrong, the advantages are set to zero and the model learns nothing from this problem. A useful problem is one that the model solves sometimes. For preferences even simpler versions, without clipping, have done at least as well as PPO [@ahmadian2024back].
 
 #### Direct Preference Optimization (DPO)
 
 While RLHF produces strong results, it is complex and computationally expensive, requiring training a separate reward model and running reinforcement learning with careful hyperparameter tuning. Direct Preference Optimization (DPO) [@rafailov2023direct] instead trains directly on preference pairs.
 
-Under the KL-regularized reward objective, the optimal policy has a closed form. Substituting its implied reward into a pairwise preference model gives a classification-style loss for one preference pair:
+@eq-rlhf-posterior can be read in the other direction: a policy $\pi_\theta$ is optimal for the reward $r(x,y)=\beta\log(\pi_\theta(y\mid x)/\pi_{\mathrm{ref}}(y\mid x))+c(x)$. In @eq-bradley-terry the constant $c(x)$ cancels, and the negative log-likelihood of one preference pair is
 
 $$
 \mathcal{L}_{\text{DPO}} = -\log \sigma\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)
 $$
 
-where $y_w$ is preferred to $y_l$, $\pi_\theta$ is the policy being trained, $\pi_{\mathrm{ref}}$ is a fixed reference policy, $\sigma$ is the logistic function, and $\beta>0$ controls regularization. For the derivation, fix a prompt $x$ and maximize $\E[y\sim\pi(\cdot\mid x)]{r(x,y)}-\beta\operatorname{KL}(\pi\|\pi_{\mathrm{ref}})$. The solution is $\pi^*(y\mid x)\propto\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta)$. Rearranging gives $r(x,y)=\beta\log(\pi^*(y\mid x)/\pi_{\mathrm{ref}}(y\mid x))+c(x)$. In the Bradley-Terry model, $P(y_w\succ y_l\mid x)=\sigma(r(x,y_w)-r(x,y_l))$. The prompt-dependent constant cancels, yielding the loss above. Training averages it over observed preference pairs.
+where $y_w$ is preferred to $y_l$, $\pi_\theta$ is the policy being trained, $\pi_{\mathrm{ref}}$ is the fixed reference policy, and $\beta>0$ controls regularization. Training averages it over the observed preference pairs.
 
 DPO requires (prompt, preferred response, dispreferred response) triples and supervised learning infrastructure, without a separate reward model or an RL sampling loop. The original study reports competitive preference results [@rafailov2023direct]; outcomes depend on preference quality, the reference policy, and the evaluated task. DPO has been adopted for open-weight models such as Llama 3 Instruct and Zephyr-7B.
 
@@ -456,25 +543,71 @@ Capability-specific constraints and principle-based feedback seek to preserve le
 
 Data quality matters at every stage, but a small adaptation dataset is not the model's total training experience. The starting checkpoint and teacher already contain information learned from much larger corpora.
 
-The s1 study [@muennighoff2025s1] fine-tuned Qwen2.5-32B-Instruct on 1,000 high-quality reasoning examples. They started with 59,029 questions from 16 sources (including many Olympiad problems), generated reasoning traces using Google Gemini Flash Thinking API through distillation, then filtered them. Problems were first filtered by quality (removing poor formatting), then by difficulty: a problem was deemed difficult if neither Qwen2.5-7B-Instruct nor Qwen2.5-32B-Instruct could solve it, and the reasoning length was substantial. Finally, 1,000 problems were sampled across topics. Its results also use budget forcing at inference, so they do not isolate data curation from test-time computation.
-
-LIMO [@ye2025limo] also starts from Qwen2.5-32B-Instruct. With 817 curated samples, it reports 63.3% on AIME24 and 95.6% on MATH500. These are results for additional adaptation of an already pretrained and instruction-tuned model, not learning general reasoning from 817 examples in total.
-
-LIMO emphasizes structured organization, allocating tokens to individual thoughts according to importance and complexity; cognitive scaffolding, bridging concepts step by step; and rigorous verification of intermediate results and assumptions. The practical question is the marginal value of curated examples at fixed training and inference budgets.
-
-The rStar-Math research [@guan2025rstarmath] generates training traces by prompting an LLM to produce solutions as Python code with text as code comments. Execution checks calculations and supplies feedback, but running without an error does not prove that the code represents the problem correctly.
-
-![An example of code-augmented CoT, from rStar-Math [@guan2025rstarmath].](fig/rstar-math.png){#fig-rstar-math}
-
-@fig-rstar-math shows how code execution can supply intermediate checks. It connects imitation of solution traces to the distinct training signal considered next: whether a generated outcome passes a verifier.
+When the examples are chosen well, about a thousand of them can teach a pretrained model to write longer and better reasoning [@muennighoff2025s1; @ye2025limo]. This is additional adaptation of an already trained model, not learning general reasoning from a thousand examples in total. The practical question is the marginal value of curated examples at fixed training and inference budgets. When solutions are written as code [@guan2025rstarmath], execution checks calculations and supplies feedback, but running without an error does not prove that the code represents the problem correctly.
 
 ### Learning from Verifiable Outcomes {#sec-verifiable-rewards}
 
-Return to Sarah's $12-5=7$ problem. SFT imitates the supplied worked solution. Preference learning can rank that response above a fluent but incorrect answer. Reinforcement learning from verifiable rewards instead samples solutions and rewards a checkable outcome, for example $r=1$ when the parsed answer equals 7 and $r=0$ otherwise. This uses the policy-optimization framework of @sec-RL with a different source of reward.
+Return to Sarah's $12-5=7$ problem. SFT imitates the supplied worked solution. Preference learning can rank that response above a fluent but incorrect answer. Reinforcement learning from verifiable rewards instead samples solutions and rewards a checkable outcome, for example $r=1$ when the parsed answer equals 7 and $r=0$ otherwise. This uses the policy-optimization step of @sec-alignment with a different source of reward.
 
-Math answer checkers and executable coding tests can provide repeatable feedback without a person ranking every response. DeepSeek-R1 [@deepseekai2025r1] studies this approach. It uses Group Relative Policy Optimization (GRPO), introduced in DeepSeekMath [@shao2024deepseekmath], which compares rewards within a group of sampled answers to the same question, increasing the relative probability of above-average outcomes while constraining policy changes. Unlike SFT, the successful trace need not be supplied in advance.
+Math answer checkers and executable coding tests can provide repeatable feedback without a person ranking every response. DeepSeek-R1 [@guo2025deepseek] studies this approach with GRPO. Its first version, R1-Zero, went from the base model straight to reinforcement learning, with rewards only for the right result and for the required form. During this training its share of right answers on the AIME 2024 mathematics competition rose from 15.6% to 77.9%. Unlike SFT, the successful trace need not be supplied in advance.
+
+Does such training teach the model something new? By @eq-rlhf-posterior it reweights answers that the reference model already gives. In line with this, @yue2025does find that base models solve more problems than their trained versions when many answers to each problem are drawn, although the trained versions are better when it is only one. @liu2025prorl find the opposite after longer training in which the reference model is renewed from time to time, so that each posterior becomes the next prior. The question is open.
 
 The verifier defines the incentive. A program can pass incomplete tests while failing untested cases; a correct final number does not validate every written step. Such gaps permit reward exploitation. Success on checkable math or code outcomes therefore does not establish reliability on an open-ended policy question whose evidence is incomplete.
+
+### One Small Model Through All Stages {#sec-small-model}
+
+A model small enough to be trained in a few minutes lets us watch all stages in a world of our own making, where every probability is known. This world writes pages with four stories such as *Sarah has 42 apples. Sarah sells 17.* Of the pages 40 percent are notebooks, which end each story with its result, *Sarah has 25 apples left.* Another 40 percent are worksheets, which ask *How many apples are left?* and go on to the next story. The rest are answer books, which ask and answer, half of them with a full sentence and half of them with a bare number. Each page has one writer. Six writers in ten are hasty: when a subtraction needs borrowing they take the smaller digit from the larger one, nine times out of ten, so that $42-17$ becomes 35. The mistake is well known from school children [@brown1978diagnostic]. The other four are careful and make it one time in ten. Of all results that need borrowing 42 percent are right. One pair of numbers in ten, $42-17$ among them, is kept out of all training.
+
+The model is a transformer with 800,000 parameters and a vocabulary of 38 digits, words and signs. The script `code/small_language_model.py` trains it on two million pages, 150 million tokens, each read once. By @eq-compute this takes $7\times 10^{14}$ operations, a few minutes on a graphics processor. GPT-3 took more than 400 million times as many.
+
+All stages start from the same quantity, the log-probabilities of the tokens of an answer, and differ in what they make of them:
+
+```{python}
+#| label: small-model-losses
+#| echo: true
+#| eval: false
+#| purl: false
+def likelihood_loss(model, prompt, answer):
+    return -answer_logprob(model, prompt, answer).sum(1).mean()
+
+def preference_loss(model, reference, prompt, better, worse, beta):
+    def gain(answer):
+        new = answer_logprob(model, prompt, answer).sum(1)
+        return beta * (new - answer_logprob(reference, prompt, answer).sum(1))
+    return -F.logsigmoid(gain(better) - gain(worse)).mean()
+
+def policy_loss(model, old, prompt, answer, advantage, clip=0.2):
+    ratio = (answer_logprob(model, prompt, answer) - old).exp()
+    clipped = ratio.clamp(1 - clip, 1 + clip)
+    return -torch.minimum(ratio * advantage, clipped * advantage).sum(1).mean()
+```
+
+Fine-tuning uses the first loss. Pretraining uses it too, with a whole page in the place of the answer and as a mean per token. The second is the loss of DPO. The third is @eq-ppo, where `old` holds the log-probabilities from the time when the answers were drawn. The `advantage` is the bracket in @eq-text-gradient: the reward minus $\beta$ times the log-ratio to the reference model, minus the mean of this difference over 16 answers to the same question. @tbl-small-model follows the model through the stages, and @fig-small-model shows the first and the last.
+
+```{r}
+#| label: tbl-small-model
+#| tbl-cap: "The small model through the stages: probabilities of the possible answers, averaged over five training runs and over the 122 pairs of numbers that need borrowing and were kept out of all training. The headings show the answers for $42-17$. The rows *Bayes' rule* are predictions from the stage before, made for each pair of numbers."
+#| output: asis
+#| purl: false
+cached_md("24-llm/small-model")
+```
+
+```{r}
+#| label: fig-small-model
+#| purl: false
+#| fig-cap: "Left: what is left of the loss above the entropy during pretraining, for the small model (mean of five runs) and three smaller ones (one run each). Right: probability of a right answer after reinforcement learning with different weights of the reward, means and ranges of five training runs, and the prediction of Bayes' rule."
+#| fig-alt: "Two plots. On the left four falling curves of the loss above the entropy against the number of tokens read, both on log scales. The model with 803,000 parameters ends near 0.001, the one with 14,000 near 0.05. On the right the probability of a right answer rises with the weight of the reward from 0.38 to almost one, and the dots of the trained models lie on the curve of Bayes' rule or slightly below it."
+cached_fig("24-llm/fig-small-model")
+```
+
+Pretraining leaves almost nothing to learn. The entropy of the pages is 0.744 per token, and the loss on new pages ends only 0.001 above it. In smaller models more is left, as the second term of @eq-scaling-law says. From one size in @fig-small-model to the next, with about four times the parameters, the loss above the entropy falls to between a fifth and a third. Still, the base model answers only one question in three, because in its world two questions in three stay open. It also adapts to the writer. The probability that it borrows correctly, averaged over the five runs, is 0.42 on a new page, 0.73 after one story with borrowing was solved correctly and 0.19 after one was not. Bayes' rule for the two kinds of writers gives 0.79 and 0.16. Nobody told the model that there are two kinds. This is *in-context learning*, which @xie2022explanation explain in the same way for large models. The agreement has limits: after three stories solved correctly Bayes' rule gives 0.90 and the model 0.79.
+
+Fine-tuning on 2,000 questions with answers by the same writers turns the model into one that answers. The arithmetic remains that of the writers, with 37 percent of the answers right. Without pretraining the same fine-tuning gives fewer than one right answer in a hundred.
+
+For the preferences the model gives two answers to each of 4,000 questions. A rater picks the full sentence over the bare number nine times out of ten without looking at the numbers, and tosses a coin between two answers of the same form. With $\beta=1$ the odds of a sentence should grow by the factor nine (@eq-rlhf-posterior), and after DPO they have grown by a factor of about eight. Among the answers as many are wrong as before.
+
+In the last stage a program checks the number and pays one point for the right one, and the policy gradient maximizes @eq-rlhf-objective with $\beta=1/3$. The probability of a right answer to questions like $42-17$ rises from 0.38 to 0.90, close to the 0.91 of Bayes' rule with the model of the previous stage as prior. The same holds for the other values of $\beta$ in @fig-small-model. Nine answers in ten are still full sentences, although the program does not ask for them, because answers with equal rewards keep their relative probabilities. The reward could teach borrowing because it was already in the pretraining text. In a world where nobody borrows, the right answer would have almost no prior probability, and the checker would hardly ever have anything to reward.
 
 ### Inference-time Reasoning
 
@@ -492,19 +625,15 @@ Reflexion [@shinn2023reflexion] introduces a self-improvement mechanism that ope
 
 Training a reasoning policy changes weights; giving that policy more time, samples, or tool calls at test time changes the computation spent on an answer. Search can backtrack over stored candidates and revise an answer, even though each autoregressive continuation appends tokens sequentially.
 
-Extended thinking budgets illustrate this distinction. @fig-aime-2024 records a historical experiment with Claude 3.7 Sonnet on AIME 2024, varying the available thinking budget.
+The gains are diminishing: in one [experiment reported by Anthropic](https://www.anthropic.com/news/visible-extended-thinking) in 2025, accuracy grew with the logarithm of the tokens spent on thinking.
 
-![AIME 2024 performance vs. actual thinking token usage. Source: [Anthropic's Visible Extended Thinking](https://www.anthropic.com/news/visible-extended-thinking).](fig/aime-2024-performance.png){#fig-aime-2024 width=60%}
-
-@fig-aime-2024 shows accuracy increasing logarithmically with actual thinking-token usage in the reported experiment. The model often stopped before its maximum budget; this alone does not establish that it knew when its reasoning was sufficient.
-
-Other ways to spend test-time compute include parallel candidate generation and dynamic tool selection. In s1, budget forcing extends a trace when the model would otherwise stop [@muennighoff2025s1]. Compare these interventions under the same token, tool-call, and latency limits: additional computation can improve a result, repeat the same error, or introduce a new one.
+Other ways to spend test-time compute include parallel candidate generation and dynamic tool selection. In the s1 study, a method called budget forcing extends a trace when the model would otherwise stop [@muennighoff2025s1]. Compare these interventions under the same token, tool-call, and latency limits: additional computation can improve a result, repeat the same error, or introduce a new one.
 
 ### What a Reasoning Trace Shows
 
 One form of reasoning combines independent facts. In a study of Claude [@lindsey2025biology], Anthropic traced a response to "What is the capital of the state where Dallas is located?" through features associated with "Dallas is in Texas" and "the capital of Texas is Austin." This is evidence about a studied computation, rather than a claim that every answer follows such a path.
 
-![Multi-step Reasoning: [Anthropic.](https://www.anthropic.com/news/tracing-thoughts-language-model)](fig/claude_reasoning.png){#fig-claude-reasoning width=40%}
+![Features traced in Claude for the capital of the state containing Dallas lead from Dallas to Texas and from Texas to Austin. Simplified after @lindsey2025biology.](fig/diagrams/24-llm-two-hops.png){#fig-claude-reasoning width=71% fig-alt="Diagram in which the words capital and state activate the feature say a capital and the word Dallas activates the feature Texas; both lead to say Austin and to the answer Austin."}
 
 Intervening on the intermediate representation provides a stronger check than reading a fluent explanation. Replacing the Texas-related feature with a California-related feature shifted the answer toward Sacramento. Such interventions support a causal role for that representation in the studied example.
 
@@ -516,9 +645,9 @@ Next-token training does not install a conventional calculator, but networks can
 
 This is neither evidence for a memorized table of every sum nor proof that the model uses schoolbook addition. Interpretability examines particular learned mechanisms; an external calculator supplies a separate way to check the result.
 
-![Mental Math Problem Solving: [Anthropic.](https://www.anthropic.com/news/tracing-thoughts-language-model)](fig/claude-mental-math.png){#fig-claude-mental-math width=60%}
+![Two paths traced in Claude for 36+59: the upper one approximates the size of the sum, the lower one finds its last digit. Simplified after @lindsey2025biology.](fig/diagrams/24-llm-addition.png){#fig-claude-mental-math width=93% fig-alt="Diagram of two parallel paths that add 36 and 59, one estimating the sum roughly and one computing that it ends in 5, which combine to give 95."}
 
-![Faithful and unfaithful reasoning: [Anthropic.](https://www.anthropic.com/news/tracing-thoughts-language-model)](fig/claude-multistep-reasoning.png){#fig-claude-false-reasoning}
+![Left: for $5\sqrt{0.64}$ the written steps match the computation. Right: for $5\cos(23423)$, rounded down, which is 3, the model works backwards from the hinted answer 4. After @lindsey2025biology.](fig/diagrams/24-llm-faithful.png){#fig-claude-false-reasoning width=87% fig-alt="Two chains of steps. Faithful: square root of 0.64, square root of 64 equals 8, 0.8, 5 times 0.8 equals 4. Unfaithful: hinted answer 4, 4 divided by 5 equals 0.8, the written claim that cos(23423) is about 0.8, 5 times 0.8 equals 4."}
 
 @fig-claude-false-reasoning contrasts the two cases: a faithful trace for the square root of 0.64, and a fabricated one for the cosine of a large number. For high-stakes uses, the reasoning trace has to be verified, not taken at face value.
 
@@ -544,7 +673,7 @@ Retrieval-Augmented Generation (RAG) retrieves relevant documents and inserts th
 
 For dense retrieval, an embedding model converts the query and document chunks into vectors; a search system compares them and selects candidates. The retrieved passages accompany the original request in the generation prompt. Retrieval selects evidence; the generator still has to interpret it.
 
-On an enterprise workflow-generation task, RAG reduced hallucinated steps and tables from 21% to 7.5% [@ayala2024reducing]. This is a task-specific result. Retrieved multilingual documents can also supply evidence for answers across languages, provided the relevant text is retrieved and used correctly.
+On an enterprise workflow-generation task, RAG reduced the rate of hallucinated steps and tables from as high as 21% to less than 7.5% for steps and less than 4.5% for tables [@ayala2024reducing]. This is a task-specific result. Retrieved multilingual documents can also supply evidence for answers across languages, provided the relevant text is retrieved and used correctly.
 
 Suppose P2 is retrieved correctly, yet the assistant answers, "Returns after 14 days are allowed with a receipt." P2 contains no such exception. A citation to P2 does not support the added claim. If P1 was retrieved instead, the failure is evidence selection; if P2 was supplied and misused, the failure is generation. The two require different repairs.
 
@@ -611,7 +740,7 @@ In LlamaIndex, `SentenceWindowNodeParser` with `MetadataReplacementPostProcessor
 
 ### Improving Evidence Selection
 
-Chunking defines the units retrieval can find. Fixed-size chunks may sever a rule from its exception; semantic chunking groups sentences using similarity. A greedy threshold method adds a sentence while it remains similar to the current chunk. Chroma's ClusterSemanticChunker instead uses dynamic programming and reported better token-level precision and intersection over union than the alternatives in its evaluation [@chroma2024chunking]. For Alder, keep the return condition, effective date, and policy identifier together. Chunk size is a parameter to test, not a universal lookup or narrative default. See [Weaviate's discussion](https://weaviate.io/blog/chunking-strategies-for-rag).
+Chunking defines the units retrieval can find. Fixed-size chunks may sever a rule from its exception; semantic chunking groups sentences using similarity. A greedy threshold method adds a sentence while it remains similar to the current chunk. Chroma's ClusterSemanticChunker instead uses dynamic programming and reported better token-level precision and intersection over union than the alternatives in its evaluation [@chroma2024chunking]. For Alder, keep the return condition, effective date, and policy identifier together. Chunk size is a parameter to test, not a universal lookup or narrative default. See [Weaviate's discussion](https://weaviate.io/blog/chunking-strategies-for-rag) (`weaviate.io/blog`, "Chunking Strategies to Improve LLM RAG Pipeline Performance").
 
 Pure vector search can miss exact tokens, identifiers, or acronyms. A user searching for "RFC 2616" needs lexical matching, not semantic similarity to "HTTP specification." *Hybrid retrieval* combines dense embeddings with keyword search (BM25). Results merge via a weighted combination of their normalized scores:
 
@@ -621,11 +750,11 @@ $$
 
 A common starting point is equal weighting, $\alpha\approx0.5$; tune it after normalizing score scales. A larger weight on dense retrieval is not automatically better.
 
-Many retrieval failures concern scope. For "What is the refund policy for EU customers?", use region and effective-date metadata to exclude inapplicable policies before similarity scoring. An order under P1 may still need P1, so "use the newest document" is insufficient. See [Haystack's metadata filtering guide](https://haystack.deepset.ai/blog/extracting-metadata-filter).
+Many retrieval failures concern scope. For "What is the refund policy for EU customers?", use region and effective-date metadata to exclude inapplicable policies before similarity scoring. An order under P1 may still need P1, so "use the newest document" is insufficient. See [Haystack's metadata filtering guide](https://haystack.deepset.ai/blog/extracting-metadata-filter) (`haystack.deepset.ai/blog`).
 
 Vector similarity is a coarse filter. A cross-encoder reranker scores query-passage pairs jointly. Late-interaction models such as ColBERT [@khattab2020colbert; @santhanam2022colbertv2] retain token-level representations for finer matching. Candidate count and the final evidence count trade recall, precision, cost, and latency; compare them within the ablation budget.
 
-For large interconnected corpora, hierarchical retrieval can retrieve summaries and their source passages. RAPTOR builds a tree of summaries [@sarthi2024raptor]; GraphRAG uses extracted entities, relationships, and community summaries for corpus-level questions [@microsoft2024graphrag]. They add indexing and summarization costs that the small Alder corpus may not justify.
+For large interconnected corpora, hierarchical retrieval can retrieve summaries and their source passages. RAPTOR builds a tree of summaries [@sarthi2024raptor]; GraphRAG uses extracted entities, relationships, and community summaries for corpus-level questions [@microsoft2024graphrag]. They add indexing and summarization costs that the small Alder corpus may not justify. The next table compares four variants of RAG.
 
 | Variant | Mechanism | Intended use |
 |---------|------------|----------|
@@ -648,7 +777,7 @@ Tiered application memory keeps recent turns verbatim, compresses older history 
 
 ![Tiered context memory: the active context exchanges information with a session summary and a persistent memory.](fig/mermaid/24-llm-tiered-memory.png){width=95% fig-align="center" fig-alt="Flow chart of tiered context memory: the user input enters the active context, which feeds the model call and its output and exchanges information with a session summary and a persistent vector or graph memory."}
 
-The MemGPT pattern virtualizes LLM context, treating it like an operating system's page cache [@packer2023memgpt]. At 70% of capacity, reasoning pauses for memory-pressure handling: the system identifies the least critical content, compresses it to an external tier, and retrieves relevant context back on demand. Conversation can continue beyond one window, but this is not lossless retention: omissions, retrieval misses, and stale summaries remain possible.
+The MemGPT pattern virtualizes LLM context, treating it like an operating system's page cache [@packer2023memgpt]. At a warning level, for example 70% of capacity, the system tells the model that memory is running out, so that the model can save what matters to external storage. When the window is full, older messages are evicted and replaced by a summary; they stay in storage and can be retrieved on demand. Conversation can continue beyond one window, but this is not lossless retention: omissions, retrieval misses, and stale summaries remain possible.
 
 ### What "Memory" Means
 
@@ -658,7 +787,6 @@ The MemGPT pattern virtualizes LLM context, treating it like an operating system
 | Session summary | Application writes a compressed record | Until replaced or deleted | Inserted into later prompts | Lost constraints or stale facts |
 | Persistent records | External database is written or revised | Across sessions if retained | Retrieval | Wrong record or obsolete policy |
 | KV cache | Server stores attention keys and values | While the prefix is retained | Direct reuse of computation | Growing memory use or cache invalidation |
-| Neural memory | A specified architecture updates internal state | Defined by its retention and reset rules | Learned memory access | Interference or forgetting |
 
 These states have different lifetimes and update rules. A KV cache accelerates attention to tokens already present; an external record can outlive a request; neither automatically updates the base model's learned weights.
 
@@ -679,19 +807,13 @@ Compare paired outcomes question by question. For small score differences, repor
 
 Public benchmarks supply additional task families. [GPQA Diamond](https://arxiv.org/abs/2311.12022) uses graduate-level science questions; [ARC-AGI](https://arcprize.org/) uses abstract pattern tasks; [AIME](https://maa.org/student-programs/amc/) uses competition mathematics; [MMMU-Pro](https://arxiv.org/abs/2409.02813) uses questions requiring joint reasoning over text and images; [SWE-bench](https://www.swebench.com/) evaluates resolving repository issues, reporting the percentage of instances resolved. Their scores measure performance under particular protocols, not general intelligence or reliability on Alder's policies.
 
-Benchmarks earn their place because they are shared, fixed and cheap to rerun: the same questions scored the same way let anyone reproduce a claim, compare systems built by different teams, and track progress over years. Their weaknesses follow from the same properties. A fixed test set can be optimized directly, so a rising score may reflect tuning to the test rather than a more capable model, which is Goodhart's law again. A single number hides the protocol behind it (benchmark variant, agent harness, tools, prompts, retries, inference budget), and two reported scores are comparable only when that protocol matches. Many benchmarks saturate within a few years of release, after which they no longer separate the strongest systems, and their tasks rarely match the task a deployment cares about. Leaderboard snapshots, such as the two below, therefore date quickly: read them as a record of one moment and one measurement protocol, not as a ranking that transfers to your application.
+Benchmarks earn their place because they are shared, fixed and cheap to rerun: the same questions scored the same way let anyone reproduce a claim, compare systems built by different teams, and track progress over years. Their weaknesses follow from the same properties. A fixed test set can be optimized directly, so a rising score may reflect tuning to the test rather than a more capable model. This is Goodhart's law again: a measure that becomes a target stops being a good measure. A single number hides the protocol behind it (benchmark variant, agent harness, tools, prompts, retries, inference budget), and two reported scores are comparable only when that protocol matches. Many benchmarks saturate within a few years of release, after which they no longer separate the strongest systems, and their tasks rarely match the task a deployment cares about. A leaderboard therefore dates quickly: read it as a record of one moment and one measurement protocol, not as a ranking that transfers to your application.
 
-Benchmark contamination can inflate scores if training includes test material. [LiveBench](https://livebench.ai/) refreshes questions to reduce this risk. [Humanity's Last Exam](https://lastexam.ai/) collects difficult expert questions; @fig-hle is a January 2026 snapshot, not a current ranking.
+Benchmark contamination can inflate scores if training includes test material. [LiveBench](https://livebench.ai/) refreshes questions to reduce this risk.
 
-![Historical HLE snapshot, January 2026. Scores depend on the benchmark version, tool access, and inference budget.](fig/hle-jan26.png){#fig-hle width="80%"}
+[LMArena](https://lmarena.ai) collects blind pairwise preferences between responses to the same prompt and fits comparative ratings. The scores use the scale of the Elo system of chess ratings but are fit with the Bradley-Terry model [@chiang2024chatbot] of @sec-alignment: a model that wins more often receives a higher score, and beating a higher-rated opponent counts for more than beating a lower-rated one. Like chess ratings, they summarize relative success in comparisons, but user preference is not factual verification.
 
-[LMArena](https://lmarena.ai) collects blind pairwise preferences between responses to the same prompt and fits comparative ratings. The scores use the scale of the Elo system of chess ratings but are fit with the Bradley-Terry model of @sec-alignment [@chiang2024chatbot]: a model that wins more often receives a higher score, and beating a higher-rated opponent counts for more than beating a lower-rated one. Like chess ratings, they summarize relative success in comparisons, but user preference is not factual verification. @fig-lmarena-leaderboard records the WebDev category in January 2026; voting populations, uncertainty, and configurations matter when interpreting small rank differences.
-
-![Historical LMArena WebDev ratings, January 2026. These summarize pairwise preferences, not correctness on the policy task.](fig/lmarena.png){#fig-lmarena-leaderboard width="80%"}
-
-As an example of a long-context benchmark, OpenAI's December 2025 GPT-5.2 report uses MRCRv2: repeated identical requests are inserted among similar exchanges, and the model must reproduce the response to a specified occurrence. The metric is mean string-match ratio, reported by input-length bin at maximum reasoning effort. In the eight-needle task at 128k to 256k input tokens, OpenAI reports 77.0% for GPT-5.2 against 29.6% for GPT-5.1; MRCRv2 also corrects about 5% of tasks with incorrect answers in the first version. This tests a narrower behavior than general conversational coherence ([OpenAI's GPT-5.2 report](https://openai.com/index/introducing-gpt-5-2/)).
-
-Use these resources to identify candidates, then compare them on the held-out application task. Archive the checkpoint version, harness, prompts, evidence, raw outcomes, token counts, price date, and latency definition. Without those records, a screenshot illustrates a historical comparison but cannot establish a deployable winner.
+Use these resources to identify candidates, then compare them on the held-out application task. Archive the checkpoint version, harness, prompts, evidence, raw outcomes, token counts, price date, and latency definition.
 
 ## Choosing the Right Model for Your Application {#sec-choosing-model}
 
@@ -709,7 +831,7 @@ Bigger models are not always the better choice. Four factors drive model selecti
 
 For decades, high-quality data analysis required parsimonious models, as small as possible while still capturing essential patterns. Deep learning broke this trend: models work very well when the number of parameters is large, often exceeding the number of data points. We discussed this phenomenon in @sec-double-descent.
 
-Published model sizes grew rapidly: GPT-1 (2018) had 117 million parameters. GPT-2, with 1.5 billion parameters, was initially released in stages over several months because of misuse concerns, a caution OpenAI later relaxed after independent analysis found the risks manageable. GPT-3 had 175 billion. The selected models in @fig-llm-param-growth give a historical view of this growth.
+Published model sizes grew rapidly: GPT-1 (2018) had 117 million parameters. GPT-2, with 1.5 billion parameters, was initially released in stages over several months because of misuse concerns, and the full model followed in November 2019, when OpenAI reported [no strong evidence of misuse so far](https://openai.com/index/gpt-2-1-5b-release/). GPT-3 had 175 billion. The selected models in @fig-llm-param-growth give a historical view of this growth.
 
 ```{python}
 #| label: fig-llm-param-growth
@@ -737,15 +859,14 @@ ax.set_yscale("log")
 ax.set_xlabel("Year of release")
 ax.set_ylabel("Parameters (billions)")
 ax.set_ylim(0.05, 2000);
-plt.tight_layout()
 plt.show()
 ```
 
-@fig-llm-param-growth shows published sizes of selected models [@radford2018improving; @devlin2018bert; @radford2019language; @raffel2020exploring; @brown2020language; @rae2021scaling; @hoffmann2022training; @chowdhery2022palm; @touvron2023llama; @grattafiori2024llama; @deepseekai2024deepseekv3]. Sizes grew by nearly four orders of magnitude from 2018 to 2022; the plotted later models lie within about one order of magnitude. This selection does not measure where subsequent compute was spent. Chinchilla separately studies the trade-off between parameter count and training tokens at fixed compute [@hoffmann2022training].
+@fig-llm-param-growth shows published sizes of selected models [@radford2018improving; @devlin2018bert; @radford2019language; @raffel2020exploring; @brown2020language; @rae2021scaling; @hoffmann2022training; @chowdhery2022palm; @touvron2023llama; @grattafiori2024llama; @deepseekai2024deepseekv3]. Sizes grew by nearly four orders of magnitude from 2018 to 2022; the plotted later models lie within about one order of magnitude. This selection does not measure where subsequent compute was spent. The trade-off between parameter count and training tokens at fixed compute is the subject of @sec-compute-budget.
 
 Mixture of Experts (MoE) models activate a subset of their parameters for each token. Total parameters measure stored capacity; active parameters describe the selected computation more closely. Neither alone determines total serving cost.
 
-Multimodal Transformers already process text, images, audio, and other modalities, though architectures and supported inputs and outputs differ. They extend the same model-selection question: which system meets the task's quality and resource constraints?
+Multimodal Transformers already process text, images, audio, and other modalities, though architectures and supported inputs and outputs differ. They extend the same model-selection question: which system meets the task's quality and resource constraints? The next table lists four quantities and what each leaves open.
 
 | Quantity | What it measures | What it leaves unspecified |
 | :--- | :--- | :--- |
@@ -769,7 +890,7 @@ Post-training quantization uses calibration data to select scales or corrections
 
 Speculative decoding [@leviathan2023fast; @chen2023accelerating] uses a draft model to propose several tokens, which the target model scores in parallel. An exact rejection-sampling rule accepts a prefix; at the first rejection it samples a replacement from a corrected distribution and discards later draft tokens (each was conditioned on the rejected token, so none can be salvaged). If all proposals are accepted, the target supplies an additional token. Under this rule, the output distribution matches that of target-only sampling, so the reported 2 to 3× speedups cost nothing in output quality. Speed depends on draft cost, acceptance rate, and hardware; distribution preservation is not a factual-accuracy guarantee.
 
-![Speculative Decoding: A small draft model proposes tokens that a larger target model verifies in parallel, accelerating the generation process.](fig/mermaid/24-llm-speculative-decoding.png){width=60% fig-alt="Sequence diagram in which a small draft model predicts K tokens and sends them to a large target model, which verifies them in parallel and outputs the accepted tokens plus one new token."}
+![Speculative Decoding: A small draft model proposes tokens that a larger target model verifies in parallel, accelerating the generation process.](fig/diagrams/24-llm-speculative.png){width=98% fig-alt="Flow chart of speculative decoding: the draft model proposes K tokens, the target model scores all K in parallel, a prefix is accepted, one token from the target is added, and the next round starts."}
 
 KV caching stores attention keys and values for preceding tokens. For dense attention with fixed layer width, decoding a new token against $n$ cached tokens costs $O(n)$ attention work, with $O(n)$ growing cache memory. Prefilling an $n$-token prompt still requires $O(n^2)$ attention work, and generating a sequence of growing length still has quadratic total attention cost. Caching avoids recomputing all prefix representations at every decoding step; it does not make total generation linear.
 
@@ -795,26 +916,12 @@ Possible benefits include local deployment, reduced energy use, and shorter late
 
 A possible workflow distills teacher behavior, adapts the student with LoRA, then quantizes it. Test each step for gains and regressions. As a historical product comparison, Google reported Gemini 3 Flash at 78% on SWE-bench Verified against Pro's 76.2% in late 2025 [@google2025gemini3flash]. The reports do not establish a teacher-student lineage or relative parameter counts; they illustrate that a faster product can be competitive on a particular task.
 
-## Research Outlook: Neural Memory Systems
-
-Neural memory research changes the architecture itself. Titans and MIRAS [@titans2025; @miras2025] study memory modules updated during sequence processing, rather than only external records retrieved into a conventional prompt. Like recurrent models, they compress earlier inputs into updated internal state, connecting recurrent memory with attention.
-
-Titans uses a learned MLP memory module updated at test time through a gradient-based surprise signal, combined with attention. Linear RNNs such as Mamba store memory in low-rank structures; Titans reports that a deep MLP memory captures structure that shallow compression cannot. It reports experiments on language modeling, reasoning, and other sequence tasks, including long-context retrieval. Its memory-depth experiments include 760M-parameter models evaluated on sequence perplexity (the exponential of the mean next-token negative log-likelihood), not durable personal memory across sessions.
-
-![Titans Architecture. The model uses a deep MLP memory module that updates during inference based on a surprise signal.](fig/titans-architecture.png){#fig-titans-architecture}
-
-MIRAS organizes associative-memory designs by architecture, learning objective, retention rule, and optimizer. It interprets forgetting through retention regularization and studies alternatives to squared-error memory objectives, including L1 and Huber losses, which are less sensitive to large residuals: L2 overreacts to extreme tokens, while L1 or Huber gives more stable behavior. The equivalence between RNN forget gates and weight decay reframes forgetting as a controllable design parameter. The evidence concerns experimental sequence models.
-
-Larimar [@das2024larimar] adds episodic memory to a language model for rapid knowledge updates. Its reported 8 to 10× speedups concern knowledge-editing comparisons.
-
-Persistence depends on which state is saved, how it is retrieved, and when it is reset. For Alder, an external policy record, a session summary, and an experimental neural memory have different failure modes. Each must still supply the applicable policy and preserve its conditions.
-
 ## Combining Techniques
 
 In practice, interventions stack. Many large LLMs, including GPT-4, are pretrained, adapted with supervised fine-tuning, and then polished with RLHF. Alder's assistant can learn a response format through SFT, retrieve P2 at inference, check the order date with a tool, and serve the resulting model with quantized weights and cached prefixes. The reason for each change should be a measured failure or resource constraint.
 
-| Ways to improve an LLM system | Analogy | Weight change? | Signal or mechanism | Policy-assistant use |
-| :--- | :--- | :--- | :--- | :--- |
+| Technique | Analogy | Weight change? | Signal or mechanism | Policy-assistant use |
+| :-------------------- | :------------------------ | :--------------- | :------------------- | :-------------------------- |
 | Instruction or domain SFT | Flashcards, medical school specialization | Yes, weights or adapters | Demonstrated responses | Format, vocabulary, and abstention examples |
 | Distillation | A student learning from a teacher | Yes, student weights | Teacher outputs | A less expensive task model |
 | RLHF or DPO | Teacher feedback | Yes | Ranked responses | Preferred behavior, subject to factual checks |
@@ -827,7 +934,7 @@ In practice, interventions stack. Many large LLMs, including GPT-4, are pretrain
 
 ## Summary
 
-Next-token likelihood explains what the model learns; decoding explains how it generates an answer. Supervised, preference, and verifier-based training use different signals to change behavior. Retrieval and tools can add evidence without changing weights, while serving optimizations change resource use.
+Next-token likelihood explains what the model learns; decoding explains how it generates an answer. Supervised, preference, and verifier-based training use different signals to change behavior. With a penalty for leaving the reference model, the last two are updates by Bayes' rule, and they can strengthen only what the reference model already does sometimes. Retrieval and tools can add evidence without changing weights, while serving optimizations change resource use.
 
 Return to the incorrect refund answer. If the assistant retrieved P1 for a P2 order, repair evidence selection. If it invented an exception despite receiving P2, test evidence use and answer checks. If the policy says nothing about opened goods, abstention is appropriate. Compare each repair on held-out questions under the same budget, including its unsupported answers, latency, and cost.
 

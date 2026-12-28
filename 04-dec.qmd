@@ -1,6 +1,6 @@
 {{< include ./misc/common.qmd >}}
 
-> "*I would never die for my beliefs because I might be wrong.*"---Bertrand Russell
+> "*I would never die for my beliefs because I might be wrong.*" (Bertrand Russell)
 
 # Utility, Risk and Decisions {#sec-Decisions}
 Statistical decision theory asks: given what the data tell us, what should we do? The problem typically splits into two. First, learn something from data: estimate parameters, fit a model. Second, use that learning to choose an action. In finance, this means estimating means and covariances from historical data, then constructing a portfolio. In statistics, it means evaluating which estimator or hypothesis test performs best under a given criterion.
@@ -31,7 +31,7 @@ This representation of preferences in terms of expected utility $U(P)$ of a risk
 $$
 P \succeq Q \; \; \iff \; \; U (P) \geq U (Q )
 $$
-Therefore, the higher the value taken by the utility function, the more the gamble is preferred. Specifically, the axioms lead to existence of expected utility and uniqueness of probability.  
+Therefore, the higher the value taken by the utility function, the more the gamble is preferred. Specifically, the axioms lead to existence of expected utility and its uniqueness up to a positive affine transformation.  
 
 Formally, 
 
@@ -77,7 +77,7 @@ If $V$ is any other function satisfying these results, then $V$ is a positive af
 ::: {.proof}
 If $\forall P , Q$ we have $P \sim Q$, then define $U(P) \equiv 0$. Hence suppose that there exists $S \succ T$. Define $U(S) =1$ and $U(T)=0$. For any gamble $P$ there are five possibilities: $P \succ S$ or $P \sim S$ or $S \succ P \succ T$ or $P \sim T$ or $T \succ P$.
 
-In the first case, define $1/U(P)$ to be the unique $p$ (see previous theorem) defined by
+In the first case, define $1/U(P)$ to be the unique $p$ (see item 1 above) defined by
 $p P + ( 1 -p )T \sim S$. In the second case, define $U(P) =1$. In the third, there exists a unique $q$ with
 $q S + ( 1 -q )T \sim P$ and then define $U(P)=q$. In the fourth case, define $U(P)=0$ and finally, when 
 $T \succ P$ there exists a unique $r$ with $r S + ( 1-r )P \sim T$, and then we define $U(P) = - r / (1 - r)$.
@@ -175,7 +175,7 @@ The problem touches on deep questions about causation and free will. Causal deci
 
 Newcomb's problem has practical relevance beyond philosophy. In game theory, similar structures arise when facing opponents who can anticipate your strategy. In artificial intelligence, it relates to how agents should reason when their decision procedures are transparent to other agents. The problem also connects to debates about deterrence in international relations, where the credibility of threats depends on whether adversaries believe you would follow through, a prediction about your future choice that influences present outcomes.
 
-A 2020 survey of professional philosophers found a modest plurality (39% vs. 31%) favoring two-boxing, though the debate remains very much alive.
+A 2020 survey of professional philosophers found a modest plurality (39% vs. 31%) favoring two-boxing [@bourget2023philosophers], though the debate remains very much alive.
 :::
 
 Now, consider a more general situation: when you have two gambles 1: get $w_0$ for sure, 2: get $w_0+k$ or $w_0-k$ with probability 1/2 each. Then we will compare the utility of those gambles 
@@ -227,7 +227,7 @@ Higher values of $\gamma$ imply greater concavity, meaning the agent is more ris
 
 ```{r}
 #| fig-height: 3
-#| fig-cap: "Utility functions for different risk aversion parameters."
+#| fig-cap: "Log utility ($\\gamma = 1$) and power utility ($\\gamma = 2$). Dashed lines mark the two outcomes 0.5 and 1.5 of the gamble and its mean 1."
 #| label: fig-risk-aversion
 w <- seq(0.2, 2, length.out = 500)
 gamma <- 2
@@ -238,19 +238,17 @@ df <- data.frame(
 )
 ulab <- expression("log utility", "power utility" ~ (gamma == 2))
 ggplot(df, aes(x = w)) +
-  geom_line(aes(y = logu, color = "log utility", linetype = "log utility"), linewidth = 1.3) +
-  geom_line(aes(y = powu, color = "power utility (gamma=2)", linetype = "power utility (gamma=2)"), linewidth = 1.3) +
-  geom_vline(xintercept = c(0.5, 1, 1.5), linetype = "dashed", color = "black") +
-  scale_color_manual(values = c("log utility" = "blue", "power utility (gamma=2)" = "red"), labels = ulab) +
+  geom_line(aes(y = logu, color = "log utility", linetype = "log utility"), linewidth = 0.8) +
+  geom_line(aes(y = powu, color = "power utility (gamma=2)", linetype = "power utility (gamma=2)"), linewidth = 0.8) +
+  geom_vline(xintercept = c(0.5, 1, 1.5), linetype = "dashed", color = "gray40") +
+  scale_color_manual(values = c("log utility" = book_colors[1], "power utility (gamma=2)" = book_colors[2]), labels = ulab) +
   scale_linetype_manual(values = c("log utility" = "solid", "power utility (gamma=2)" = "dotdash"), labels = ulab) +
   labs(
-    title = "Concave Utility Functions",
     x = "Wealth (w)",
     y = "Utility",
     color = "Utility Type",
     linetype = "Utility Type"
   ) +
-  theme_minimal() +
   theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm"))
 ```
 
@@ -258,7 +256,7 @@ To see this concretely, consider a simple gamble with two equally likely outcome
 
 For a risk-neutral agent ($\gamma=0$), the utility is linear, so the value of the gamble is exactly the expected wealth ($1.0$). However, for a risk-averse agent ($\gamma > 0$), the utility of the expected wealth is greater than the expected utility of the gamble. The *Certainty Equivalent (CE)* is the guaranteed amount of wealth that provides the same utility as the risky gamble. The difference between the expected wealth and the certainty equivalent is the *Risk Premium*, the amount the agent is willing to "pay" (forgo in expected value) to avoid the risk.
 
-The table below shows how the Certainty Equivalent decreases, and the Risk Premium increases as the risk aversion parameter $\gamma$ grows.
+The next table shows how the Certainty Equivalent decreases, and the Risk Premium increases as the risk aversion parameter $\gamma$ grows.
 
 ```{r}
 #| echo: false
@@ -293,6 +291,7 @@ results$RiskPremium <- E_W - results$CE
 
 knitr::kable(results,
   digits = 3,
+  format.args = list(nsmall = 3),
   col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium"),
   caption = "Impact of risk aversion on the valuation of a gamble with outcomes {0.5, 1.5}."
 )
@@ -302,7 +301,7 @@ knitr::kable(results,
 ::: {#exm-kelly}
 ## Kelly Criterion
 
-The Kelly criterion has been used effectively by many practitioners. Ed Thorp, in his book *Beat the Dealer*, pioneered its use in blackjack and later applied it to investing in financial markets. Since then, many market participants, such as Jim Simons, have stressed the importance of this money management approach. The criterion's application extends to other domains: Phil Laak described its use for bet sizing in a game-theoretic approach to poker, and Bill Benter applied it to horse racing. Stewart Ethier provided a mathematical framework for multiple outcomes and analyzed a "play the winner" rule in roulette. Claude Shannon and Thorp built a wearable computer to predict the outcome of a roulette spin from the timing of the ball.
+The Kelly criterion has been used effectively by many practitioners. Ed Thorp, in his book *Beat the Dealer*, pioneered its use in blackjack and later applied it to investing in financial markets. Since then, many market participants, such as Jim Simons, have stressed the importance of this money management approach. The criterion's application extends to other domains: Phil Laak described its use for bet sizing in a game-theoretic approach to poker, and Bill Benter applied it to horse racing [@benter2008]. Stewart Ethier provided a mathematical framework for multiple outcomes and analyzed a "play the winner" rule in roulette. Claude Shannon and Thorp built a wearable computer to predict the outcome of a roulette spin from the timing of the ball [@thorp1998invention].
 
 
 Suppose you have \$1000 to invest. With probability $0.55$ you will win whatever you wager, and with probability $0.45$ you lose whatever you wager. What's the proportion of capital that leads to the fastest compounded growth rate? 
@@ -337,7 +336,7 @@ We want to find an optimal allocation $\omega^*$ that maximizes the expected lon
 
 The solution is $\omega^* = 0.55 - 0.45 = 0.1$.
 
-Both approaches give the same optimization problem, which, when solved, give the optimal fraction $\omega^* = p-q$, thus, with $p=0.55$, the optimal allocation is 10\% of capital.
+Both approaches give the same optimization problem, which, when solved, gives the optimal fraction $\omega^* = p-q$, thus, with $p=0.55$, the optimal allocation is 10\% of capital.
 
 We can generalize the rule to the case of  asymmetric payouts $(a,b)$. Then the expected utility function is
 $$
@@ -388,10 +387,10 @@ Consider a portfolio that holds a multiple $f$ of capital in Berkshire, borrowin
 
 From the Kelly criterion formulas, we obtain:
 $$
-f^* = 6.22, \quad g_\infty(f^*) = 0.495, \quad \text{Sdev}(G_\infty(f^*)) = 0.93,
+f^* = 6.22, \quad g_\infty(f^*) = 0.496, \quad \text{Sdev}(G_\infty(f^*)) = 0.93,
 $$
 $$
-t_z g_\infty(f^*) = 1.76z^2, \quad t_z = 3.54z^2 \text{ years}.
+t_z g_\infty(f^*) = 1.76z^2, \quad t_z = 3.55z^2 \text{ years}.
 $$
 
 Compare this to the unlevered portfolio, where $f = 1$ and $c = 1/6.22 \approx 0.1607$. We find:
@@ -449,13 +448,13 @@ It was not until 2006 that Harry Markowitz, in a paper titled "De Finetti Scoops
 
 Despite their mathematical similarity, the two formulations differ in important ways that reflect their distinct applications. Markowitz's portfolio problem includes a budget constraint $\sum X_i = 1$ (fractions invested must sum to one) and seeks either to maximize expected return for a given level of variance, or equivalently to minimize variance for a given expected return. In contrast, de Finetti's reinsurance problem has no budget constraint: the company can choose any retention fractions $0 \le f_i \le 1$ independently for each policy. His objective is to minimize risk (variance) subject to maintaining a fixed level of expected profit from the portfolio. Both formulations trace out an efficient frontier, but they arrive there from different starting points: Markowitz optimizes the trade-off between return and risk along a budget line, while de Finetti optimizes retention to minimize risk for a desired profit margin. Mathematically, both can be solved by minimizing $L = \frac{1}{2}V_P - w E_P$ for various weights $w$, but the constraint sets differ fundamentally.
 
-Markowitz noted that while de Finetti solved the reinsurance problem completely for uncorrelated risks and outlined key properties for the correlated case, he did not provide a complete computational algorithm for the latter. Markowitz showed that the de Finetti problem is a special case of problems solvable by the Critical Line Algorithm (CLA) he developed in 1956. The CLA efficiently traces out the entire efficient frontier by moving along connected line segments in $(X, \eta, \lambda)$ space, where $\eta_i = \partial L/\partial X_i$ measures the marginal change in the objective function.
+Markowitz noted that while de Finetti solved the reinsurance problem completely for uncorrelated risks and outlined key properties for the correlated case, he did not provide a complete computational algorithm for the latter. Markowitz showed that the de Finetti problem is a special case of problems solvable by the Critical Line Algorithm (CLA) he developed in 1956. The CLA efficiently traces out the entire efficient frontier by moving along connected line segments in $(X, \eta, w)$ space, where $\eta_i = \partial L/\partial X_i$ measures the marginal change in the objective function.
 
 An interesting feature of the de Finetti problem, which Markowitz corrected, concerns the final segment of the efficient frontier. De Finetti conjectured that the path from maximum expected return to minimum variance always approaches the zero portfolio from the interior of the feasible region. Markowitz proved this is not always true: with correlated risks, some policies may already be at zero retention on the final segment. However, Markowitz established a "correct last segment theorem": once no policy is fully retained (all $X_i < 1$), that segment must lead directly to the minimum variance portfolio.
 
 ### Dynamic Kelly and Bellman's Principle
 
-While the static Kelly criterion provides optimal allocation for a single period, real investors face sequential decisions where today's choices affect tomorrow's opportunities. This is where dynamic programming enters the picture. Richard Bellman's Principle of Optimality (1957) states that "whatever the initial state and initial decision, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision."
+While the static Kelly criterion provides optimal allocation for a single period, real investors face sequential decisions where today's choices affect tomorrow's opportunities. This is where dynamic programming enters the picture. Richard Bellman's Principle of Optimality (1957) states that "whatever the initial state and initial decision are, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision."
 
 For asset allocation, this leads to a fundamental recursion. If $Q_t(s, a)$ denotes the value of taking action $a$ in state $s$ at time $t$, then
 $$
@@ -467,7 +466,7 @@ where $V_t(s) = \max_a Q_t(s, a)$ is the value function. In the i.i.d. case with
 
 However, when the investor can *learn* about the underlying probabilities, the dynamic problem becomes more sophisticated [@jacquier2013asset]. Consider a Bernoulli-Beta setting where success probability $p$ is unknown and the investor starts with prior $p \sim \text{Beta}(\alpha, \beta)$. The myopic Kelly rule would invest nothing if $\alpha < \beta$ (unfavorable prior odds). Yet the dynamic Bellman solution can show that an investor with $\alpha < \beta$ should invest a positive amount, provided the investor is not too risk averse (with log utility the rule stays myopic). 
 
-The reason is the *option value of learning*: by investing even when current odds seem unfavorable, the investor gains information that may reveal the true environment is actually favorable. For instance, with a uniform prior $\text{Beta}(1,1)$ and a long horizon, a sufficiently risk-tolerant investor might optimally allocate a positive fraction even after observing one failure (giving posterior $\text{Beta}(1,2)$ with expected odds 1:2 against). The potential to learn trumps the current negative expectation. This insight has direct implications for exploration-exploitation trade-offs in uncertain environments.
+The reason is the *option value of learning*: by investing even when current odds seem unfavorable, the investor gains information that may reveal the true environment is actually favorable. For instance, with a uniform prior $\text{Beta}(1,1)$ and a long horizon, a sufficiently risk-tolerant investor might optimally allocate a positive fraction even after observing one failure (giving posterior $\text{Beta}(1,2)$ with success probability $1/3$ on average, that is, odds of 2:1 against). The potential to learn trumps the current negative expectation. This insight has direct implications for exploration-exploitation trade-offs in uncertain environments.
 
 :::
 
@@ -520,7 +519,7 @@ R(\theta,d)  &  =\int_{\mathcal{Y}}\left[  \theta-d\left(  y\right)  \right]
 &  =\Var{d\left(  y\right)  \mid \theta}  +\left[  \text{bias}\left(
 d\left(  y\right) \mid \theta\right)  \right]  ^{2}%
 \end{align*}
-which can be interpreted as the squared bias of the decision/estimator plus the variance of the decision/estimator. Common frequentist estimators choose unbiased estimators so that the bias term is zero, and among them the one with the smallest variance.^[Unbiased estimators are not unique in general: if $y_1, \ldots, y_n$ are i.i.d. $N(\theta, 1)$, both $y_1$ and $\bar{y}$ are unbiased for $\theta$, with variances $1$ and $1/n$. When a complete sufficient statistic exists, the Lehmann-Scheffé theorem [@lehmann1950completeness] shows that an unbiased function of it is the unique minimum variance unbiased estimator.]
+which can be interpreted as the squared bias of the decision/estimator plus the variance of the decision/estimator. A common frequentist approach is to choose unbiased estimators so that the bias term is zero, and among them the one with the smallest variance.^[Unbiased estimators are not unique in general: if $y_1, \ldots, y_n$ are i.i.d. $N(\theta, 1)$, both $y_1$ and $\bar{y}$ are unbiased for $\theta$, with variances $1$ and $1/n$. When a complete sufficient statistic exists, the Lehmann-Scheffé theorem [@lehmann1950completeness] shows that an unbiased function of it is the unique minimum variance unbiased estimator.]
 
 The goal of the decision maker is to minimize risk. Unfortunately, rarely is there a decision that minimizes risk uniformly for all parameter values. To see this, consider a simple example of $y\sim N\left(  \theta,1\right)$, a quadratic loss, and two decision rules, $d_{1}\left(  y\right)  =0$ or $d_{2}\left(  y\right)  =y$. Then, $R\left(  \theta,d_{1}\right)  =\theta^{2}$ and $R\left(  \theta,d_{2}\right)  =1$. If $\left\vert \theta\right\vert <1$, then $R\left(  \theta,d_{1}\right)  <R\left(  \theta,d_{2}\right)$, with the ordering reversed for $\left\vert \theta\right\vert >1$. Thus, neither rule uniformly dominates the other.
 
@@ -556,7 +555,7 @@ The previous definitions did not explicitly state that the prior distribution wa
 
 
 ## Unintuitive Nature of Decision Making
-Despite the elegant mathematical framework of Utility Theory and Statistical Decision Theory established by Savage and von Neumann, actual human decision-making often deviates from these normative axioms. Experiments by *Ellsberg* and *Allais* demonstrated that people frequently violate the axioms of independence and consistency when faced with ambiguity or specific risk profiles.
+Despite the elegant mathematical framework of Utility Theory and Statistical Decision Theory established by Savage and von Neumann, actual human decision-making often deviates from these normative axioms. Choice problems posed by *Ellsberg* and *Allais* show that people frequently violate the axioms of independence and consistency when faced with ambiguity or specific risk profiles.
 
 ::: {#exm-ellberg}
 ## Ellsberg Paradox: Ambiguity Aversion
@@ -591,34 +590,16 @@ The Allais paradox is a choice problem designed by Maurice Allais to show an inc
 
 We run two experiments. In each experiment, a participant has to make a choice between two gambles.
 
-:::: {layout-ncol=2}
+The table gives the chance of each prize. Gambles $\mathcal{G}_1$ and $\mathcal{G}_2$ form Experiment 1, and gambles $\mathcal{G}_3$ and $\mathcal{G}_4$ form Experiment 2.
 
-::: {}
-*Experiment 1*
-
-| Gamble $\mathcal{G}_1$ |        | Gamble $\mathcal{G}_2$ |        |
-|:-------------------:|:------:|:-------------------:|:------:|
-| Win                 | Chance | Win                 | Chance |
-| $25m                | 0      | $25m                | 0.1    |
-| $5m                 | 1      | $5m                 | 0.89   |
-| $0m                 | 0      | $0m                 | 0.01   |
-:::
-
-::: {}
-*Experiment 2*
-
-| Gamble $\mathcal{G}_3$ |        | Gamble $\mathcal{G}_4$ |        |
-|:-------------------:|:------:|:-------------------:|:------:|
-| Win                 | Chance | Win                 | Chance |
-| $25m                | 0      | $25m                | 0.1    |
-| $5m                 | 0.11   | $5m                 | 0      |
-| $0m                 | 0.89   | $0m                 | 0.9    |
-:::
-
-::::
+| Win  | $\mathcal{G}_1$ | $\mathcal{G}_2$ | $\mathcal{G}_3$ | $\mathcal{G}_4$ |
+|:----:|:---------------:|:---------------:|:---------------:|:---------------:|
+| $25m | 0               | 0.1             | 0               | 0.1             |
+| $5m  | 1               | 0.89            | 0.11            | 0               |
+| $0m  | 0               | 0.01            | 0.89            | 0.9             |
 
 
-The difference in expected gains is identical in two experiments
+The difference in expected gains is identical in two experiments:
 ```{r}
 #| echo: true
 E1 <- 5 * 1
@@ -693,7 +674,7 @@ Here is the strategy:
 4. He yells his calculated color, saving himself and passing the parity information down to Prisoner 98.
 5. This induction continues, allowing every prisoner except Prisoner 100 to determine their hat color with certainty. Prisoner 100 survives with probability 0.5 (random guess that conveys the bit).
 
-One hundred prisoners are too many to work with. Suppose there are two (1 and 2, where 2 is the back). Prisoner 2 sees prisoner 1. If he sees Blue, he yells "Red" (odd). Prisoner 1 hears "Red", sees 0 blue hats (even). Mismatch -> Blue.
+One hundred prisoners are too many to work with. Suppose there are two (1 and 2, where 2 is the back). Prisoner 2 sees prisoner 1. If he sees Blue, he yells "Red" (odd). Prisoner 1 hears "Red", sees 0 blue hats (even). The parities differ, so his hat is Blue.
 This logic extends to any $N$. By using parity, the group collectively solves the problem with only 1 bit of uncertainty for the entire group. 
 :::
 
@@ -718,7 +699,7 @@ This is greater than the initial \$20K that the dealer paid. The car then sells 
 
 Of course, the dealer is disappointed that there are lemons on the road as he is
 not achieving the full value, missing \$2000. Therefore, they should try and persuade the
-customer its not a lemon by offering a warranty, for example.
+customer it's not a lemon by offering a warranty, for example.
 
 The more interesting case is when $p=0.5$. The customer now values the car at
 $$
@@ -731,7 +712,7 @@ $E( X \mid \mathrm{Lemon})$, conditioning on new information that the car is a l
 $$
 E ( X \mid L ) = 1 \cdot  5 = \$ 5K
 $$
-Therefore only lemons sell, at \$ 5K, even if the dealer has a perfectly good car, the customer is not willing to buy!
+Therefore only lemons sell, at \$5K. Even if the dealer has a perfectly good car, the customer is not willing to buy!
 
 Again what should the dealer do? Try to raise the quality and decrease the frequency of lemons in the observable market. This type of modeling has been used to understand credit markets and rationing in periods of loss of confidence.
 :::
@@ -746,7 +727,7 @@ You open your envelope and find $x$ dollars. Let $y$ be the amount in your oppon
 $$
 E(y) = \frac{1}{2} \cdot  \frac{1}{2} x + \frac{1}{2} \cdot 2 x = \frac{5}{4} x > x 
 $$
-Therefore, it looks as if you should switch no matter what value of $x$ you see. A consequence of this, following the logic of backwards induction, that even if you didn't open your envelope that you would want to switch! Where's the flaw in this argument? 
+Therefore, it looks as if you should switch no matter what value of $x$ you see. A consequence of this, following the logic of backwards induction, is that even if you didn't open your envelope you would want to switch! Where's the flaw in this argument? 
 
 This problem permits multiple interpretations, yet it serves as an excellent case study for distinguishing between frequentist and Bayesian reasoning. First, assume we are risk-neutral (note that we can simply substitute "money" with "utility" without loss of generality). We will compare frequentist vs. Bayesian, and open vs. closed envelope scenarios.  
 
@@ -756,7 +737,7 @@ Instead, naive reasoning is confusing the property of variables $X$ and $m$,  $X
 
 The second scenario is if I do look in my envelope. As Christensen \& Utts [-@christensen1992bayesian] said in their article on the exchange paradox, the classical view cannot provide a completely reasonable resolution to this case. It is just ignoring the information revealed. However, the Bayesian approach provides a systematic way of finding an optimal decision rule using the given information.
 
-We can use Bayes' rule to update the probabilities of which envelope your opponent has! Assume $p(m)$ of dollars to be placed in the envelope by the swami. Such an assumption then allows us to calculate an odds ratio
+We can use Bayes' rule to update the probabilities of which envelope your opponent has! Assume a prior distribution $p(m)$ for the number of dollars $m$ placed in the envelope by the swami. Such an assumption then allows us to calculate an odds ratio
 $$
 \frac{ p \left ( Y = \frac{1}{2} x \mid X = x \right ) }{ p \left ( Y = 2 x \mid X = x \right ) }
 $$
@@ -782,7 +763,7 @@ wins $x/2$ if he currently has the envelope with $2m$ dollars, i.e., if $m = x/2
 $$
 E(W\mid Trade) = E(Y\mid X = x) = \frac{g(x/2)}{g(x)+g(x/2)} \frac{x}{2} + \frac{g(x)}{g(x)+g(x/2)} 2x.
 $$
-It is easily seen that when $g(x/2) = 2g(x)$, $E(W\mid Trade) = x$. Therefore, if $g(x/2) > 2g(x)$ it is optimal to keep the envelope, and if $g(x/2) < 2g(x)$, it is optimal to trade envelopes. For example, if your prior distribution on $m$ is exponential $\lambda$, so that $g(m) = \lambda e^{-\lambda m}$, then the discrete rule gives $x > 2\log(2)/\lambda$, but for a density the correct threshold, derived below, is $x > 4\log(2)/\lambda$.
+It is easily seen that when $g(x/2) = 2g(x)$, $E(W\mid Trade) = x$. Therefore, if $g(x/2) > 2g(x)$ it is optimal to keep the envelope, and if $g(x/2) < 2g(x)$, it is optimal to trade envelopes. For example, if your prior distribution on $m$ is exponential $\lambda$, so that $g(m) = \lambda e^{-\lambda m}$, then the discrete rule says to keep the envelope when $x > 2\log(2)/\lambda$, but for a density the correct rule, derived below, is to keep it when $x > 4\log(2)/\lambda$.
 
 The intuitive value of the expected winnings when trading envelopes was shown to be $5x/4$. This value can be obtained by assuming that $g(x)/[g(x) + g(x/2)] =
 1/2$ for all $x$. In particular, this implies that $g(x) = g(x/2)$ for all x, i.e., $g(x)$ is a constant function. In other words, the intuitive expected winnings assumes an improper "noninformative" uniform distribution on a discrete grid of values of $m$. For a density, the corrected formula below gives $5x/4$ under $g(m)\propto 1/m$.
@@ -793,7 +774,7 @@ Most of the arguments in the Christensen \& Utts [-@christensen1992bayesian] pap
 p(X = x) &= \prob{X=m}g(x) + \prob{X=2m}g(x/2) \\ 
 &= \frac{1}{2} g(x) + \frac{1}{2} g(x/2)
 \end{align*}
-where $g(x)$ is the prior distribution of $m$.  However, integrating  $p(X = x)$ with respect to $x$ from $0$ to $\infty$ gives $3/2$ instead of $1$. In fact, their calculation of $p(X = x)$ can hold only when the prior distribution $g(x)$ is discrete and $p(X = x)$, $g(m)$, $g(m/2)$ represent the probabilities that $X = x$, $m = m$, $m = m/2$, respectively.  
+where $g(x)$ is the prior distribution of $m$.  However, integrating  $p(X = x)$ with respect to $x$ from $0$ to $\infty$ gives $3/2$ instead of $1$. In fact, their calculation of $p(X = x)$ can hold only when the prior distribution $g(x)$ is discrete and $p(X = x)$, $g(x)$, $g(x/2)$ represent the probabilities that $X = x$, $m = x$, $m = x/2$, respectively.  
     
 For the correct calculation of the continuous $X$ case, one needs to properly transform the distribution.  That can be done by remembering to include the Jacobian term alongside the transformed PDF, or by working with the CDF of $X$ instead.  The latter forces one to properly consider the transform, and we proceed with that method.
 
@@ -823,7 +804,7 @@ Now, think about which prior will give you the same decision rule as the frequen
 ## Decision Trees
 Decision trees can effectively model and visualize conditional probabilities.
 
-Each node in a decision tree, including the root, represents an event or condition. The branches represent the possible outcomes of that condition. Along each branch, you'll often see a probability. This is the chance of that outcome happening, given the condition at the node. As you move down the tree, you're looking at more specific conditions and their probabilities. The leaves of the tree show the final probabilities of various outcomes, considering all the conditions along the path to that leaf. Thus, the probabilities of the leaves need to sum to 1.
+Each node in a decision tree, including the root, represents an event or condition. The branches represent the possible outcomes of that condition. Along each branch, you'll often see a probability. This is the chance of that outcome happening, given the condition at the node. As you move down the tree, you're looking at more specific conditions and their probabilities. The probability of a leaf is the product of the probabilities along the path to that leaf. Thus, the probabilities of the leaves need to sum to 1.
 
 ::: {#exm-medical}
 ## Medical Testing
@@ -833,14 +814,14 @@ Formally, we have two binary variables, $D=1$ that indicates you have a disease 
 
 Sometimes it is more intuitive to describe probabilities using a tree rather than tables.
 
-![](fig/mermaid/04-dec-medical-tree.png){width=60% fig-align="center" fig-alt="A probability tree from disease status D to test result T, with branch probabilities 0.02 and 0.98 for D, then 0.95 and 0.05 (if D=1) or 0.01 and 0.99 (if D=0) for T."}
+![Probability tree for the test: the probability of disease on the first branches, and of the test result given disease status on the second.](fig/mermaid/04-dec-medical-tree.png){#fig-medical-tree width=45% fig-align="center" fig-alt="A probability tree from disease status D to test result T, with branch probabilities 0.02 and 0.98 for D, then 0.95 and 0.05 (if D=1) or 0.01 and 0.99 (if D=0) for T."}
 
 The result is counter-intuitive. Rather than relying on Bayesian math to help us with this, let us consider another illustration. Imagine that the above story takes place in a small town, 
 with $1{,}000$ people. From the prior $P(D)=0.02$, we know that 2 percent, or 20 people, are sick, and $980$ are healthy. If we administer the test to everyone, the most probable result is that 19 of the 20 sick people test positive. Since the test has a 1 percent error rate, however, it is also probable that 9.8 of the healthy people test positive, we round it to 10.
 
 Now if the doctor sends everyone who tests positive to the national hospital, there will be 10 healthy and 19 sick patients. If you meet one, even though you are armed with the information that the patient tested positive, there is only a 66 percent chance this person is sick.
 
-Let's extend the example and add the utility  of the test and the utility of the treatment. Then the decision problem is to treat $a_T$ or not to treat $a_N$. The Q-function is the function of the state $S \in \{D_0,D_1\}$ and the action $A \in \{a_T,a_N\}$
+Let's extend the example and add the utility  of the test and the utility of the treatment. Then the decision problem is to treat $a_T$ or not to treat $a_N$. The Q-function is the function of the state $S \in \{D_0,D_1\}$ and the action $A \in \{a_T,a_N\}$.
 
 | S/A   | $a_T$ | $a_N$ |
 |-------|-------|-------|
@@ -860,16 +841,19 @@ However, the expected utility will change when our probability of disease change
 $$
 E\left[U(a_N)\right] = 0\cdot p + 100 \cdot (1-p) = 100(1-p)
 $$
-When we are unsure about the value of $p$, we may want to explore how the optimal decision changes as we vary $p$.
+When we are unsure about the value of $p$, we may want to explore how the optimal decision changes as we vary $p$ (@fig-treatment-utility).
 ```{r}
+#| label: fig-treatment-utility
 #| fig-cap: "Expected utility of the treatment and no treatment as a function of the prior probability of disease."
 p <- seq(0, 1, 0.01)
-plot(p, 100 * (1 - p), type = "l", xlab = "p", ylab = "E[U(a)]")
-abline(h = 90, col = "red")
+plot(p, 100 * (1 - p), type = "l", lwd = 2, xlab = "Probability of disease p", ylab = "Expected utility")
+abline(h = 90, lty = 2, lwd = 2)
+points(0.1, 90, pch = 19)
+text(0.12, 98, "p = 0.1", adj = 0, cex = 0.65)
 legend("bottomleft", legend = c(
   TeX("$E[U(a_N)]$"),
   TeX("$E[U(a_T)]$")
-), col = c("black", "red"), lty = 1, bty = "n")
+), lty = 1:2, lwd = 2)
 ```
 
 If our estimate is at the crossover point, then we should be indifferent between treatment and no treatment; if on the left of the crossover point, we should not treat; and if on the right, we should treat. The crossover point is given by
@@ -879,7 +863,7 @@ $$
 
 The gap of $90-100(1-p)$ is the expected gain from treatment.
 
-Now, let us calculate the value of test, i.e., the change in expected utility from the test. We will need to calculate the posterior probabilities
+Now, let us calculate the value of test, i.e., the change in expected utility from the test. We will need to calculate the posterior probabilities:
 ```{r}
 #| echo: true
 # P(D | T = 0) = P(T = 0 | D) P(D) / P(T = 0)
@@ -890,7 +874,8 @@ UN0 <- pdt0 * 0 + (1 - pdt0) * 100
 # E[U(a_T | T=0)]
 UT0 <- pdt0 * 90 + (1 - pdt0) * 90
 
-sprintf("P(D | T = 0) : %.4f, E[U(a_N | T=0)] : %.1f, E[U(a_T | T=0)] : %.1f", pdt0, UN0, UT0)
+sprintf("P(D | T = 0) : %.4f, E[U(a_N | T=0)] : %.1f, E[U(a_T | T=0)] : %.1f",
+  pdt0, UN0, UT0)
 ```
 Given test is negative, our best action is not to treat. Our utility is 99.9. What if the test is positive?
 ```{r}
@@ -902,7 +887,8 @@ UN1 <- pdt * 0 + (1 - pdt) * 100
 # E[U(a_T | T=1)]
 UT1 <- pdt * 90 + (1 - pdt) * 90
 
-sprintf("P(D | T = 1) : %.4f, E[U(a_N | T=1)] : %.1f, E[U(a_T | T=1)] : %.1f", pdt, UN1, UT1)
+sprintf("P(D | T = 1) : %.4f, E[U(a_N | T=1)] : %.1f, E[U(a_T | T=1)] : %.1f", pdt,
+  UN1, UT1)
 ```
 
 The best option is to treat now! Given the test our strategy is to treat if the test is positive and not treat if the test is negative. Let's calculate the expected utility of this strategy.
@@ -914,7 +900,8 @@ pt <- 0.95 * 0.02 + 0.01 * 0.98
 # P(T=0) = P(T=0 | D) P(D) + P(T=0 | D=0) P(D=0)
 pt0 <- 0.05 * 0.02 + 0.99 * 0.98
 # Expected utility of the strategy
-sprintf("P(T=1) : %.4f, P(T=0) : %.4f, E[U(a)] : %.1f", pt, pt0, pt * UT1 + pt0 * UN0)
+sprintf("P(T=1) : %.4f, P(T=0) : %.4f, E[U(a)] : %.1f", pt, pt0,
+  pt * UT1 + pt0 * UN0)
 ```
 
 The utility of our testing strategy, 99.6, is above the utility of the best action without testing (98); this difference of 1.6 is called the *value of information*.
@@ -927,14 +914,14 @@ I live in a house that is at risk of being damaged by a mudslide. I can build a 
 
 Let's formally solve this as follows:
 
-- Build a decision tree.
+- Build a decision tree (@fig-mudslide).
 - The tree will list the probabilities at each node. It will also list any costs of going down a particular branch.
 - Finally, it will list the expected cost of going down each branch, so we can see which one has the better risk/reward
 characteristics.
 
 
 
-![Mudslide Decision Tree](fig/mermaid/04-dec-mudslide-tree.png){#fig-mudslide width=95% fig-alt="A decision tree for building a wall against a mudslide: build or not, slide or not, and whether the wall holds, with the cost and the expected cost on each branch."}
+![Mudslide decision tree. On each branch: the probability (where an outcome is left to chance), the cost of the branch and the expected total cost.](fig/diagrams/04-dec-mudslide.png){#fig-mudslide width=100% fig-alt="A decision tree for building a wall against a mudslide: build or not, slide or not, and whether the wall holds, with the probability, the cost and the expected cost on each branch."}
 
 The first dollar value is the cost of the edge, e.g., the cost of building the wall is \$10,000. The second dollar value is the expected cost of going down that branch. For example, if you build the wall and there is a mudslide, the expected cost is \$15,000. If you build the wall and there is no mudslide, the expected cost is \$10,000. The expected cost of building the wall is \$10,050. The expected cost of not building the wall is \$1,000. The expected cost of building the wall is greater than the expected cost of not building the wall, so you should not build the wall. The dollar value at the leaf nodes is the expected cost of going down that branch. For example, if you build the wall and there is a mudslide and the wall does not hold, the expected cost is \$110,000.
 
@@ -1009,13 +996,13 @@ P ( \mathrm{losing} \; \mathrm{everything}  \mid  \mathrm{testing} ) = 0.00045 +
 $$
 
 
-Putting these three cases together we can build a risk/reward table
+Putting these three cases together we can build a risk/reward table:
 
-| Choice            | Expected Cost | Risk    | P           |
-|-------------------|---------------|---------|-------------|
-| Don't Build       | \$1,000       | 0.01    | 1  in  100  |
-| Build w/o testing | \$10,050      | 0.0005  | 1  in  2000 |
-| Test, build if positive | \$4,720       | 0.00145 | 1  in  700  |
+| Choice                  | Expected cost | P(losing everything) | That is    |
+|-------------------------|---------------|----------------------|------------|
+| Don't Build             | \$1,000       | 0.01                 | 1 in 100   |
+| Build w/o testing       | \$10,050      | 0.0005               | 1 in 2000  |
+| Test, build if positive | \$4,720       | 0.00145              | 1 in 700   |
 
 
 The expected cost with the test (building after a positive test) is $3000+10000\times 0.1575+100000\times 0.00145 = 4720$
@@ -1063,12 +1050,12 @@ Therefore, under this scenario, if you are risk averse, player $B$ position is f
 
 The matrix of probabilities with equally likely choices is given by
 
-| $A,B$              | Probability    |
+| Colors of $A, B$   | Probability    |
 |--------------------|----------------|
-| $P( red, red )$   | (1/2)(1/2)=1/4 |
-| $P( red, blue )$  | (1/2)(1/2)=1/4 |
-| $P( blue, red )$  | (1/2)(1/2)=1/4 |
-| $P( blue, blue )$ | (1/2)(1/2)=1/4 |
+| $P(\text{red}, \text{red})$   | (1/2)(1/2)=1/4 |
+| $P(\text{red}, \text{blue})$  | (1/2)(1/2)=1/4 |
+| $P(\text{blue}, \text{red})$  | (1/2)(1/2)=1/4 |
+| $P(\text{blue}, \text{blue})$ | (1/2)(1/2)=1/4 |
 
 
 Now there is no reason to assume ahead of time that the players will decide to play $50/50$. We will show that  there's a mixed strategy (randomized) that is a *Nash equilibrium* that is, both players won't deviate from the strategy. We'll prove that the following equilibrium happens:
@@ -1083,14 +1070,14 @@ $$
 Moreover, $E(B) =1$, thus $E(B) > E(A)$. We see that $B$ is the favored position. It is clear that if I know that you are going to play this strategy and vice versa, neither of us will deviate from this strategy, hence the Nash equilibrium concept.
 
 Nash equilibrium probabilities are: $p=P( A \; red )= 1/2, p_1 = P( B \; red ) = 1/4$
-with payout matrix
+with joint probabilities
 
-| $A,B$              | Probability    |
+| Colors of $A, B$   | Probability    |
 |--------------------|----------------|
-| $P( red, red )$   | (1/2)(1/4)=1/8 |
-| $P( red, blue )$  | (1/2)(3/4)=3/8 |
-| $P( blue, red )$  | (1/2)(1/4)=1/8 |
-| $P( blue, blue )$ | (1/2)(3/4)=3/8 |
+| $P(\text{red}, \text{red})$   | (1/2)(1/4)=1/8 |
+| $P(\text{red}, \text{blue})$  | (1/2)(3/4)=3/8 |
+| $P(\text{blue}, \text{red})$  | (1/2)(1/4)=1/8 |
+| $P(\text{blue}, \text{blue})$ | (1/2)(3/4)=3/8 |
 
 
 We have general payoff probabilities: $p=P( A \; red ), p_1 = P( B \; red )$
@@ -1112,11 +1099,11 @@ In a repeated version of the marble game [@camerer2003behavioral], player $A$ ca
 
 Consider player $A$ using tit-for-tat against various strategies employed by $B$.
 
-If $B$ always plays Red, the game locks into a mutually beneficial pattern: both players present Red every round, and $A$ wins \$3 each time. The per-round expected payoff for $A$ is simply \$3.
+If $B$ always plays Red, the game locks into a pattern that favors $A$: both players present Red every round, and $A$ wins \$3 each time. The per-round expected payoff for $A$ is simply \$3.
 
 If $B$ always plays Blue, the dynamics are more interesting. In round 1, $A$ plays Red while $B$ plays Blue, so the colors mismatch and $B$ collects \$2 while $A$ collects nothing. From round 2 onward, $A$ copies $B$'s Blue, resulting in both playing Blue and $A$ winning \$1 per round. Over $n$ rounds, $A$'s total payoff is $0 + (n-1) \cdot 1 = n - 1$, giving an average of $(n-1)/n$ which approaches \$1 as $n \to \infty$.
 
-If both players use tit-for-tat starting with Red, they remain synchronized forever, each playing Red in every round, yielding \$3 per round for $A$. This mutual cooperation is stable because neither player ever defects.
+If both players use tit-for-tat starting with Red, they remain synchronized forever, each playing Red in every round, yielding \$3 per round for $A$. This pattern lasts only because both follow the rule: $B$ earns nothing on red-red and would gain \$2 by switching to Blue.
 
 The more challenging case arises when $B$ employs an alternating strategy. Suppose $B$ plays Red, Blue, Red, Blue, and so on. Then the sequence unfolds as follows: in round 1, $(A,B) = (R,R)$ so $A$ wins \$3; in round 2, $A$ copies $B$'s Red while $B$ switches to Blue, giving $(R,B)$ and $B$ wins \$2; in round 3, $A$ copies Blue while $B$ plays Red, giving $(B,R)$ and $B$ wins \$2; this pattern of $B$ winning \$2 continues indefinitely. After the first round, tit-for-tat becomes permanently out of phase with the alternating opponent, and $A$ never collects again: the cumulative payoff freezes at the \$3 won in round 1.
 
@@ -1209,15 +1196,14 @@ ggplot(results_long, aes(
 )) +
   geom_line() +
   geom_hline(yintercept = 0, linetype = "dashed", alpha = 0.5) +
-  scale_color_manual(values = c("#F4A582", "#222222", "#C9A100", "#2166AC", "#9970AB")) +
+  scale_color_manual(values = book_colors[c(3, 1, 2, 4, 1)]) +
   scale_linetype_manual(values = c("solid", "dashed", "dotted", "longdash", "dotdash")) +
   scale_linewidth_manual(values = c(2.6, 1, 1, 1, 1)) +
   labs(
-    x = "Round", y = "Cumulative Payoff for A",
+    x = "Round", y = "Payoff to A",
     color = "Opponent Strategy", linetype = "Opponent Strategy",
     linewidth = "Opponent Strategy"
   ) +
-  theme_minimal() +
   theme(legend.position = "right", legend.key.width = unit(1.2, "cm"))
 ```
 

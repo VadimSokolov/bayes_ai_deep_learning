@@ -306,6 +306,32 @@ After only 10 episodes, both estimators still carry substantial bias toward thei
 :::
 :::
 
+::: {#exr-policy-gradient-two-actions}
+## Policy Gradient with Two Actions
+
+A machine has two buttons. Button 1 pays one dollar with probability $q_1$, button 0 pays one dollar with probability $q_0$, and otherwise they pay nothing. The policy presses button 1 with probability $p=1/(1+e^{-\theta})$. Write $A$ for the button pressed (1 or 0) and $R$ for the payment.
+
+a) Write down the expected payment $J(\theta)$ and show that $J'(\theta)=p(1-p)(q_1-q_0)$.
+b) Show that $\hat g=(R-b)(A-p)$ is an unbiased estimate of $J'(\theta)$ for every constant $b$.
+c) Let $q_1=0.9$, $q_0=0.8$ and $p=1/2$. Find the standard deviation of $\hat g$ for $b=0$ and for $b=0.85$. How many plays does it take in each case until the standard error of the mean of $\hat g$ is half as large as $J'(\theta)$?
+d) Which constant $b$ gives the smallest variance for general $p$, $q_1$ and $q_0$? When is it the expected payment?
+e) Let $b=0$. Show that the sum of $\hat g$ over $n$ plays is the derivative of the log-likelihood of those plays that paid a dollar. What does the policy imitate?
+
+::: {.content-hidden unless-meta="showsln"}
+**Solution**:
+
+a) $J(\theta)=pq_1+(1-p)q_0$, and $dp/d\theta=p(1-p)$, so $J'(\theta)=p(1-p)(q_1-q_0)$.
+
+b) The mean of $\hat g$ is $p(1-p)(q_1-b)+(1-p)(-p)(q_0-b)=p(1-p)(q_1-q_0)$, whatever $b$ is.
+
+c) For $p=1/2$ we have $(A-p)^2=1/4$ in every play, so $\E{\hat g^2}=\E{(R-b)^2}/4$. The derivative is $J'(\theta)=0.25\times 0.1=0.025$. For $b=0$, $\E{R^2}=\E{R}=0.85$, so $\Var{\hat g}=0.2125-0.025^2=0.2119$ and the standard deviation is $0.46$. For $b=0.85$, $\E{(R-0.85)^2}=0.85\times 0.15=0.1275$, so $\Var{\hat g}=0.0319-0.025^2=0.03125$ and the standard deviation is $0.18$. The standard error is $0.0125$ after $\Var{\hat g}/0.0125^2$ plays, which is 1,356 without the baseline and 200 with it.
+
+d) The mean does not depend on $b$, so it is enough to minimize $\E{\hat g^2}=p(1-p)^2\,\E{(R-b)^2\mid A=1}+(1-p)p^2\,\E{(R-b)^2\mid A=0}$. Setting the derivative in $b$ to zero gives $(1-p)(q_1-b)+p(q_0-b)=0$, so $b=(1-p)q_1+pq_0$. The weights are those of the other button: the action that is rarely taken has the larger score. This is the expected payment $pq_1+(1-p)q_0$ when $p=1/2$ or $q_1=q_0$. The expected payment is a good choice in general, but not the best one.
+
+e) The log-likelihood of the plays with $R_i=1$ is $\sum_{i:R_i=1}\{A_i\log p+(1-A_i)\log(1-p)\}$, and its derivative in $\theta$ is $\sum_{i:R_i=1}(A_i-p)=\sum_i R_i(A_i-p)$. The policy imitates its own successes. It follows them even when the other button would have paid as well, which is why the baseline helps.
+:::
+:::
+
 ::: {#exr-}
 ## Regret in Bandits
 
@@ -409,12 +435,11 @@ thompson_sampling <- function(theta, T) {
 regret_eg <- eps_greedy(theta, T)
 regret_ts <- thompson_sampling(theta, T)
 
-plot(1:T, regret_eg, type = "l", col = "blue",
-     xlab = "Round", ylab = "Cumulative Regret",
-     main = "Epsilon-Greedy vs Thompson Sampling")
-lines(1:T, regret_ts, col = "red")
+plot(1:T, regret_eg, type = "l", col = 4, lwd = 2,
+     xlab = "Round", ylab = "Cumulative Regret")
+lines(1:T, regret_ts, col = 2, lwd = 2, lty = 2)
 legend("bottomright", c("Epsilon-greedy", "Thompson Sampling"),
-       col = c("blue", "red"), lty = 1, bty = "n")
+       col = c(4, 2), lty = c(1, 2), lwd = 2)
 ```
 
 In this run the two curves end almost level, at 13.2 for epsilon-greedy and 13.6 for Thompson Sampling, but they get there differently. Thompson Sampling pays most of its regret early, while it is still learning which arm is best, and then flattens out. Epsilon-greedy pays about 0.01 per round for its random exploration, plus a jump of about 4 between rounds 410 and 450, when it kept exploiting a worse arm whose running average had overtaken the best arm's. In the long run Thompson Sampling has the lower regret, because it balances exploration and exploitation more efficiently, but a single run can go either way, so repeat the simulation with other seeds.
@@ -596,7 +621,7 @@ abline(v = horizon, lwd = 2, lty = 2)
 text(horizon, 0.9 * par("usr")[4], "Classical test, 919 days", pos = 2, cex = 0.6)
 hist(runs$saved_total, col = "gray80", border = "gray40",
      xlab = "Expected conversions saved", ylab = "Number of runs",
-     main = "Conversions saved against the classical test")
+     main = "Conversions saved")
 abline(v = mean(runs$saved_total), lwd = 2, lty = 2)
 text(mean(runs$saved_total), 0.9 * par("usr")[4], "Mean", pos = 2, cex = 0.6)
 par(mfrow = c(1, 1))
@@ -610,6 +635,7 @@ c) Label the six arms Original, Optimal, Suboptimal, and Inferior 1 through 3, i
 
 ```{r}
 #| fig-height: 3
+#| fig-cap: "Serving weight of each of the six arms by day, run 1 of 500."
 set.seed(777)
 theta_true <- c(0.040, 0.050, 0.045, 0.030, 0.020, 0.035)
 arm_names  <- c("Original", "Optimal", "Suboptimal", "Inferior 1", "Inferior 2", "Inferior 3")
@@ -653,11 +679,12 @@ for (i in 1:n_reps) {
 }
 
 par(mar = c(4, 4, 3, 7.5))
-matplot(1:n_days, W1, type = "l", lty = 1, col = 1:K, lwd = 2,
-        xlab = "Day", ylab = "Serving weight",
-        main = "Serving weights over time (run 1 of 500)")
-legend("topright", arm_names, col = 1:K, lty = 1, lwd = 2, cex = 0.65,
-       bty = "n", xpd = TRUE, inset = c(-0.4, 0))
+arm_col <- rep(c("black", "grey55"), each = 3)
+arm_lty <- c(3, 1, 2, 4, 5, 6)
+matplot(1:n_days, W1, type = "l", lty = arm_lty, col = arm_col, lwd = rep(c(2, 1), each = 3),
+        xlab = "Day", ylab = "Serving weight")
+legend("topright", arm_names, col = arm_col, lty = arm_lty, lwd = rep(c(2, 1), each = 3),
+       xpd = TRUE, inset = c(-0.3, 0), seg.len = 3)
 
 cat("Samples to tell the top two arms apart (4.5% vs 5%) at the same power:\n",
     ceiling(power.prop.test(p1 = 0.045, p2 = 0.050, sig.level = 0.05 / 5, power = 0.95)$n),
@@ -674,17 +701,16 @@ where $n = 100$ is the number of visits per day and $\theta_2$ is the Optimal ar
 
 ```{r}
 #| fig-height: 3
-par(mar = c(4, 4, 3, 2) + 0.1)
+#| fig-cap: "Daily cost of the bandit and of equal allocation, relative to an oracle that always plays arm 2."
 mean_cost <- colMeans(cost_mat)
 uniform_cost <- visits_per_day * (theta_true[opt_arm] - mean(theta_true))
 
-plot(1:n_days, mean_cost, type = "l", col = "blue", lwd = 2,
+plot(1:n_days, mean_cost, type = "l", col = 4, lwd = 2,
      xlab = "Day", ylab = "Daily cost (conversions)",
-     main = "Daily cost vs. an oracle playing arm 2",
      ylim = c(0, uniform_cost))
-abline(h = uniform_cost, col = "red", lty = 2)
-legend("topright", c("Bandit (mean of 500 runs)", "Classical equal allocation"),
-       col = c("blue", "red"), lty = c(1, 2), lwd = 2, cex = 0.7, bty = "n")
+abline(h = uniform_cost, col = 2, lwd = 2, lty = 2)
+legend("bottomleft", c("Bandit (mean of 500 runs)", "Classical equal allocation"),
+       col = c(4, 2), lty = c(1, 2), lwd = 2)
 
 cat("Day-1 cost:", round(mean_cost[1], 2),
     " Day-120 cost:", round(mean_cost[n_days], 2), "\n")
@@ -695,7 +721,7 @@ cat("Classical Bonferroni test duration at", visits_per_day, "visits/day:",
     ceiling(91848 / visits_per_day), "days\n")
 ```
 
-On day 1 the bandit knows nothing, so it serves traffic close to uniformly across all six arms, and its daily cost (about 1.33 conversions) matches what a classical experiment splitting traffic equally across six arms would lose every single day, no matter how long it ran. By day 120 the average daily cost has fallen to about 0.27, roughly a fivefold drop, because most traffic now goes to the Optimal arm, with a shrinking share to the nearly-as-good Suboptimal arm while the algorithm remains unsure. Summed over the 120 simulated days, the bandit costs about 60 conversions versus about 160 for equal allocation over the same window, a savings of roughly 62%. That comparison actually understates the bandit's advantage: from part (a), the classical Bonferroni-corrected test needs 91,848 total observations, or 919 days (about two and a half years) to complete at 100 visits per day, all the while sending a sixth of its traffic to arms known, in hindsight, to convert at only 2%, 3%, and 3.5%.
+On day 1 the bandit knows nothing, so it serves traffic close to uniformly across all six arms, and its daily cost (about 1.33 conversions) matches what a classical experiment splitting traffic equally across six arms would lose every single day, no matter how long it ran. By day 120 the average daily cost has fallen to about 0.27, roughly a fivefold drop, because most traffic now goes to the Optimal arm, with a shrinking share to the nearly-as-good Suboptimal arm while the algorithm remains unsure. Summed over the 120 simulated days, the bandit costs about 60 conversions versus about 160 for equal allocation over the same window, a savings of roughly 62%. That comparison actually understates the bandit's advantage: from part (a), the classical Bonferroni-corrected test needs 91,848 total observations, or 919 days (about two and a half years) to complete at 100 visits per day, all the while sending a sixth of its traffic to each of three arms known, in hindsight, to convert at only 2%, 3%, and 3.5%.
 
 :::
 :::
@@ -772,13 +798,12 @@ c) A single run of each policy over $T=5000$ rounds. The context-aware curve fla
 set.seed(13)
 rb <- blind_ts(5000)
 ra <- aware_ts(5000)
-plot(rb$regret, type = "l", col = "firebrick", lwd = 2,
-     xlab = "Round", ylab = "Cumulative regret",
-     main = "Context-blind vs context-aware Thompson sampling")
-lines(ra, col = "steelblue", lwd = 2)
+plot(rb$regret, type = "l", col = 2, lwd = 2,
+     xlab = "Round", ylab = "Cumulative regret")
+lines(ra, col = 4, lwd = 2, lty = 2)
 legend("topleft", c("Context-blind (one Beta per arm)",
                     "Context-aware (one Beta per arm x context)"),
-       col = c("firebrick", "steelblue"), lwd = 2, bty = "n", cex = 0.8)
+       col = c(2, 4), lty = c(1, 2), lwd = 2)
 cat("Single-run final regret: blind =", round(rb$regret[5000], 1),
     " aware =", round(ra[5000], 1), "\n")
 ```

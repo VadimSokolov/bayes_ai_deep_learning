@@ -11,19 +11,23 @@ source("code/common.R")
 # Data source: https://www1.swarthmore.edu/NatSci/peverso1/Sports%20Data/JamesSteinData/Efron-Morris%20Baseball/EfronMorrisBB.txt
 baseball <- read.csv("data/EfronMorrisBB.txt", sep = "\t", stringsAsFactors = FALSE) %>% dplyr::select(LastName, AtBats, BattingAverage, SeasonAverage)
 baseball$LastName[baseball$LastName == "Swaboda"] <- "Swoboda" # misspelled in the source file
+baseball$SeasonAverage[baseball$LastName == "Williams"] <- 0.322 # the source file has .251, but also 205 hits in 636 at-bats
 
 k <- nrow(baseball)
 mu_hat <- mean(baseball$BattingAverage)
 sigma2_hat <- mu_hat * (1 - mu_hat) / 45
 
+# [tbl-js-estimates]
 shrink <- 1 - (k - 3) * sigma2_hat / sum((baseball$BattingAverage - mu_hat)^2)
 baseball <- baseball %>% mutate(JS = mu_hat + shrink * (BattingAverage - mu_hat))
-kable(baseball)
+kable(baseball[, -2] %>% mutate(across(where(is.numeric), ~ sprintf("%.3f", .x))),
+  align = "lrrr",
+  col.names = c("Player", "First 45 at-bats", "Season", "James-Stein"))
 
 # [fig-js-shrinkage]
 ggplot(baseball, aes(x = BattingAverage, y = JS)) +
   geom_point(alpha = 0.6) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "red") +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
   labs(
     x = "Observed Batting Average",
     y = "James-Stein Estimate"
@@ -38,15 +42,20 @@ cat(sprintf("MSE (James-Stein): %.6f\n", mse_js))
 # [fig-js-slope]
 a <- matrix(rep(1:3, nrow(baseball)), 3, nrow(baseball))
 b <- matrix(c(baseball$BattingAverage, baseball$SeasonAverage, baseball$JS), 3, nrow(baseball), byrow = TRUE)
+hi <- match(c("Clemente", "Munson", "Alvis"), baseball$LastName)
 
 par(mar = c(0.5, 2.5, 0.3, 0.5))
-matplot(a, b, pch = " ", xlab = "", ylab = "batting average", xaxt = "n", xlim = c(0.5, 3.1), ylim = c(0.13, 0.42))
-matlines(a, b, lwd = 1.5)
-ly <- ave(baseball$BattingAverage, baseball$BattingAverage, FUN = function(v) v + 0.006 * (seq_along(v) - (length(v) + 1) / 2))
-text(rep(0.7, nrow(baseball)), ly, baseball$LastName, cex = 0.55)
-text(1, 0.14, "First 45\nat bats", cex = 0.5)
-text(2, 0.14, "Season\naverage", cex = 0.5)
-text(3, 0.14, "J-S\nestimator", cex = 0.5)
+matplot(a, b, type = "n", xlab = "", ylab = "Batting average", xaxt = "n", xlim = c(0.5, 3.4), ylim = c(0.13, 0.42))
+matlines(a, b, lty = 1, lwd = 1, col = "gray60")
+matlines(a[, hi], b[, hi], lty = 1:3, lwd = 2, col = 1)
+# Names from the top down, at least 0.0095 apart
+o <- order(-baseball$BattingAverage)
+ly <- baseball$BattingAverage
+for (i in 2:length(o)) ly[o[i]] <- min(ly[o[i]], ly[o[i - 1]] - 0.0095)
+text(0.83, ly, baseball$LastName, cex = 0.7, adj = 1)
+segments(0.85, ly, 0.98, baseball$BattingAverage, lwd = 0.5, col = "gray60")
+text(3.05, b[3, hi] + c(0, 0.004, -0.004), baseball$LastName[hi], cex = 0.7, adj = 0)
+text(1:3, 0.14, c("First 45\nat bats", "Season\naverage", "J-S\nestimator"), cex = 0.75)
 
 # [fig-clemente]
 # Data source: https://www.baseball-almanac.com/players/hittinglogs.php?p=clemero01&y=1970
@@ -57,13 +66,13 @@ y <- cumsum(cl$H) / cumsum(cl$AB)
 ind <- c(1, 2)
 plot(x[-ind], y[-ind], type = "o", ylim = range(y[-ind], baseball$JS[1]), ylab = "Batting Average", xlab = "Number at Bats", pch = 21, bg = "lightblue", cex = 0.55, lwd = 1.5)
 # Add horizontal line for season average 145/412 and add text above line `Season Average`
-text(200, 145 / 412, "Season Average", col = "red", cex = 0.7, pos = 3)
-abline(h = 145 / 412, col = "red", lty = 2)
+text(200, 145 / 412, "Season Average", col = 2, cex = 0.7, pos = 3)
+abline(h = 145 / 412, col = 2, lty = 2)
 # Ted williams record is .406 in 1941, so you know the first data points are noise
-text(50, baseball$JS[1], "JS", col = "red", cex = 0.7, pos = 3)
-abline(h = baseball$JS[1], col = "red", lty = 2)
-text(200, baseball$BattingAverage[1], "After 45 At Bats", col = "red", cex = 0.7, pos = 3)
-abline(h = baseball$BattingAverage[1], col = "red", lty = 2)
+text(50, baseball$JS[1], "JS", col = 2, cex = 0.7, pos = 3)
+abline(h = baseball$JS[1], col = 2, lty = 2)
+text(200, baseball$BattingAverage[1], "After 45 At Bats", col = 2, cex = 0.7, pos = 3)
+abline(h = baseball$BattingAverage[1], col = 2, lty = 2)
 
 # ---- Lasso Regression ($\ell_1$ Norm) --------------------------------------
 
@@ -78,8 +87,7 @@ laplace_pdf <- function(beta, b) {
 laplace_data <- data.frame(beta = beta, pdf = laplace_pdf(beta, b))
 ggplot(laplace_data, aes(x = beta, y = pdf)) +
   geom_line() +
-  labs(x = expression(beta), y = "Density") +
-  theme_minimal()
+  labs(x = expression(beta), y = "Density")
 
 # ---- Sparsity and Variable Selection ---------------------------------------
 
@@ -108,8 +116,12 @@ library(glmnet)
 lasso_fit <- glmnet(X, y, alpha = 1)
 # Plot coefficient paths
 par(mar = c(2.5, 2.5, 2, 0.5))
-plot(lasso_fit, xvar = "lambda", label = FALSE)
+plot(lasso_fit, xvar = "lambda", col = ifelse(beta_true != 0, 1, 3),
+  ylim = c(-2.6, 3.5))
+text(par("usr")[2], beta_true[sparse_indices] + c(0.25, -0.35, -0.3, 0.25, 0.25),
+     paste0("X", sparse_indices), adj = c(1, 0.5), cex = 0.7)
 
+# [fig-lasso-cv]
 # Cross-validation to select optimal lambda
 cv_lasso <- cv.glmnet(X, y, alpha = 1, nfolds = 10)
 # Plot cross-validation curve
@@ -125,6 +137,7 @@ coef_1se <- coef(lasso_fit, s = lambda_1se)
 cat("Optimal lambda (min):", lambda_min, "\n")
 cat("Optimal lambda (1se):", lambda_1se, "\n")
 
+# [fig-lasso-coef]
 # Compare estimates with true values
 comparison <- data.frame(
   True = c(0, beta_true), # Include intercept
@@ -144,7 +157,6 @@ plot_data <- data.frame(
 
 ggplot(plot_data, aes(x = Variable, y = value, fill = variable)) +
   geom_bar(stat = "identity", position = "dodge", colour = "black") +
-  theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   labs(y = "Coefficient Value", fill = "Method") +
   scale_fill_grey(start = 0.15, end = 0.85, labels = c("True", "LASSO (min)", "LASSO (1se)"))
@@ -253,17 +265,15 @@ lasso_fit <- cv.glmnet(X, y, alpha = 1)
 beta_lasso <- as.vector(coef(lasso_fit, s = "lambda.min"))[-1]
 
 # [fig-horseshoe-comparison]
-# Display results
+# Estimation errors for the first 20 coefficients
 ind <- 1:20
-plot(beta_true[ind], pch = 19, type = "p", xlab = "Index", ylab = "Coefficient", xlim = c(0, 20))
-lines(beta_hs[ind], col = "blue", type = "p", pch = 1)
-lines(beta_lasso[ind], col = "red", type = "p", pch = 4)
-# Generate horizonatal line at y=0
-abline(h = 0, col = "black", lwd = 2)
-legend("topright",
-  legend = c("True", "Horseshoe", "Lasso"),
-  col = c("black", "blue", "red"), pch = c(19, 1, 4), bty = "n"
-)
+err_hs <- beta_hs[ind] - beta_true[ind]
+err_lasso <- beta_lasso[ind] - beta_true[ind]
+plot(ind, err_hs, pch = 1, xaxt = "n", xlab = "Index", ylab = "Estimate minus true coefficient", ylim = range(err_hs, err_lasso))
+axis(1, at = c(1, 5, 10, 15, 20))
+points(ind, err_lasso, pch = 4)
+abline(h = 0, col = "gray60")
+legend("topright", legend = c("Horseshoe", "Lasso"), pch = c(1, 4), horiz = TRUE)
 
 # Calculate mean squared errors
 library(knitr)
@@ -286,7 +296,8 @@ results_table <- data.frame(
 )
 
 # [tbl-horseshoe-mse]
-kable(results_table)
+kable(results_table, digits = 4,
+      col.names = c("Method", "Coefficient MSE", "Training MSE"))
 
 set.seed(88) # Patrick Kane
 library(horseshoe)
@@ -298,7 +309,8 @@ beta2 <- c(rep(6, 10), rep(0, 90))
 y2 <- X2 %*% beta2 + rnorm(50)
 # Fit Horseshoe model
 invisible(capture.output(
-  hs.object <- horseshoe(y2, X2, method.tau = "truncatedCauchy", method.sigma = "Jeffreys")
+  hs.object <- horseshoe(y2, X2, method.tau = "truncatedCauchy",
+    method.sigma = "Jeffreys")
 ))
 
 # [fig-hs-prior]
@@ -312,14 +324,13 @@ df <- data.frame(
 )
 
 library(ggplot2)
-ggplot(data = df, aes(x = index, y = truth)) +
-  theme_classic() +
-  ylab("Coefficient Value") +
-  geom_point(aes(x = index, y = post.mean, color = "Estimate"), size = 2) +
-  geom_errorbar(aes(ymin = lower.CI, ymax = upper.CI, color = "Estimate"), width = .1) +
-  geom_point(size = 2, shape = 1, aes(color = "Truth")) +
-  scale_color_manual(values = c("Truth" = "black", "Estimate" = "red")) +
-  labs(x = "Index", color = NULL)
+ggplot(data = df, aes(x = index)) +
+  geom_errorbar(aes(ymin = lower.CI, ymax = upper.CI), width = 0, color = "grey60") +
+  geom_point(aes(y = truth, shape = "Truth"), size = 2) +
+  geom_point(aes(y = post.mean, shape = "Estimate"), size = 1.2) +
+  scale_shape_manual(values = c("Truth" = 1, "Estimate" = 16)) +
+  labs(x = "Index", y = "Coefficient", shape = NULL) +
+  theme(legend.position = "top")
 
 # ---- Comparison and Package Implementation ---------------------------------
 
@@ -339,15 +350,13 @@ df <- data.frame(
 )
 
 ggplot(data = df, aes(x = y, y = post.mean, group = tau, color = factor(tau), linetype = factor(tau))) +
-  geom_line(linewidth = 1.5) +
-  scale_color_brewer(palette = "Dark2") +
+  geom_line(linewidth = 1) +
   scale_linetype_manual(values = c("solid", "dashed", "dotted")) +
-  geom_abline(lty = 2) +
+  geom_abline(lty = "longdash", colour = "grey60") +
   geom_hline(yintercept = 0, colour = "grey") +
-  theme_classic() +
   ylab("Posterior mean") +
   labs(color = expression(tau), linetype = expression(tau)) +
-  theme(legend.key.width = unit(1.5, "cm"))
+  theme(legend.key.width = unit(1.5, "cm"), legend.title = element_text())
 
 # ---- The Normal Means Problem ----------------------------------------------
 
@@ -360,8 +369,7 @@ df <- data.frame(
 
 ggplot(data = df, aes(x = index, y = truth)) +
   geom_point(size = 1.2, shape = 18) +
-  geom_point(aes(x = index, y = y), size = 0.8, stroke = 0.25, shape = 1, col = "blue") +
-  theme_classic(base_size = 8) +
+  geom_point(aes(x = index, y = y), size = 0.8, stroke = 0.25, shape = 1, col = 4) +
   labs(x = "Index", y = "Coefficient Value")
 
 tau.est <- HS.MMLE(df$y, Sigma2 = 1)
@@ -370,10 +378,9 @@ df$post.mean <- post.mean
 
 ggplot(data = df, aes(x = index, y = truth)) +
   geom_point(size = 1.2, shape = 18) +
-  geom_point(aes(x = index, y = y), size = 0.8, stroke = 0.25, shape = 1, col = "blue") +
-  theme_classic(base_size = 8) +
+  geom_point(aes(x = index, y = y), size = 0.8, stroke = 0.25, shape = 1, col = 4) +
   labs(x = "Index", y = "Coefficient Value") +
-  geom_point(aes(x = index, y = post.mean), size = 0.8, stroke = 0.25, shape = 4, col = "red")
+  geom_point(aes(x = index, y = post.mean), size = 0.8, stroke = 0.25, shape = 4, col = 2)
 
 invisible(capture.output(hs.object <- HS.normal.means(df$y, method.tau = "truncatedCauchy", method.sigma = "Jeffreys")))
 df$post.mean.full <- hs.object$BetaHat
@@ -383,7 +390,6 @@ df$selected.CI <- HS.var.select(hs.object, df$y, method = "intervals")
 
 ggplot(data = df, aes(x = index, y = truth)) +
   geom_point(size = 1.2, shape = 18) +
-  theme_classic(base_size = 8) +
   labs(x = "Index", y = "Coefficient Value") +
   geom_point(aes(x = index, y = post.mean.full, col = factor(selected.CI)), size = 0.8, stroke = 0.25, shape = 4) +
   geom_errorbar(aes(ymin = lower.CI, ymax = upper.CI, col = factor(selected.CI), linetype = factor(selected.CI)), width = .1, linewidth = 0.2) +
@@ -442,15 +448,14 @@ plot_data_bl$b_label <- paste("b =", plot_data_bl$b)
 sb_lab <- c("0.5", "1", "2")
 p1 <- ggplot(plot_data_bg, aes(x = y, y = posterior_mean, color = sigma_beta_label, linetype = sigma_beta_label)) +
   geom_line(linewidth = 1.2) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", alpha = 0.5) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey80") +
   labs(
-    x = "y", y = expression(E(beta ~ "|" ~ y)), title = "Bernoulli-Gaussian Prior",
+    x = "y", y = expression(E(beta ~ "|" ~ y)),
     color = expression(sigma[beta]), linetype = expression(sigma[beta])
   ) +
-  scale_color_discrete(labels = sb_lab) +
-  scale_linetype_discrete(labels = sb_lab) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
+  scale_color_manual(values = c("black", "grey40", "grey65"), labels = sb_lab) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted"), labels = sb_lab) +
+  theme(legend.position = "bottom", legend.title = element_text(), legend.key.width = unit(1.2, "cm")) +
   xlim(-5, 5) +
   coord_cartesian(ylim = c(-5, 5))
 
@@ -458,15 +463,14 @@ p1 <- ggplot(plot_data_bg, aes(x = y, y = posterior_mean, color = sigma_beta_lab
 b_lab <- c("0.5", "1", "2")
 p2 <- ggplot(plot_data_bl, aes(x = y, y = posterior_mean, color = b_label, linetype = b_label)) +
   geom_line(linewidth = 1.2) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", alpha = 0.5) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey80") +
   labs(
-    x = "y", y = expression(E(beta ~ "|" ~ y)), title = "Bernoulli-Laplace Prior",
+    x = "y", y = expression(E(beta ~ "|" ~ y)),
     color = "b", linetype = "b"
   ) +
-  scale_color_discrete(labels = b_lab) +
-  scale_linetype_discrete(labels = b_lab) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
+  scale_color_manual(values = c("black", "grey40", "grey65"), labels = b_lab) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted"), labels = b_lab) +
+  theme(legend.position = "bottom", legend.title = element_text(), legend.key.width = unit(1.2, "cm")) +
   xlim(-5, 5) +
   coord_cartesian(ylim = c(-5, 5))
 
@@ -495,16 +499,11 @@ compute_penalty_bg <- function(z, sigma, theta, sigma_beta) {
 }
 
 compute_penalty_bl <- function(z, sigma, theta, b) {
-  # Penalty function for Bernoulli-Laplace: phi(beta) = -log p(beta)
-  # where p(beta) = (1-theta)*delta_0(beta) + theta * (1/(2b)) * exp(-|beta|/b)
-
-  if (abs(z) < 1e-10) {
-    # At z = 0: phi(0) = -log[(1-theta) + theta/(2b)]
-    return(-log((1 - theta) + theta / (2 * b)))
-  } else {
-    # For z != 0: phi(z) = -log[theta/(2b)] + |z|/b
-    return(-log(theta / (2 * b)) + abs(z) / b)
-  }
+  # The same with the marginal density of y under the Laplace slab
+  objective <- function(y) (bl_posterior_mean(y, sigma, theta, b) - z)^2
+  y_opt <- optimize(objective, interval = c(-10, 10))$minimum
+  slab <- integrate(function(u) dnorm(y_opt, u, sigma) * exp(-abs(u) / b) / (2 * b), -Inf, Inf)$value
+  -0.5 * (y_opt - z)^2 / sigma^2 - log((1 - theta) * dnorm(y_opt, 0, sigma) + theta * slab)
 }
 
 # Create penalty data
@@ -549,13 +548,12 @@ sb_lab <- c("0.5", "1", "2")
 p3 <- ggplot(penalty_data_bg, aes(x = z, y = penalty, color = sigma_beta_label, linetype = sigma_beta_label)) +
   geom_line(linewidth = 1.2) +
   labs(
-    x = expression(beta), y = expression(phi(beta)), title = "Bernoulli-Gaussian Penalty",
+    x = expression(beta), y = expression(phi(beta)),
     color = expression(sigma[beta]), linetype = expression(sigma[beta])
   ) +
-  scale_color_discrete(labels = sb_lab) +
-  scale_linetype_discrete(labels = sb_lab) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
+  scale_color_manual(values = c("black", "grey40", "grey65"), labels = sb_lab) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted"), labels = sb_lab) +
+  theme(legend.position = "bottom", legend.title = element_text(), legend.key.width = unit(1.2, "cm")) +
   xlim(-3, 3) +
   coord_cartesian(ylim = c(0, 5))
 
@@ -564,13 +562,12 @@ b_lab <- c("0.5", "1", "2")
 p4 <- ggplot(penalty_data_bl, aes(x = z, y = penalty, color = b_label, linetype = b_label)) +
   geom_line(linewidth = 1.2) +
   labs(
-    x = expression(beta), y = expression(phi(beta)), title = "Bernoulli-Laplace Penalty",
+    x = expression(beta), y = expression(phi(beta)),
     color = "b", linetype = "b"
   ) +
-  scale_color_discrete(labels = b_lab) +
-  scale_linetype_discrete(labels = b_lab) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
+  scale_color_manual(values = c("black", "grey40", "grey65"), labels = b_lab) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted"), labels = b_lab) +
+  theme(legend.position = "bottom", legend.title = element_text(), legend.key.width = unit(1.2, "cm")) +
   xlim(-3, 3) +
   coord_cartesian(ylim = c(0, 5))
 

@@ -1,14 +1,14 @@
 {{< include ./misc/common.qmd >}}
 
-> "*It is better to be roughly right than precisely wrong.*" (John Maynard Keynes)
+> "*It is better to be roughly right than precisely wrong.*" (attributed to John Maynard Keynes)
 
 # Quantile Neural Networks
 
 With the architecture (@sec-nn) and training algorithms (@sec-sgd) of neural networks in hand, we now apply them to a problem at the intersection of Bayesian inference and decision theory.
 
-In @sec-bl, we explored how to learn posterior distributions $p(\theta\mid y)$ using Bayesian learning and to use it for predictions, hypothesis testing, and other tasks. In @sec-Decisions, we explored how rational agents make decisions under uncertainty by maximizing expected utility. Traditional Bayesian approaches to such problems require computing posterior distributions $p(\theta\mid y)$, which in turn requires specifying likelihood functions $p(y\mid \theta)$ and often involves challenging posterior estimation.[^qnn-density] But what if we could bypass density estimation entirely and directly learn the quantities we need for decision-making and other tasks?
+In @sec-bl, we explored how to learn posterior distributions $p(\theta\mid y)$ using Bayesian learning and use them for predictions, hypothesis testing, and other tasks. In @sec-Decisions, we explored how rational agents make decisions under uncertainty by maximizing expected utility. Traditional Bayesian approaches to such problems require computing posterior distributions $p(\theta\mid y)$, which in turn requires specifying likelihood functions $p(y\mid \theta)$ and often involves challenging posterior estimation.[^qnn-density] But what if we could bypass density estimation entirely and directly learn the quantities we need for decision-making and other tasks?
 
-This chapter introduces *quantile neural networks*, which learn posterior distributions through their quantile functions rather than their densities. This shift from densities to quantiles enables likelihood-free inference, provides direct connections to decision theory through the quantile-expectation identity, and scales to high-dimensional problems where density estimation becomes intractable.
+This chapter introduces *quantile neural networks*, which learn posterior distributions through their quantile functions rather than their densities. This shift from densities to quantiles enables likelihood-free inference, provides direct connections to decision theory through the quantile-expectation identity, and scales to high-dimensional parameters, where density estimation becomes intractable, when the decision depends on a scalar.
 
 The key insight is straightforward. Any expectation, including the expected utility central to decision theory, can be represented as an integral over quantiles:
 $$
@@ -116,19 +116,19 @@ ols_model <- lm(log(mpg) ~ log(disp), data = mtcars)
 
 # Create visualization
 plot(log(mtcars$disp), log(mtcars$mpg),
-    pch = 16, col = "gray30",
+    pch = 16, col = "grey50",
     xlab = "log(Displacement)",
-    ylab = "log(Miles per Gallon)", cex.lab = 0.8, cex.axis = 0.8, cex.main = 0.8
+    ylab = "log(Miles per Gallon)"
 )
 
 # Add regression lines
 disp_range <- seq(min(log(mtcars$disp)), max(log(mtcars$disp)), length.out = 100)
 
 # OLS line
-abline(ols_model, col = "black", lwd = 2, lty = 2)
+abline(ols_model, col = 1, lwd = 2, lty = 2)
 
 # Quantile regression lines
-colors <- c("blue", "darkgreen", "red")
+colors <- c(4, 2, 4)
 for (i in seq_along(quantiles)) {
     tau <- quantiles[i]
     beta <- results[[as.character(tau)]]$coefficients
@@ -145,8 +145,7 @@ legend("topright",
         expression(tau == 0.5 ~ "(Median)"),
         expression(tau == 0.9)
     ),
-    col = c("black", colors), lty = c(2, 3, 1, 4),
-    lwd = 2, bg = "white", bty = "n", cex = 0.6
+    col = c(1, colors), lty = c(2, 3, 1, 4), lwd = 2
 )
 ```
 
@@ -156,11 +155,11 @@ legend("topright",
 #| label: tbl-quantile-regression-results
 #| tbl-cap: "Quantile regression results."
 results_table <- data.frame(
-    Model = c(sprintf("Quantile tau = %.1f", quantiles), "OLS (Mean)"),
-    Intercept = sprintf("%.4f", c(sapply(results, function(r) r$coefficients[1]), coef(ols_model)[1])),
-    Slope = sprintf("%.4f", c(sapply(results, function(r) r$coefficients[2]), coef(ols_model)[2]))
+    Model = c(sprintf("$\\tau = %.1f$ (quantile)", quantiles), "OLS (mean)"),
+    Intercept = sprintf("$%.4f$", c(sapply(results, function(r) r$coefficients[1]), coef(ols_model)[1])),
+    Slope = sprintf("$%.4f$", c(sapply(results, function(r) r$coefficients[2]), coef(ols_model)[2]))
 )
-knitr::kable(results_table, row.names = FALSE)
+knitr::kable(results_table, row.names = FALSE, align = c("l", "r", "r"))
 ```
 
 The slopes differ across quantiles: the 10th percentile slope is `r sprintf("%.4f", results[["0.1"]]$coefficients[2])`, while the 90th percentile slope is `r sprintf("%.4f", results[["0.9"]]$coefficients[2])`. The fitted negative relationship is stronger at the lower quantile, so the gap between the fitted quantiles widens with displacement. These data do not identify the causes of that spread.
@@ -207,7 +206,7 @@ The cosine basis motivates the embedding, but does not guarantee smooth or monot
 
 A valid quantile function satisfies $F^{-1}(\tau_i)\leq F^{-1}(\tau_j)$ when $\tau_i<\tau_j$. Unconstrained networks can violate this ordering. Remedies include penalties on crossings, architectures constrained to be non-decreasing in $\tau$, and rearrangement of predictions after fitting [@chernozhukov2010quantile; @cannon2018noncrossing]. Monotone activation functions alone do not guarantee a monotone network: the weights and how $\tau$ enters must also be constrained.
 
-These are possible safeguards, rather than procedures used by every example below. The reproducible neural comparison uses no crossing penalty or rearrangement, so ordering must be checked separately.
+These are possible safeguards, rather than procedures used by every example below. The neural comparison below uses no crossing penalty or rearrangement, so ordering must be checked separately.
 
 ### Synthetic Data Example
 
@@ -221,18 +220,18 @@ f_\tau(x)=\operatorname{sinc}(x)+\Phi^{-1}(\tau)\sqrt{\frac{\exp(1-x)}{10}}.
 $$
 An implicit network learns a function of both $x$ and $\tau$. An explicit approach fits separate outputs at selected levels, illustrated here at $\tau\in\{0.05,0.5,0.95\}$.
 
-![Illustration of quantile predictions for the synthetic model. The outer levels, 0.05 and 0.95, define a nominal 90% prediction interval. Visual agreement with the true curves does not measure achieved coverage.](fig/synthetic.svg){#fig-qnn-synthetic width=100%}
+![Illustration of quantile predictions for the synthetic model: simulated data (points), fitted quantiles (solid) and true quantiles (dashed) at the levels written at the right. The outer levels, 0.05 and 0.95, define a nominal 90% prediction interval. Visual agreement with the true curves does not measure achieved coverage.](fig/diagrams/21-qnn-synthetic.png){#fig-qnn-synthetic width=100%}
 
-For an inspectable comparison on the same model, the computing exercise "Cosine Embeddings for the Quantile Level" supplies the full training code (the computing exercises appear in the HTML edition and in the notebooks of `exercises/`). It generates 400 pairs with seed 7. The implicit network has eight cosine frequencies, embedding dimension six, a $1\to6$ tanh feature network, and a linear readout. Nine explicit networks each use a $1\to6$ tanh feature layer and linear readout. Both minimize summed pinball loss at $\tau=0.1,0.2,\ldots,0.9$ using `optim` with L-BFGS-B and `maxit = 300`; the explicit initializations use seed 11. Quantile levels are fixed in this comparison, rather than sampled randomly.
+For a comparison on the same model, the computing exercise "Cosine Embeddings for the Quantile Level" asks the reader to build and train both networks (the computing exercises appear in the HTML edition and in the notebooks of `exercises/`). It generates 400 pairs with seed 7. The implicit network has eight cosine frequencies, embedding dimension six, a $1\to6$ tanh feature network, and a linear readout. Nine explicit networks each use a $1\to6$ tanh feature layer and linear readout. Both minimize summed pinball loss at $\tau=0.1,0.2,\ldots,0.9$ using `optim` with L-BFGS-B and `maxit = 300`; the explicit initializations use seed 11. Quantile levels are fixed in this comparison, rather than sampled randomly.
 
 | Network | Parameters | Quantile MAE |
 |:--------|-----------:|-------------:|
 | Implicit | 73 | 0.081 |
 | Explicit with interpolation | 171 | 0.078 |
 
-: Mean absolute quantile error at $\tau=0.37$ from the reproducible exercise, evaluated against the known quantile on $x\in\{-0.9,-0.7,\ldots,0.9\}$. {#tbl-qnn-synthetic-error}
+: Mean absolute quantile error at $\tau=0.37$ in our run of the exercise, evaluated against the known quantile on $x\in\{-0.9,-0.7,\ldots,0.9\}$. {#tbl-qnn-synthetic-error}
 
-The implicit network answers directly at the untrained level 0.37; the explicit approach linearly interpolates its 0.3 and 0.4 fits. The errors in @tbl-qnn-synthetic-error are similar, with the explicit interpolation slightly better in this run. Sharing uses fewer parameters here, but establishes neither an accuracy advantage nor calibration across all levels. This experiment is separate from the illustration in @fig-qnn-synthetic.
+The implicit network answers directly at the untrained level 0.37; the explicit approach linearly interpolates its 0.3 and 0.4 fits. The errors in @tbl-qnn-synthetic-error are similar, but they do not rank the two approaches: L-BFGS-B stops early on this non-smooth objective, and a tiny change of the starting weights can reverse the order. Sharing uses fewer parameters here, but establishes neither an accuracy advantage nor calibration across all levels. This experiment is separate from the illustration in @fig-qnn-synthetic.
 
 ### Quantiles and Wasserstein Distance
 
@@ -261,13 +260,13 @@ Direct quantile prediction accommodates asymmetric costs without choosing a para
 Consider forecasting demand $y_t$ for a product given the features in @tbl-demand-features:
 
 | Feature Category | Examples | Purpose |
-|-----------------|----------|---------|
+|------------------|--------------------------------------|------------------------------|
 | Temporal features | Day of week, month, holiday indicators, days since launch | Capture seasonal patterns and product lifecycle |
 | Lagged demand | $y_{t-1}, y_{t-7}, y_{t-28}$ (yesterday, last week, last month) | Incorporate recent demand history and autocorrelation |
 | Product features | Category, price, promotional flags | Account for product-specific characteristics |
 | External covariates | Weather, events, competitor prices | Include external factors affecting demand |
 
-: Features for demand forecasting. {#tbl-demand-features}
+: Features for demand forecasting. {#tbl-demand-features tbl-colwidths="[24,42,34]"}
 
 The model predicts conditional quantiles:
 $$
@@ -280,7 +279,7 @@ where $X_t$ contains information available when the forecast is issued. Training
 
 Product embeddings can share information across related items, while recurrent or attention layers encode history and its interactions with numerical features. Such sharing may help products with little history when their relationships transfer. One possible architecture uses the same two branches as @sec-qnn-implementation.
 
-![A possible demand quantile architecture. Product embeddings, encoded sales history and numeric features are fused into $h_t$; an independent branch embeds the requested quantile level $\tau$, and the quantile head combines the two.](fig/mermaid/21-qnn-demand-architecture.png){#fig-demand-architecture width=70% fig-alt="Product ID and category each pass through an embedding, sales history through an LSTM or Transformer; these and the numeric features enter feature fusion, giving h_t. Separately, the quantile level tau passes through a cosine embedding phi(tau). Both feed the quantile head g of h_t times phi(tau), which outputs the quantile forecast q(x_t, tau)."}
+![A possible demand quantile architecture. Product embeddings, encoded sales history and numeric features are fused into $h_t$; an independent branch embeds the requested quantile level $\tau$, and the quantile head combines the two.](fig/mermaid/21-qnn-demand-architecture.png){#fig-demand-architecture width=100% fig-alt="Product ID and category each pass through an embedding, sales history through an LSTM or Transformer; these and the numeric features enter feature fusion, giving h_t. Separately, the quantile level tau passes through a cosine embedding phi(tau). Both feed the quantile head g of h_t times phi(tau), which outputs the quantile forecast q(x_t, tau)."}
 
 
 In @fig-demand-architecture, the branch $\phi(\tau)$, a cosine embedding as in @sec-qnn-implementation, receives only $\tau$, independently of feature fusion. Training can sample products and historical forecast origins in mini-batches and minimize averaged pinball loss.
@@ -296,7 +295,7 @@ Five linear quantile regressions are fitted separately at $\tau\in\{0.1,0.3,0.5,
 #| cache: true
 #| warning: false
 #| message: false
-#| fig-cap: "Demand forecasting with linear quantile regression. Top: Historical demand with trend and seasonality. Bottom: Out-of-sample forecasts showing P10, P50, P90 quantiles (fan chart)."
+#| fig-cap: "Demand forecasting with linear quantile regression for Product 1. Top: training demand, with triangles above the promotion days. Bottom: rolling one-step forecasts over the test days, with actual demand, P50 and the P10-P90 and P30-P70 bands; triangles at the bottom edge mark promotion days."
 #| fig-width: 5.5
 #| fig-height: 4.4
 
@@ -406,56 +405,51 @@ par(mfrow = c(2, 1))
 product_1_train <- train_data %>% filter(product == "Product_1")
 rng <- range(product_1_train$demand)
 plot(product_1_train$day, product_1_train$demand,
-    type = "l", lwd = 1.5, col = "darkblue",
+    type = "l", col = 1,
     xlab = "Day", ylab = "Demand",
-    ylim = c(rng[1], rng[2] + 0.18 * diff(rng)),
-    main = "Historical Demand (Product 1)"
+    ylim = c(rng[1], rng[2] + 0.18 * diff(rng))
 )
 points(product_1_train$day[product_1_train$promo == 1],
     product_1_train$demand[product_1_train$promo == 1] + 0.05 * diff(rng),
-    col = "red", pch = 2, cex = 0.7
+    col = 2, pch = 2, cex = 0.7
 )
 legend("topleft",
     legend = c("Demand", "Promotion"),
-    col = c("darkblue", "red"), lwd = c(2, NA), pch = c(NA, 2), horiz = TRUE,
-    bty = "n", cex = 0.6
+    col = c(1, 2), lwd = c(1, NA), pch = c(NA, 2), horiz = TRUE
 )
-grid()
 
 # Plot 2: Forecasts with quantiles (fan chart)
 product_1_test <- predictions %>% filter(product == "Product_1")
+rng <- range(product_1_test$q_010, product_1_test$q_090, product_1_test$demand)
 plot(product_1_test$day, product_1_test$demand,
-    type = "l", lwd = 2, col = "black",
-    xlab = "Day", ylab = "Demand",
-    main = "Demand Forecasts with Quantiles (Product 1)",
-    ylim = range(c(product_1_test$q_010, product_1_test$q_090, product_1_test$demand))
+    type = "n", xlab = "Day", ylab = "Demand",
+    ylim = c(rng[1] - 0.06 * diff(rng), rng[2] + 0.22 * diff(rng))
 )
+grid(nx = NA, ny = NULL)
 
 # Add prediction intervals
 polygon(c(product_1_test$day, rev(product_1_test$day)),
     c(product_1_test$q_010, rev(product_1_test$q_090)),
-    col = rgb(0.7, 0.7, 1, 0.3), border = NA
+    col = "grey88", border = NA
 )
 polygon(c(product_1_test$day, rev(product_1_test$day)),
     c(product_1_test$q_030, rev(product_1_test$q_070)),
-    col = rgb(0.5, 0.5, 1, 0.4), border = NA
+    col = "grey74", border = NA
 )
 
-# Add quantile lines
-lines(product_1_test$day, product_1_test$q_010, col = "blue", lty = 3, lwd = 1.5)
-lines(product_1_test$day, product_1_test$q_050, col = "darkblue", lty = 2, lwd = 2)
-lines(product_1_test$day, product_1_test$q_090, col = "blue", lty = 3, lwd = 1.5)
+# Add quantile lines and actual demand
+lines(product_1_test$day, product_1_test$demand, col = 1, lwd = 1.2)
+lines(product_1_test$day, product_1_test$q_050, col = 2, lty = 2, lwd = 2)
 
-# Actual demand
-lines(product_1_test$day, product_1_test$demand, col = "black", lwd = 2)
+# Mark promotion days
+promo_days <- product_1_test$day[product_1_test$promo == 1]
+points(promo_days, rep(rng[1] - 0.05 * diff(rng), length(promo_days)), col = 2, pch = 2, cex = 0.7)
 
-legend("topright",
-    legend = c("Actual", "P50 (Median)", "P10-P90 (80%)", "P30-P70 (40%)"),
-    col = c("black", "darkblue", rgb(0.7, 0.7, 1), rgb(0.5, 0.5, 1)),
-    lwd = c(2, 2, 5, 5), lty = c(1, 2, 1, 1),
-    bty = "n", cex = 0.6
+legend("topleft",
+    legend = c("Actual", "P50 (median)", "P10-P90 (80%)", "P30-P70 (40%)"),
+    col = c("black", book_colors[2], "grey88", "grey74"),
+    lwd = c(1.2, 2, 6, 6), lty = c(1, 2, 1, 1), horiz = TRUE
 )
-grid()
 par(mfrow = c(1, 1))
 ```
 
@@ -493,9 +487,9 @@ $$
 $$
 If $Y$ and $\Theta$ are conditionally independent given a sufficient statistic $S(Y)$, the representation can use $H(S(Y),\tau)$. This is an existence result about a suitable coupling. It does not show that ordinary squared-error regression on independently paired noise learns a posterior sampler. For scalar $\Theta$, the conditional quantile function supplies such a map, and pinball risk supplies its learning objective.
 
-![Transport map architecture for generative inference. Data $Y$ is summarized by $S(Y)$, while latent noise $Z$ is embedded via $\psi$. The transport function $H$ combines these inputs to generate an approximate posterior draw.](fig/mermaid/21-qnn-transport-map.png){#fig-transport-map width=65% fig-alt="Flow chart: data Y give statistics S(Y), independent noise Z gives embedding psi(Z), and both enter transport map H to generate a posterior draw."}
+![Transport map architecture for generative inference. Data $Y$ is summarized by $S(Y)$, while latent noise $Z$ is embedded via $\phi$. The transport function $H$ combines these inputs to generate an approximate posterior draw.](fig/diagrams/21-qnn-transport-map.png){#fig-transport-map width=47% fig-alt="Flow chart: data Y give statistics S(Y), independent noise Z gives embedding phi(Z), and both enter transport map H to generate a posterior draw."}
 
-In @fig-transport-map, the generic transport notation $\psi(Z)$ denotes the noise embedding; in our scalar quantile architecture this is $\phi(\tau)$. For a general transport map, $Z$ may instead be a vector of uniforms or standard normal draws. A learned summary is not automatically sufficient. Under single-index and predictor-linearity assumptions, the result of @brillinger2012generalized can recover the index direction by ordinary least squares when the slope is nonzero; it does not guarantee sufficient summaries for arbitrary simulators. @polson2024generative uses neural quantile maps for Bayesian decision problems.
+In @fig-transport-map, $\phi(Z)$ denotes the noise embedding; in our scalar quantile architecture this is $\phi(\tau)$. For a general transport map, $Z$ may instead be a vector of uniforms or standard normal draws. A learned summary is not automatically sufficient. Under single-index and predictor-linearity assumptions, the result of @brillinger2012generalized can recover the index direction by ordinary least squares when the slope is nonzero; it does not guarantee sufficient summaries for arbitrary simulators. @polson2024generative uses neural quantile maps for Bayesian decision problems.
 
 Scalar marginal quantiles alone do not specify multivariate dependence. For $\theta=(\theta_1,\ldots,\theta_p)$, one option is an autoregressive sequence of conditional quantiles. With independent uniform levels, generate
 $$
@@ -573,16 +567,16 @@ $$
 \lambda_1 = \frac{\alpha}{\sigma_*}, \quad \lambda = \frac{\alpha\lambda_1(n\bar{y}-n\mu)}{t}
 $$
 
-The form of $g$ follows by writing both normal survival functions in standardized coordinates. It is a location-and-scale extension of the normal-quantile distortions used in risk management [@wang2000class]. Here its parameters depend on the observed sample mean and prior hyperparameters. In more complex models, a neural network can learn this distortion function $g$ directly from data, without requiring conjugacy.
+The form of $g$ follows by writing both normal survival functions in standardized coordinates. It is a location-and-scale extension of the normal-quantile distortions used in risk management [@wang2000class]. Here its parameters depend on the observed sample mean and prior hyperparameters. In more complex models, a neural network can learn this distortion function $g$ from simulated pairs $(\theta^{(i)},y^{(i)})$, without requiring conjugacy.
 
 *Numerical Example*: Consider prior $\theta \sim N(0,5)$ and data from $y_i \sim N(3,10)$ with $n=100$ observations. The posterior is $\theta \mid y \sim N(2.941, 0.098)$, since the posterior precision is $1/\alpha^2 + n/\sigma^2 = 1/5 + 100/10 = 10.2$ and the posterior mean is $(n\bar y/\sigma^2)/10.2 = 30/10.2 = 2.941$ for $\bar y = 3$.
 
 ::: {#fig-wang layout-ncol=3}
-![Model for simulated data.](fig/wang.png){#fig-wang-a}
+![Densities of $\theta$](fig/diagrams/21-qnn-wang-a.png){#fig-wang-a}
 
-![Distortion Function $g$](fig/wang2.png){#fig-wang-b}
+![Distortion Function $g$](fig/diagrams/21-qnn-wang-b.png){#fig-wang-b}
 
-![Survival Functions 1 - $\Phi$.](fig/wang1.png){#fig-wang-c}
+![Survival functions $1-\Phi$](fig/diagrams/21-qnn-wang-c.png){#fig-wang-c}
 
 The Normal-Normal learning model. Left: Prior, likelihood, and posterior densities. Center: The distortion function $g$ that transforms prior survival probabilities to posterior survival probabilities. Right: Survival functions showing how $g$ maps the prior tail probabilities to posterior tail probabilities.
 :::
@@ -636,7 +630,7 @@ U(W)=-e^{-\gamma W}.
 $$
 The normal exponential moment gives expected utility
 $$
-U(\omega)=\E{-e^{-\gamma W}}=-\exp\left\{-\gamma\{(1-\omega)r_f+\omega\mu\}+\frac12\gamma^2\omega^2\sigma^2\right\}.
+\E{U(W)}=\E{-e^{-\gamma W}}=-\exp\left\{-\gamma\{(1-\omega)r_f+\omega\mu\}+\frac12\gamma^2\omega^2\sigma^2\right\}.
 $$
 When the optimum lies in $(0,1)$, it has the fractional-Kelly algebraic form
 $$
@@ -658,7 +652,7 @@ The decision variable $\omega$ affects the distribution of the returns. The util
 1. Simulate payoffs $W^{(i)}\mid \omega^{(i)} \sim N((1-\omega^{(i)})r_f + \omega^{(i)}\mu, \sigma^2 (\omega^{(i)})^2)$
 2. Calculate corresponding utilities $Z^{(i)} = U(W^{(i)})$
 3. Learn $F_{Z_{\omega}}^{-1}$ with a quantile NN
-4. Find the optimal portfolio weight $\omega^\star$ via
+4. Find the optimal portfolio weight $\omega^\star$, with levels $u_i\sim U(0,1)$, via
 $$
 \E{Z_{\omega}} \approx \frac{1}{N}\sum_{i=1}^{N}F^{-1}_{Z_{\omega}}(u_i) \rightarrow \underset{\omega}{\mathrm{maximize}}
 $$
@@ -672,9 +666,9 @@ $$
 We can simulate the expected utility and compare with the closed-form solution.
 
 ::: {#fig-portfolio-qnn layout-ncol=2}
-![Quantile function of utility $Z = -\exp(-\gamma W)$ with $\gamma = 2$ versus $\tau$.](fig/portfolio-tau-z.png){#fig-portfolio-tau}
+![Quantile function of utility $Z$ at $\omega=0.1$](fig/diagrams/21-qnn-portfolio-quantile.png){#fig-portfolio-tau fig-alt="Quantile function of utility: an increasing S-shaped curve, steep near probability levels 0 and 1."}
 
-![Expected utility integral as function of portfolio weight $\omega$.](fig/portfolio.png){#fig-portfolio-eu}
+![Expected utility against the weight $\omega$](fig/diagrams/21-qnn-portfolio-utility.png){#fig-portfolio-eu fig-alt="Expected utility against portfolio weight: a concave curve with simulated points on it and its maximum at weight 0.4, marked by a dashed line."}
 
 Portfolio utility integration. Left: sorted simulated utilities $-\exp(-\gamma W)$ plotted against probability levels, with $\gamma=2$ and $\omega=0.1$. Right: utility integrals computed by the trapezoid rule across allocation weights (points, $N=200{,}000$ draws shared across weights) and the closed-form expected utility (curve). The dashed line is the analytic optimum $\omega=0.4$. These plots check empirical quantile integration; they do not measure a trained network's error or the effect of posterior parameter uncertainty.
 :::
@@ -716,7 +710,7 @@ We now demonstrate trend filtering for nonlinear quantile regression using synth
 #| cache: true
 #| warning: false
 #| label: fig-trend-filtering-quantile
-#| fig-cap: "Nonlinear quantile regression via trend filtering at $\\tau=0.1,0.5,0.9$. Each fit is piecewise linear with few changes of slope."
+#| fig-cap: "Nonlinear quantile regression via trend filtering at $\\tau=0.1,0.5,0.9$. Left: the fits (dotted 0.1, solid 0.5, dash-dot 0.9) and the true mean (dashed). Right: the median fit and the band between the 0.1 and 0.9 fits. Each fit has few changes of slope against the observation index; against the irregularly spaced $x$ it looks jagged."
 #| fig-width: 5.5
 #| fig-height: 2.4
 
@@ -769,63 +763,55 @@ par(mfrow = c(1, 2))
 
 # Left panel: Data and trend filtering estimates
 plot(x, y,
-    pch = 16, col = "gray50", cex = 0.8,
-    xlab = "x", ylab = "y", ylim = range(c(y, unlist(results_tf))),
-    main = "Trend Filtering Quantile Regression"
+    pch = 16, col = "grey65", cex = 0.6,
+    xlab = "x", ylab = "y", ylim = range(c(y, unlist(results_tf)))
 )
 
 # True function
-lines(x, f_true, col = "black", lwd = 2, lty = 2)
+lines(x, f_true, col = 1, lwd = 2, lty = 2)
 
 # Quantile estimates
-colors <- c("blue", "darkgreen", "red")
+colors <- c(4, 2, 4)
 for (i in seq_along(quantiles)) {
     tau <- quantiles[i]
     lines(x, results_tf[[as.character(tau)]],
-        col = colors[i], lwd = 2.5, lty = c(4, 1, 3)[i]
+        col = colors[i], lwd = 2, lty = c(3, 1, 4)[i]
     )
 }
 
 legend("bottomright",
     legend = expression("True mean", tau == 0.1, tau == 0.5, tau == 0.9),
-    col = c("black", colors),
-    lty = c(2, 4, 1, 3),
-    lwd = c(2, 2.5, 2.5, 2.5),
-    bg = "white",
-    bty = "n",
-    cex = 0.6
+    col = c(1, colors),
+    lty = c(2, 3, 1, 4),
+    lwd = 2
 )
 
 # Right panel: Uncertainty quantification
 plot(x, y,
-    pch = 16, col = "gray50", cex = 0.8,
-    xlab = "x", ylab = "y", ylim = range(c(y, unlist(results_tf))),
-    main = "Conditional Quantiles and Prediction Intervals"
+    pch = 16, col = "grey65", cex = 0.6,
+    xlab = "x", ylab = "y", ylim = range(c(y, unlist(results_tf)))
 )
 
 # Fill prediction intervals
 polygon(c(x, rev(x)),
     c(results_tf[["0.1"]], rev(results_tf[["0.9"]])),
-    col = rgb(0.5, 0.5, 1, 0.3), border = NA
+    col = adjustcolor("grey70", 0.4), border = NA
 )
 
 # Quantile curves
-lines(x, results_tf[["0.1"]], col = "blue", lwd = 2, lty = 2)
-lines(x, results_tf[["0.5"]], col = "darkgreen", lwd = 2.5)
-lines(x, results_tf[["0.9"]], col = "red", lwd = 2, lty = 2)
+lines(x, results_tf[["0.1"]], col = 4, lwd = 2, lty = 3)
+lines(x, results_tf[["0.5"]], col = 2, lwd = 2)
+lines(x, results_tf[["0.9"]], col = 4, lwd = 2, lty = 4)
 
-legend("bottomright",
-    legend = c("P50 (Median)", "P10-P90 (80% interval)"),
-    col = c("darkgreen", rgb(0.5, 0.5, 1)),
-    lwd = c(2.5, 5),
-    bg = "white",
-    bty = "n",
-    cex = 0.6
+legend("topleft",
+    legend = c("P50 (median)", "P10-P90 (80%)"),
+    col = c(book_colors[2], "grey80"),
+    lwd = c(2, 6)
 )
 par(mfrow = c(1, 1))
 ```
 
-@fig-trend-filtering-quantile shows the fitted 10th, 50th, and 90th percentiles and their nominal 80% band. On the same observations used for fitting, 69% lie strictly inside the band and 18% lie exactly on its edges, because each fit passes through some points. The fits have 9, 9 and 5 changes of slope. Penalty selection and the index-based difference approximation remain modeling choices; held-out check loss and coverage are needed to assess calibration.
+@fig-trend-filtering-quantile shows the fitted 10th, 50th, and 90th percentiles and their nominal 80% band. On the same observations used for fitting, 69% lie strictly inside the band and 18% lie exactly on its edges, because each fit passes through some points. Against the observation index, the fits have 9, 9 and 5 changes of slope. The median fit falls at the right end, where the true mean, here also the true median, keeps rising: 8 of the last 12 observations happen to lie below it, and the fit follows them. Penalty selection and the index-based difference approximation remain modeling choices; held-out check loss and coverage are needed to assess calibration.
 
 Trend filtering is useful when ordered inputs and adaptive piecewise polynomial fits make interpretation straightforward. Neural networks instead compose learned nonlinear features and can accommodate high-dimensional, unordered inputs. The choice depends on the structure and amount of data; neither method guarantees calibrated intervals.
 

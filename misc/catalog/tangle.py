@@ -27,7 +27,14 @@ import chunkmap as cm  # noqa: E402
 
 B = cm.B
 STEMS = ['00-intro', '01-prob', '02-bayes', '03-bl', '04-dec', '05-ab', '06-hyp', '07-sp', '08-gp', '09-rl', '10-data', '11-pattern', '12-regression', '13-logistic',
-         '14-tree', '15-forecasting', '16-select', '17-theoryai', '18-nn', '19-theorydl', '20-sgd', '21-qnn', '22-cnn', '23-nlp', '24-llm', '25-robots', 'appendix-linalg']
+         '14-tree', '15-forecasting', '16-select', '17-theoryai', '18-nn', '19-theorydl', '20-sgd', '21-qnn', '23-nlp', '24-llm', '25-robots', 'appendix-linalg']
+
+
+def chapter_number(stem):
+    """the number the book prints for a chapter file: its position among the numbered files of _quarto-all.yml, not the number in the file name, which stays when a chapter before it is removed (0: the introduction or a file outside the book)"""
+    s = open(os.path.join(B, '_quarto-all.yml'), encoding='utf-8').read()
+    files = [f for f in re.findall(r'^\s*-\s+(\d\d-\S+)\.qmd\s*$', s, re.M) if not f.startswith('00-')]
+    return files.index(stem) + 1 if stem in files else 0
 
 
 def title_of(stem):
@@ -64,9 +71,13 @@ def cached_names(all_chunks, group):
             continue
         j = i - 1
         while j >= 0 and not (all_chunks[j] in group):
+            if is_false(all_chunks[j]['opts'].get('eval')) and not is_false(c['opts'].get('eval')):
+                j = -1  # a listing that is kept out of the code files (purl false): the output belongs to the script it comes from
+                break
             j -= 1
         if j >= 0:
-            out[id(all_chunks[j])] = ', '.join(f'{n}-*' for n in dict.fromkeys(names))
+            key = id(all_chunks[j])
+            out[key] = ', '.join(([out[key]] if key in out else []) + [f'{n}-*' for n in dict.fromkeys(names)])
     return out
 
 

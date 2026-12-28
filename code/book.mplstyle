@@ -1,0 +1,23 @@
+# The look of the Python figures of the book: plt.style.use("code/book.mplstyle"). Same five colours as code/common.R.
+figure.figsize: 5.5, 2.2
+figure.dpi: 150
+savefig.dpi: 300
+figure.constrained_layout.use: True
+font.family: sans-serif
+font.sans-serif: Helvetica, Arial, DejaVu Sans
+font.size: 8.5
+axes.titlesize: 8.5
+axes.labelsize: 8.5
+xtick.labelsize: 7.5
+ytick.labelsize: 7.5
+legend.fontsize: 7.5
+legend.frameon: False
+axes.spines.top: False
+axes.spines.right: False
+axes.linewidth: 0.6
+xtick.major.width: 0.6
+ytick.major.width: 0.6
+lines.linewidth: 1.5
+lines.markersize: 4
+image.cmap: Greys
+axes.prop_cycle: cycler("color", ["000000", "D9622B", "17508A", "B3B3B3"]) + cycler("linestyle", ["-", "--", "-.", ":"])

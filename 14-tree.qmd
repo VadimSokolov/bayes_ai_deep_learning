@@ -1,6 +1,6 @@
 {{< include ./misc/common.qmd >}}
 
-# Tree Models
+# Tree Models {#sec-trees}
 
 Imagine you're a jewelry appraiser tasked with determining a diamond's value. You might follow a series of questions: Is the carat weight above 1.0? If yes, is the clarity VS1 or better? Each question leads to another, creating a decision path that eventually arrives at a price estimate. This is precisely how decision trees work: they mirror our natural decision-making process by creating a flowchart of if-then rules.
 
@@ -10,7 +10,7 @@ We've used decision trees before to describe the decision-making process as a se
 
 @fig-chesstree shows a decision tree for predicting a chess piece given a four-dimensional input vector that describes the types of moves available to the piece. The tree is a sequence of nested if-else statements that check the values of the input vector. The tree has six leaves, one for each of the chess pieces and has a depth of four. The tree is a predictive model that maps a four-dimensional input vector to a single output categorical value with six possible values.
 
-![Elementary tree scheme; visualization of the splitting process.](fig/chess.jpg){width="50%" #fig-chesstree}
+![Decision tree that identifies a chess piece from four features of its moves.](fig/diagrams/14-tree-chess.png){width="95%" #fig-chesstree fig-alt="Decision tree with yes branches on the left and no branches on the right. Its six leaves are Queen, King, Bishop, Rook, Pawn and Knight."}
 
 The prediction mechanism is straightforward: traverse the tree from the root to a leaf node following the conditional logic. The process of building a tree, given a set of training data, is more complicated and has three main components:
 
@@ -37,25 +37,32 @@ Let's look at the data, which has 10 variables:
 | `y` | Width in mm | Numeric |
 | `z` | Depth in mm | Numeric |
 
+: Variables of the diamonds data.
+
 ```{r}
+#| tbl-cap: "First six rows of the diamonds data, four of the ten variables."
 library(ggplot2)
 data(diamonds)
-head(diamonds)
+head(diamonds[, c("carat", "cut", "clarity", "price")])
 ```
 
 Let's plot price vs carat. Notice the strong non-linear relationship between carat and price. This suggests that log-transformations might help make the relationship linear.
 ```{r}
-#| fig-cap: "Price vs carat by clarity (left) and log price vs log carat with a linear fit (right)."
+#| fig-cap: "Price and carat weight of 53,940 diamonds."
+#| fig-subcap:
+#|   - "Price by carat, darker for higher clarity."
+#|   - "Log price against log carat with a linear fit."
 #| label: fig-price-carat
 #| layout-ncol: 2
+#| layout-valign: top
 #| fig-width: 2.6
 #| fig-height: 1.8
 #| code-fold: true
 #| code-summary: "Plot price vs carat"
 ggplot(diamonds, aes(x = carat, y = price, color = clarity)) +
-  geom_point(size = 0.6) +
-  theme_gray(base_size = 8) +
-  theme(legend.key.size = unit(0.35, "cm"))
+  geom_point(size = 0.3) +
+  scale_colour_grey(start = 0.8, end = 0) +
+  labs(x = "Carat", y = "Price (US dollars)")
 # Create log-transformed price for better linear relationships
 diamonds <- diamonds %>%
   mutate(
@@ -65,14 +72,13 @@ diamonds <- diamonds %>%
 
 # Examine the linearized relationship
 ggplot(diamonds, aes(x = log_carat, y = log_price)) +
-  geom_point(alpha = 0.05, color = "darkblue", size = 0.6) +
-  geom_smooth(method = "lm", color = "red", linewidth = 0.5) +
-  labs(x = "Log(Carat)", y = "Log(Price)") +
-  theme_gray(base_size = 8)
+  geom_point(alpha = 0.05, color = "grey40", size = 0.6) +
+  geom_smooth(method = "lm", color = "black", linewidth = 0.8) +
+  labs(x = "Log carat", y = "Log price")
 ```
 Unlike linear regression, tree models are naturally indifferent to non-linear relationships between predictors and the response. In general, we do not need to transform the predictors, since a monotone transformation of a predictor leaves the splits unchanged (transforming the response does change the tree).
 
-Although carat is the most important factor in determining the price of a diamond, it is not the only factor. We can see in @fig-price-carat-1 that there is a lot of variability in the price of diamonds with the same carat. The densities below compare the price for the different clarity levels.
+Although carat is the most important factor in determining the price of a diamond, it is not the only factor. We can see in @fig-price-carat-1 that there is a lot of variability in the price of diamonds with the same carat. The densities below compare the price for the different clarity levels. The clearest diamonds are mostly cheap because they are mostly small, so the effect of clarity has to be judged at a given carat.
 ```{r}
 #| fig-cap: "Density of price for each clarity level."
 #| fig-height: 4
@@ -80,7 +86,8 @@ Although carat is the most important factor in determining the price of a diamon
 ggplot(diamonds, aes(x = price)) +
   geom_density() +
   facet_wrap(~ clarity) +
-  scale_x_continuous(breaks = c(0, 5000, 10000, 15000), labels = c("0", "5k", "10k", "15k"))
+  scale_x_continuous(breaks = c(0, 5000, 10000, 15000), labels = c("0", "5k", "10k", "15k")) +
+  labs(x = "Price (US dollars)", y = "Density")
 ```
 
 Let's start with a simple decision tree using just two predictors to visualize how trees partition the feature space:
@@ -113,36 +120,49 @@ This demonstrates the key advantages of decision trees: non-linear relationships
 
 Let's plot the data.
 ```{r warning=FALSE}
-#| fig-cap: "Diamonds by carat and clarity, coloured by price."
+#| fig-cap: "Diamonds by carat and clarity. Darker points have a higher price."
+#| fig-height: 3
 ggplot(diamonds, aes(x = carat, y = clarity, colour = price)) +
-  geom_point() +
-  scale_color_viridis_c(end = 0.9)
+  geom_point(size = 0.3, position = position_jitter(width = 0, height = 0.3, seed = 1)) +
+  scale_colour_gradient(low = "grey80", high = "black") +
+  labs(x = "Carat", y = "Clarity", colour = "Price (US dollars)") +
+  theme(legend.position = "top", legend.title = element_text(size = 8), legend.key.width = unit(28, "pt"))
 ```
 We can see that small diamonds (below about half a carat) are cheap whatever their clarity, and that most large diamonds (above 2 carats) are expensive whatever their clarity. At around 1 carat, the price depends on the clarity: the higher clarity levels sell at higher prices. Clarity becomes important at this level.
 
 
-Now let's plot the data with the tree regions.
+Now let's plot the tree regions.
 ```{r}
-#| fig-cap: "Predicted price of the two-predictor tree on a grid of carat and clarity."
+#| fig-cap: "Predicted price, in US dollars, of the two-predictor tree by carat and clarity, shown up to 3 carats."
 #| cache: true
 # Plot the rectangle areas that represent the regions of the tree
 pred_data <- expand.grid(
-  carat = seq(min(diamonds$carat), max(diamonds$carat), length.out = 50),
+  carat = seq(min(diamonds$carat), max(diamonds$carat), length.out = 500),
   clarity = unique(diamonds$clarity)
 )
 
 pred_data$pred_price <- predict(tree_model, pred_data)
 
+# one label in the middle of each region
+regions <- pred_data %>%
+  filter(carat <= 3) %>%
+  group_by(pred_price) %>%
+  summarise(carat = mean(range(carat)), clarity = mean(range(as.integer(clarity))))
+
 # Plot regions
-ggplot(pred_data, aes(x = carat, y = clarity, fill = pred_price)) +
-  geom_raster() +
-  scale_fill_viridis_c(end = 0.9) +
-  labs(title = "Tree Regions: Carat vs Clarity", fill = "Predicted price")
+ggplot(pred_data, aes(x = carat, y = clarity)) +
+  geom_raster(aes(fill = pred_price)) +
+  geom_label(data = regions, aes(label = format(round(pred_price), big.mark = ",", trim = TRUE)),
+    size = 2.6, linewidth = 0, label.padding = unit(1.5, "pt")) +
+  scale_fill_gradient(low = "grey95", high = "grey35") +
+  coord_cartesian(xlim = c(0, 3)) +
+  labs(x = "Carat", y = "Clarity") +
+  theme(legend.position = "none")
 ```
 
-The plot above shows the decision tree's prediction regions as colored tiles, where each tile represents a specific combination of carat and clarity values. The color gradient from dark purple to yellow-green indicates the predicted price, with lighter tiles representing higher predicted prices.
+The plot above shows the decision tree's prediction regions as shaded tiles, where each tile represents a specific combination of carat and clarity values. The shade indicates the predicted price, printed in each region, with darker tiles representing higher predicted prices.
 
-The strongest predictor is clearly carat, as evidenced by the vertical bands of similar shades. As carat increases (moving right on the x-axis), the predicted prices generally increase (the tiles shift from dark to light). The tree captures non-linear patterns that a simple linear model would miss. For example, the rate of price increase with carat is not uniform across all clarity levels. Unlike smooth regression surfaces, the tree creates distinct rectangular regions with sharp boundaries, reflecting the binary splitting nature of decision trees.
+The strongest predictor is clearly carat, as evidenced by the vertical bands of similar shades. As carat increases (moving right on the x-axis), the predicted prices generally increase (the tiles shift from light to dark). The tree captures non-linear patterns that a simple linear model would miss. For example, the rate of price increase with carat is not uniform across all clarity levels. Unlike smooth regression surfaces, the tree creates distinct rectangular regions with sharp boundaries, reflecting the binary splitting nature of decision trees.
 
 ## Building a Tree via Recursive Binary Splitting
 
@@ -178,13 +198,14 @@ Instead of considering all possible sub-trees, we will do cost complexity prunin
 $$
 \sum_{m=1}^{|T|}\sum_{i:x_i\in R_m}(y_i - \bar{y}_m)^2 + \alpha |T|
 $$
-The parameter $\alpha$ balances the complexity of the subtree and its adherence to the training data. When we increment $\alpha$ starting from zero, branches are predictably and sequentially pruned from the tree, making it straightforward to acquire the entire series of subtrees as a function of $\alpha$. We determine the optimal value $\hat \alpha$ through cross-validation. Afterward, we refer back to the complete dataset and extract the subtree that corresponds to $\hat \alpha$.
+Here $|T|$ is the number of terminal nodes of $T$. The parameter $\alpha$ balances the complexity of the subtree and its adherence to the training data. When we increment $\alpha$ starting from zero, branches are predictably and sequentially pruned from the tree, making it straightforward to acquire the entire series of subtrees as a function of $\alpha$. We determine the optimal value $\hat \alpha$ through cross-validation. Afterward, we refer back to the complete dataset and extract the subtree that corresponds to $\hat \alpha$.
 
 ### Example: Boston Housing Data
 
 To demonstrate pruning and decision boundaries on a standard benchmark, we switch to the Boston Housing dataset. This dataset contains information about housing values in suburbs of Boston.
 
 ```{r}
+#| tbl-cap: "First six rows of the Boston housing data, eight of the 14 variables."
 library(MASS)
 data(Boston)
 head(Boston[, c("crim", "rm", "age", "dis", "tax", "ptratio", "lstat", "medv")])
@@ -218,14 +239,15 @@ The upper panel shows the pruned tree, the lower panel the step function it fits
 #| fig-width: 5.5
 #| fig-height: 3
 plot(boston.tree, type = "uniform") # pruned tree
-text(boston.tree, label = NULL, col = "blue", cex = .8, adj = 1.05) # rules end left of the branch that comes down
-text(boston.tree, splits = FALSE, col = "blue", label = "yval", cex = .8, digits = 3)
+text(boston.tree, label = NULL, col = 4, cex = .8, adj = 1.05) # rules end left of the branch that comes down
+text(boston.tree, splits = FALSE, col = 4, label = "yval", cex = .8, digits = 3)
 boston.fit <- predict(boston.tree) # get training fitted values
-plot(Boston$lstat, Boston$medv, cex = .5, pch = 16, xlab = "lstat", ylab = "medv") # plot data
+plot(Boston$lstat, Boston$medv, cex = .5, pch = 16, col = "grey60",
+  xlab = "Lower status of the population (percent)", ylab = "Median value ($1000s)") # plot data
 oo <- order(Boston$lstat)
-lines(Boston$lstat[oo], boston.fit[oo], col = "red", lwd = 3) # step function fit
+lines(Boston$lstat[oo], boston.fit[oo], lwd = 2) # step function fit
 cvals <- c(9.725, 4.65, 3.325, 5.495, 16.085, 19.9) # cutpoints from tree
-for (i in seq_along(cvals)) abline(v = cvals[i], col = "magenta", lty = 2) # cutpoints
+for (i in seq_along(cvals)) abline(v = cvals[i], col = "grey40", lty = 2, lwd = 0.8) # cutpoints
 ```
 
 
@@ -256,13 +278,14 @@ boston.tree <- prune.tree(temp, best = 7)
 #| fig-width: 5.5
 #| fig-height: 3
 plot(boston.tree, type = "u") # plot tree and partition in x.
-text(boston.tree, label = NULL, col = "blue", cex = .8, adj = 1.05)
-text(boston.tree, splits = FALSE, col = "blue", label = "yval", cex = .8, digits = 3)
+text(boston.tree, label = NULL, col = 4, cex = .8, adj = 1.05)
+text(boston.tree, splits = FALSE, col = 4, label = "yval", cex = .8, digits = 3)
 partition.tree(boston.tree)
 ```
 
-Get predictions on 2d grid and make perspective plot:
+@fig-boston-perspective is a perspective plot of the predictions on a grid of `dis` and `lstat`.
 ```{r , fig.height=4, fig.align='center'}
+#| label: fig-boston-perspective
 #| fig-cap: "Perspective plot of the tree prediction of medv over dis and lstat."
 pv <- seq(from = .01, to = .99, by = .05)
 x1q <- quantile(df2$lstat, probs = pv)
@@ -274,7 +297,8 @@ lmedpred <- predict(boston.tree, dfpred)
 # Create a perspective plot (3D surface)
 # theta sets the viewing angle, zlim ensures the vertical axis covers the data range
 persp(x2q, x1q, matrix(lmedpred, ncol = length(x2q), byrow = T),
-  theta = 150, xlab = "dis", ylab = "lstat", zlab = "medv",
+  theta = 150, xlab = "\nDistance to employment", ylab = "\n\nLower status (%)", zlab = "\n\nMedian value ($1000s)",
+  ticktype = "detailed",
   zlim = c(min(df2$medv), 1.1 * max(df2$medv))
 )
 ```
@@ -332,16 +356,17 @@ Let's use a classification tree to predict the `cut` of a diamond based on its p
 ```{r, echo=TRUE}
 #| fig-cap: "Classification tree for an Ideal cut. Each node shows the predicted class, the probability of the Non-Ideal class and the share of diamonds."
 #| fig-height: 4
-par(mar = c(1, 1, 2, 1))
+par(mar = c(1, 1, 0.5, 1))
 diamonds_class <- diamonds %>%
   mutate(is_ideal = as.factor(ifelse(cut == "Ideal", "Ideal", "Non-Ideal")))
 
 # Fit classification tree
-class_tree <- rpart(is_ideal ~ carat + price + clarity, data = diamonds_class, method = "class")
-rpart.plot(class_tree, main = "Classification Tree for Ideal Cut")
+class_tree <- rpart(is_ideal ~ carat + price + clarity, data = diamonds_class,
+  method = "class")
+rpart.plot(class_tree)
 ```
 
-The tree uses `price`, `carat` and `clarity` to partly separate Ideal cut diamonds from the rest: it classifies 64% of the diamonds correctly, against 60% for always predicting Non-Ideal, and even its purest leaf is only 58% Ideal. The nodes display the predicted class and the probability of the Non-Ideal class, illustrating how the model estimates class probabilities ($p_{mk}$) in each region.
+The tree uses `price`, `carat` and `clarity` to partly separate Ideal cut diamonds from the rest: it classifies 64% of the diamonds correctly, against 60% for always predicting Non-Ideal, and the leaf it labels Ideal is only 58% Ideal. The nodes display the predicted class and the probability of the Non-Ideal class, illustrating how the model estimates class probabilities ($p_{mk}$) in each region.
 
 ## Ensemble Methods
 
@@ -376,14 +401,15 @@ n <- nrow(Boston)
 ntreev <- c(10, 500, 5000)
 fmat <- matrix(0, n, 3)
 for (i in 1:3) {
-  rffit <- randomForest(medv ~ lstat, data = Boston, ntree = ntreev[i], maxnodes = 15)
+  rffit <- randomForest(medv ~ lstat, data = Boston, ntree = ntreev[i],
+    maxnodes = 15)
   fmat[, i] <- predict(rffit)
   mse <- mean((fmat[, i] - Boston$medv)^2, na.rm = TRUE)
   cat("Mean Squared Error with", ntreev[i], "trees:", round(mse), "\n")
 }
 ```
 
-Let's plot the results
+Let's plot the results (@fig-bagging-oob).
 ```{r}
 #| label: fig-bagging-oob
 #| fig-cap: "Out-of-bag bagging fits of medv on lstat."
@@ -396,10 +422,9 @@ Let's plot the results
 #| fig-height: 1.5
 oo <- order(Boston$lstat)
 for (i in 1:3) {
-  plot(Boston$lstat, Boston$medv, xlab = "lstat", ylab = "medv", pch = 16, cex = 0.3, col = "grey60")
+  plot(Boston$lstat, Boston$medv, xlab = "Lower status (%)", ylab = "Value ($1000s)", pch = 16, cex = 0.3, col = "grey60")
   ok <- !is.na(fmat[oo, i])
-  lines(Boston$lstat[oo][ok], fmat[oo, i][ok], col = "black", lwd = 1.5)
-  title(main = paste0("Bagging, ", ntreev[i], " trees"))
+  lines(Boston$lstat[oo][ok], fmat[oo, i][ok], lwd = 1)
 }
 ```
 
@@ -413,31 +438,34 @@ In the bagging technique, models can become correlated, which prevents the achie
 
 Random Forests [@breiman2001random], on the other hand, introduce an element of randomness that helps to decorrelate the trees. Instead of considering all $p$ predictors for a split, a random sample of $m$ predictors is chosen as split candidates. This subset of predictors is different for each split.
 
-The number of predictors considered at each split, $m$, is typically chosen to be the square root of the total number of predictors, $p$ for classification, or $p/3$ for regression.
+The number of predictors considered at each split, $m$, is typically chosen to be $\sqrt{p}$ for classification, or $p/3$ for regression, where $p$ is the total number of predictors.
 
 One of the "interpretation" tools that comes with ensemble models is importance ranking. The right panel below (`IncNodePurity`) is the total amount that the loss (here the residual sum of squares) is decreased due to splits over a given predictor, averaged over all trees. The left panel (`%IncMSE`) is permutation importance: the increase in out-of-bag mean squared error when that predictor is permuted, averaged over trees and divided by its standard deviation.
 
 ```{r, echo=-1}
 #| fig-cap: "Variable importance in a Random Forest for the Boston data: permutation importance (left) and total decrease in node impurity (right)."
 #| fig-height: 3
-par(cex.axis = 0.8, mfrow = c(1, 2), mar = c(4, 5, 0.5, 1), mgp = c(2, 0.8, 0))
+par(mfrow = c(1, 2), mar = c(2.5, 5, 0.5, 0.5), cex.axis = 0.8, cex.lab = 0.8)
 set.seed(1)
-rf.boston <- randomForest(medv ~ ., data = Boston, mtry = 4, importance = TRUE, ntree = 50)
+rf.boston <- randomForest(medv ~ ., data = Boston, mtry = 4, importance = TRUE,
+  ntree = 50)
 imp <- importance(rf.boston)
-for (j in 1:2) dotchart(sort(imp[, j]), xlim = c(min(0, imp[, j]), max(imp[, j])), pch = 21, bg = "lightblue", cex = 0.7, xlab = colnames(imp)[j])
+xlabs <- c("Permutation importance (%IncMSE)", "Decrease in RSS (IncNodePurity)")
+for (j in 1:2) dotchart(sort(imp[, j]), xlim = c(min(0, imp[, j]), max(imp[, j])),
+  pch = 21, bg = 5, cex = 0.85, xlab = xlabs[j])
 ```
 
 
 The next figure shows the in-sample fit of a forest on all 13 predictors (`mtry = 6`, 50 trees, at most 50 terminal nodes). The fitted values are plotted against `lstat` as points, not joined into a line, because the other twelve predictors move the fit at a given `lstat`.
 ```{r }
-#| fig-cap: "Random Forest fit (red) on all predictors, in-sample, plotted against lstat."
+#| fig-cap: "Random Forest fit on all predictors, in-sample (black dots), and the data (grey circles), plotted against lstat."
 #| fig-height: 2
 set.seed(1)
 rf.boston <- randomForest(medv ~ ., data = Boston, mtry = 6, ntree = 50, maxnodes = 50)
 yhat.rf <- predict(rf.boston, newdata = Boston)
 par(mfrow = c(1, 1))
-plot(Boston$lstat, Boston$medv, pch = 21, bg = "grey", xlab = "lstat", ylab = "medv") # plot data
-points(Boston$lstat, yhat.rf, pch = 16, cex = 0.5, col = "red") # fitted values
+plot(Boston$lstat, Boston$medv, pch = 1, cex = 0.6, col = "grey60", xlab = "Lower status of the population (percent)", ylab = "Median value ($1000s)") # plot data
+points(Boston$lstat, yhat.rf, pch = 16, cex = 0.5) # fitted values
 ```
 
 ### Boosting
@@ -496,7 +524,8 @@ mean((yhat.boost - Boston$medv)^2)
 ```
 
 ```{r}
-summary(boost.boston, plotit = FALSE)
+#| tbl-cap: "Relative influence of the predictors in the boosting model, in percent."
+knitr::kable(summary(boost.boston, plotit = FALSE), row.names = FALSE, digits = 1, col.names = c("Variable", "Relative influence"))
 ```
 
 Partial dependence plots [@friedman2001greedy] show the effect of the two most influential variables, `rm` and `lstat`, on `medv` after integrating out the others:
@@ -509,7 +538,7 @@ Partial dependence plots [@friedman2001greedy] show the effect of the two most i
 #| layout-ncol: 2
 #| fig-width: 2.6
 #| fig-height: 1.8
-lattice::trellis.par.set(fontsize = list(text = 8))
+lattice::trellis.par.set(fontsize = list(text = 8), plot.line = list(col = 1, lwd = 2))
 plot(boost.boston, i = "rm", ylab = "Partial dependence")
 plot(boost.boston, i = "lstat", ylab = "Partial dependence",
   scales = list(x = list(at = seq(0, 40, 10))))
@@ -553,15 +582,15 @@ The challenge posed by the LaLonde dataset becomes immediately apparent when we 
 The Standardized Mean Difference (SMD) provides a scale-free measure of the difference between the group means. A common rule of thumb suggests that an absolute SMD greater than 0.1 indicates a potentially meaningful imbalance. As the table shows, the groups differ substantially on every measured characteristic except years of education. The treated individuals were younger, more likely to lack a degree, more likely to be from minority groups, and had drastically lower earnings in the years before the program. This severe selection bias is precisely what makes the LaLonde dataset such a difficult and important test case for causal inference methods. Any credible method must be able to adjust for these vast pre-existing differences to isolate the true causal effect of the job training program.
 
 | Covariate | Treated Mean | Control Mean | Std. Mean Diff. |
-| :--- | :--- | :--- | :--- |
+| :--- | ---: | ---: | ---: |
 | Age (years) | 25.82 | 28.03 | -0.24 |
 | Education (years) | 10.35 | 10.24 | 0.04 |
 | Black (indicator) | 0.84 | 0.20 | 1.67 |
 | Hispanic (indicator) | 0.06 | 0.14 | -0.28 |
 | Married (indicator) | 0.19 | 0.51 | -0.72 |
 | No Degree (indicator) | 0.71 | 0.60 | 0.24 |
-| Earnings 1974 | 2095.57 | 5619.24 | -0.60 |
-| Earnings 1975 | 1532.06 | 2466.48 | -0.29 |
+| Earnings 1974 | 2096 | 5619 | -0.60 |
+| Earnings 1975 | 1532 | 2466 | -0.29 |
 
 : Covariate Balance in the LaLonde Non-Experimental Dataset. *Note: Data corresponds to the widely used sample of @dehejia1999causal of the LaLonde dataset. Standardized Mean Difference is calculated as the difference in means divided by the pooled standard deviation, the square root of the average of the two group variances.* {#tbl-imbalance}
 
@@ -626,7 +655,7 @@ This process is a direct implementation of the missing data analogy. For an indi
 
 Once we have the posterior draws of the expected potential outcomes for every individual at each MCMC iteration, we can compute a posterior draw for any causal estimand of interest. For example, at each iteration $s$:
 
-*   ICATE draw: $$\tau_i^{(s)} = \mu_i(1)^{(s)} - \mu_i(0)^{(s)}$$
+*   Individual conditional average treatment effect (ICATE) draw: $$\tau_i^{(s)} = \mu_i(1)^{(s)} - \mu_i(0)^{(s)}$$
 *   ATE draw: $$\tau_{ATE}^{(s)} = \frac{1}{n} \sum_{i=1}^{n} \tau_i^{(s)}$$
 *   ATT draw: $$\tau_{ATT}^{(s)} = \frac{1}{n_1} \sum_{i:Z_i=1} \tau_i^{(s)},$$ where $n_1$ is the number of treated individuals.
 
@@ -636,42 +665,9 @@ This set is a Monte Carlo approximation of the entire posterior distribution of 
 
 Instead of a single point estimate and a standard error, the Bayesian approach yields a full probability distribution for the unknown causal effect. From this posterior distribution, we can easily calculate a posterior mean (our best point estimate) and a 95% credible interval. Unlike a frequentist confidence interval, the Bayesian credible interval has a direct and intuitive probabilistic interpretation: given our data and model, there is a 95% probability that the true value of the ATE lies within this range. This propagation of uncertainty from the model parameters all the way to the final causal estimate is a strength of the Bayesian approach.
 
-We now apply this framework to the LaLonde dataset to estimate the causal effect of the NSW job training program on 1978 earnings.
+We now apply this framework to the LaLonde dataset to estimate the causal effect of the NSW job training program on 1978 earnings, using the `bartCause` package in `R` (`code/lalonde-ate-comparison.R` computes every row of @tbl-ate-estimate). We target the effect on the treated, which is the estimand the experimental benchmark measures. The ATE would average over the PSID controls as well, extrapolating to a population the program never served. Before the estimates are read, trace plots of the ATT and of the residual standard deviation $\sigma$ should show the chains mixing well.
 
-The analysis is streamlined by using the `bartCause` package in `R`, which is specifically designed for causal inference with BART. The package provides a wrapper around the core `dbarts` implementation, simplifying the process of fitting the model and generating counterfactuals. A typical function call would look like this:
-
-```{r}
-#| label: bartc-fit
-#| echo: true
-#| eval: false
-#| code-summary: "Fitting a BART model with the bartCause package"
-
-# Load the package and the non-experimental sample
-library(bartCause)
-data(lalonde, package = "MatchIt") # 185 NSW treated, 429 PSID controls
-lalonde$black <- as.integer(lalonde$race == "black")
-lalonde$hisp <- as.integer(lalonde$race == "hispan")
-
-# Define confounders
-confounders <- c("age", "educ", "black", "hisp", "married", "nodegree", "re74", "re75")
-
-# Fit the BART model
-fit <- bartc(
-  response = lalonde$re78,
-  treatment = lalonde$treat,
-  confounders = lalonde[, confounders],
-  estimand = "att",
-  commonSup.rule = "sd", # Rule to handle poor overlap
-  seed = 1
-)
-```
-In this call, we specify the outcome (`re78`), the binary treatment (`treat`), and the matrix of pre-treatment confounders. We set `estimand = "att"` to target the effect on the treated, which is the estimand the experimental benchmark measures. Setting `estimand = "ate"` instead would average over the PSID controls as well, extrapolating to a population the program never served.
-
-Before interpreting the causal estimates, it is essential to perform MCMC diagnostics to ensure the algorithm has converged to a stable posterior distribution. The bartCause package provides plotting functions for this purpose. Trace plots for key parameters, such as the posterior draws of the ATT and the residual standard deviation ($\sigma$), should be examined. These plots should show the chains mixing well and exploring a consistent region of the parameter space, without long-term drifts or stuck periods, indicating that the sampler has converged.
-
-The primary result can be obtained by calling `summary(fit)`. This provides the posterior mean of the ATT, which serves as our point estimate, along with a 95% credible interval. For a richer view, we can plot the entire posterior distribution of the ATT, which visualizes our uncertainty about the treatment effect.
-
-The value of this result is clearest when placed alongside other estimates, as shown in @tbl-ate-estimate. The naive difference in means between treated and control units in the non-experimental data is *negative*, wrongly suggesting that the program lowered earnings. That is a direct consequence of the confounding: the PSID comparison group starts from a much stronger position, earning \$2,466 in 1975 against \$1,532 for the NSW participants. The experimental benchmark from the original randomized trial for these treated individuals is a gain of about \$1,794. Every method that adjusts for the observed confounders reverses the sign of the naive estimate and lands within roughly one standard error of the benchmark, and the experimental value sits well inside BART's 95% posterior interval of $(-1205, 3372)$. Two lessons follow. A flexible non-parametric model such as BART can undo much of the selection bias that defeated earlier econometric methods. But that interval also covers zero, so with 185 treated units the honest conclusion is that the data cannot distinguish a substantial benefit from no benefit at all. The credible interval reports this directly, whereas a point estimate alone would hide it.
+The value of the BART estimate is clearest when placed alongside other estimates, as shown in @tbl-ate-estimate. The naive difference in means between treated and control units in the non-experimental data is *negative*, wrongly suggesting that the program lowered earnings. That is a direct consequence of the confounding: the PSID comparison group starts from a much stronger position, earning \$2,466 in 1975 against \$1,532 for the NSW participants. The experimental benchmark from the original randomized trial for these treated individuals is a gain of about \$1,794. Every method that adjusts for the observed confounders reverses the sign of the naive estimate and lands within 1.3 of its own standard errors of the benchmark, and the experimental value sits well inside BART's 95% posterior interval of $(-737, 2933)$. Two lessons follow. A flexible non-parametric model such as BART can undo much of the selection bias that defeated earlier econometric methods. But that interval also covers zero, so with 185 treated units the honest conclusion is that the data cannot distinguish a substantial benefit from no benefit at all. The credible interval reports this directly, whereas a point estimate alone would hide it.
 
 | Method                    | Estimate | Std. error / posterior SD |
 | :---                      |     ---: |                      ---: |
@@ -679,7 +675,7 @@ The value of this result is clearest when placed alongside other estimates, as s
 | Naive Difference-in-Means |  -635.03 |                    677.20 |
 | Propensity Score Matching |   894.37 |                    730.29 |
 | Double Machine Learning   |  1213.06 |                    717.37 |
-| Causal BART               |  1083.61 |                   1167.48 |
+| Causal BART               |  1083.61 |                    950.11 |
 
 : Comparison of treatment-effect estimates for the NSW program. All estimates except double machine learning target the effect on the treated; the partially linear estimator targets an overlap-weighted average of the individual effects. The experimental benchmark is the difference in means from the randomized trial; the remaining rows use the non-experimental sample of 185 NSW treated units and 429 PSID controls. Propensity score matching is nearest-neighbour matching on a logistic propensity score, and double machine learning is a five-fold cross-fitted partially linear estimator with BART nuisance models. Uncertainty is the posterior standard deviation for BART and the standard error otherwise. {#tbl-ate-estimate}
 
@@ -689,7 +685,7 @@ Estimating HTE allows us to answer questions like: "For whom does this program w
 
 Because BART provides a posterior distribution of the expected potential outcomes for every individual in the dataset, we can estimate an Individual Conditional Average Treatment Effect (ICATE) for each person. By plotting a histogram of the posterior means of these ICATEs, we can visualize the distribution of effects across the sample. This reveals whether the effect is consistent for everyone or if there is substantial variation, with some individuals benefiting much more than others.
 
-To understand what drives this heterogeneity, we can examine how the estimated CATE varies as a function of key pre-treatment covariates. These relationships are often visualized using partial dependence plots. For the LaLonde data, one could ask whether the program's benefit changes with age or with pre-treatment income (re74), for instance whether it is largest for individuals with low-to-moderate prior earnings. Such questions cannot be answered by a standard linear regression model that only estimates a single average effect. One of this chapter's computing exercises carries out this analysis on simulated data, where the true effect is known.
+To understand what drives this heterogeneity, we can examine how the estimated CATE varies as a function of key pre-treatment covariates. These relationships are often visualized using partial dependence plots. For the LaLonde data, one could ask whether the program's benefit changes with age or with pre-treatment income (re74), for instance whether it is largest for individuals with low-to-moderate prior earnings. Such questions cannot be answered by a standard linear regression model that only estimates a single average effect. One of this chapter's computing exercises (in the notebooks of the `exercises/` folder) carries out this analysis on simulated data, where the true effect is known.
 
 A subtle but important issue can arise when using flexible regularized models like BART for causal inference in the presence of strong confounding, as is the case here. The regularization priors, which are designed to prevent overfitting, can shrink the estimated effects of the confounders towards zero. Because the treatment Z is highly correlated with these confounders, the model may mistakenly attribute some of the effect of the confounders to the treatment, leading to a bias known as Regularization-Induced Confounding (RIC).
 
@@ -762,19 +758,13 @@ lines(cos(theta), sin(theta))
 par(pty = "m")
 ```
 
-This phenomenon means that in high dimensions, "local neighbors" are not actually close to you: they are far away on the other side of the space. A standard KNN algorithm fails because it averages points that aren't truly similar.
+This phenomenon means that in high dimensions, "local neighbors" are not actually close to you: even the nearest of 1,000 uniform points in this ball is on average three quarters as far away as a typical one. A standard KNN algorithm fails because it averages points that aren't truly similar.
 
 ### Trees as "Adaptive" Nearest Neighbors
 
 Decision trees solve this by defining "neighbors" differently. Instead of using a fixed distance metric (like Euclidean distance), trees define a neighborhood as a rectangular box learned from the data, which extends over the whole range of the predictors it ignores (hence the *cylindrical region*) (@fig-cilinder).
 
-::: {#fig-cilinder layout-ncol=2}
-![](fig/cylinder_kernel.svg)
-
-![](fig/rf_kernel.svg)
-
-Cylindrical kernels for trees (left) and random forests (right).
-:::
+![Cylindrical kernels for a tree (a) and a random forest (b): the weight of each point as a neighbor of the point at the center.](fig/diagrams/14-tree-kernel.png){#fig-cilinder width="100%" fig-alt="Two square plots over x1 and x2. The tree gives weight only to a small square box around the center. The random forest gives weights that are largest at the center and fade smoothly towards the corners."}
 
 Constructing the regions is fundamental to reducing the curse of dimensionality. It is useful to imagine a very large dataset, e.g., 100k images, and think about how a new image's input coordinates, $X$, are "neighbors" to data points in the training set. Our predictor will then be a smart conditional average of the observed outputs, $Y$, for our neighbors. When $p$ is large, spheres ($L^2$ balls or Gaussian kernels) are terrible: either no points or all points are "neighbors" of the new input variable. Trees are good because their neighborhoods contain neither no points nor all points.
 
@@ -782,20 +772,9 @@ To illustrate the problem further, @fig-hd-ball shows 1000 uniform samples from 
 
 As dimensionality of the space grows, the variance of the marginal distribution goes to zero. We can empirically see it from @fig-hd-hist, which shows the density of the one-dimensional image of a uniform sample from balls of different dimensionality, i.e., $e_1^\top Y$, where $e_1 = (1,0,\ldots,0)$.
 
-::: {#fig-hd-hist layout-ncol=4}
+![Density of the one-dimensional projection $e_1^\top Y$ of $Y\sim U(B_p)$ for four dimensions $p$. Its variance is $1/(p+2)$.](fig/diagrams/14-tree-hdball.png){#fig-hd-hist width="100%" fig-alt="Four bell-shaped densities for p equal to 100, 200, 300 and 400, on the same axes. They become narrower and taller as p grows."}
 
-![$p = 100$](fig/hd_hist_100.svg)
-
-![$p = 200$](fig/hd_hist_200.svg)
-
-![$p = 300$](fig/hd_hist_300.svg)
-
-![$p = 400$](fig/hd_hist_400.svg)
-
-Density of the one-dimensional projection $e_1^\top Y$ of $Y\sim U(B_p)$ for four dimensions $p$.
-:::
-
-Similar central limit results were known to Maxwell, who showed that the rescaled projection $\sqrt{p}\, w^\top Y$ is close to standard normal when $Y \sim U(B_p)$, $p$ is large, and $w$ is a unit vector. The $\sqrt{p}$ matters: without it the projection collapses to zero, which is exactly the concentration seen above. For the history of this fact, see @diaconis1987dozen. More general results in this direction were obtained in @klartag2007central. Further, @milman2009asymptotic presents many analytical and geometrical results for finite-dimensional normed spaces, as the dimension grows to infinity.
+Similar central limit results were known to Maxwell, who showed that the rescaled projection $\sqrt{p}\, w^\top Y$ is close to standard normal when $Y$ is uniform on the unit sphere, $p$ is large, and $w$ is a unit vector; the same holds for $Y \sim U(B_p)$, whose mass sits next to the sphere. The $\sqrt{p}$ matters: without it the projection collapses to zero, which is exactly the concentration seen above. For the history of this fact, see @diaconis1987dozen. More general results in this direction were obtained in @klartag2007central. Further, @milman2009asymptotic presents many analytical and geometrical results for finite-dimensional normed spaces, as the dimension grows to infinity.
 
 Deep learning addresses high dimensionality by performing a sequence of GLM-like transformations; effectively, DL learns a distributed partition of the input space. Specifically, suppose that we have $K$ partitions. Then the DL predictor takes the form of a weighted average, or in the case of classification, a soft-max of the weighted average of observations in this partition. Given a new high-dimensional input $X_{\mathrm{new}}$, many deep learners are an average of learners, one for each region of the partition. Generically, we have
 

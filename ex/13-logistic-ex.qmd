@@ -41,9 +41,8 @@ d) The derivative $\sigma'(z) = \sigma(z)(1-\sigma(z))$ is maximized when $\sigm
 ```{r}
 z_grid <- seq(-5, 5, by = 0.1)
 deriv <- sigmoid(z_grid) * (1 - sigmoid(z_grid))
-plot(z_grid, deriv, type = "l", xlab = "z", ylab = "sigma'(z)",
-     main = "Derivative of Sigmoid")
-abline(v = 0, lty = 2, col = "red")
+plot(z_grid, deriv, type = "l", lwd = 2, xlab = "z", ylab = "Derivative of the sigmoid")
+abline(v = 0, lty = 2, col = 2)
 ```
 
 :::
@@ -93,11 +92,10 @@ usage <- seq(0, 10, by = 0.1)
 prob_monthly <- 1 / (1 + exp(-(-1.5 + 0.8 * usage)))
 prob_annual <- 1 / (1 + exp(-(-1.5 + 0.8 * usage - 2.0)))
 
-plot(usage, prob_monthly, type = "l", col = "red", lwd = 2,
-     xlab = "Monthly Usage (hours)", ylab = "P(Churn)",
-     main = "Churn Probability by Usage and Contract Type", ylim = c(0, 1))
-lines(usage, prob_annual, col = "blue", lwd = 2)
-legend("bottomright", c("Month-to-month", "Annual"), col = c("red", "blue"), lwd = 2, bty = "n")
+plot(usage, prob_monthly, type = "l", lwd = 2,
+     xlab = "Monthly usage (hours)", ylab = "P(churn)", ylim = c(0, 1))
+lines(usage, prob_annual, col = 2, lwd = 2, lty = 2)
+legend("bottomright", c("Month-to-month", "Annual"), col = c(1, 2), lwd = 2, lty = c(1, 2))
 abline(h = 0.5, lty = 2, col = "gray")
 ```
 
@@ -157,7 +155,7 @@ cat("Current cost: $", cost_current, "\n")
 # A weighted F1 or custom cost function would be better
 ```
 
-Since missing fraud costs 50× more than false alarms, you should optimize for *recall* (minimizing FN), accepting more false alarms.
+Since missing fraud costs 50× more than false alarms, among these metrics *recall* (minimizing FN) matters most, but not alone: flagging every transaction has recall 1 and costs $4900 \times 10 = 49{,}000$ dollars against 8,000 for the current model. The right target is the expected cost, which is lowest when we flag a transaction with $P(\text{fraud}) > 10/510 \approx 0.02$.
 
 d) To increase recall:
 - Lower the classification threshold (e.g., from 0.5 to 0.3)
@@ -260,13 +258,12 @@ print(roc_points)
 # c) Plot ROC
 plot(roc_points$FPR, roc_points$TPR, type = "b", pch = 19,
      xlim = c(0, 1), ylim = c(0, 1),
-     xlab = "False Positive Rate", ylab = "True Positive Rate",
-     main = "ROC Curve")
+     xlab = "False positive rate", ylab = "True positive rate")
 abline(0, 1, lty = 2, col = "gray")
 
 # Approximate AUC using trapezoidal rule
-# Sort by FPR
-ord <- order(roc_points$FPR)
+# Sort by FPR, ties by TPR
+ord <- order(roc_points$FPR, roc_points$TPR)
 fpr_sorted <- roc_points$FPR[ord]
 tpr_sorted <- roc_points$TPR[ord]
 auc <- sum(diff(fpr_sorted) * (tpr_sorted[-1] + tpr_sorted[-length(tpr_sorted)]) / 2)
@@ -413,14 +410,14 @@ thresholds <- seq(0.01, 0.99, by = 0.01)
 tpr <- sapply(thresholds, function(t) sum(pred >= t & default == 1) / n_pos)
 fpr <- sapply(thresholds, function(t) sum(pred >= t & default == 0) / n_neg)
 
-plot(fpr, tpr, type = "l", xlab = "FPR", ylab = "TPR", main = "ROC Curve")
+plot(fpr, tpr, type = "l", lwd = 2, xlab = "False positive rate", ylab = "True positive rate")
 abline(0, 1, lty = 2, col = "gray")
 # Add markers for key thresholds
 metrics_05 <- calc_metrics(0.5)
 metrics_02 <- calc_metrics(0.2)
-points(1 - metrics_05["specificity"], metrics_05["sensitivity"], pch = 19, col = "blue")
-points(1 - metrics_02["specificity"], metrics_02["sensitivity"], pch = 19, col = "red")
-legend("bottomright", c("p=0.5", "p=0.2"), col = c("blue", "red"), pch = 19)
+points(1 - metrics_05["specificity"], metrics_05["sensitivity"], pch = 19, col = 4)
+points(1 - metrics_02["specificity"], metrics_02["sensitivity"], pch = 17, col = 2)
+legend("bottomright", c("p=0.5", "p=0.2"), col = c(4, 2), pch = c(19, 17))
 
 # f) Probit vs logit link
 probit_model <- glm(Default ~ duration + amount + installment + age + history,
@@ -478,7 +475,7 @@ pspam <- predict(spamtrain, newdata = email[leaveout, ], type = "response")
 # Visualization
 boxplot(pspam ~ email$spam[leaveout],
         xlab = "Actual", ylab = "Predicted P(spam)",
-        col = c("navy", "red"), names = c("Not Spam", "Spam"))
+        col = c("grey85", "grey60"), names = c("Not Spam", "Spam"))
 
 # d) Deviance calculation
 deviance_fn <- function(y, pred, family = "binomial") {
@@ -551,7 +548,7 @@ cat("In-sample accuracy at 0.5 cutoff:", round(accuracy, 4), "\n")
 The `circle.csv` data contain 200 points with a binary `label` and features `x1`, `x2`, built like the `gencircledata()` construction in the Kernel Trick section: one class near the origin, the other in a surrounding ring. This exercise shows how an explicit feature map turns a problem with no linear solution into one that logistic regression solves exactly, and connects that map to the polynomial kernel.
 
 a) Load the data with `read.csv("data/circle.csv")` and scatter-plot `x2` against `x1`, colored by `label`. Confirm visually that no straight line separates the two classes.
-b) Fit `glm(label ~ x1 + x2, family = binomial, data = d)`. Report in-sample accuracy at a 0.5 cutoff and explain, in terms of the linear boundary $\beta_0 + \beta_1 x_1 + \beta_2 x_2 = 0$, why raw logistic regression cannot beat chance here.
+b) Fit `glm(label ~ x1 + x2, family = binomial, data = d)`. Report in-sample accuracy at a 0.5 cutoff and explain, in terms of the linear boundary $\beta_0 + \beta_1 x_1 + \beta_2 x_2 = 0$, why raw logistic regression cannot separate the classes here.
 c) Construct the transformed features $z_1 = x_1^2$, $z_2 = \sqrt{2}\,x_1 x_2$, $z_3 = x_2^2$ from the Kernel Trick section and fit `glm(label ~ z1 + z2 + z3, family = binomial, data = d)`. Report the new accuracy. R prints a warning about fitted probabilities of 0 or 1; explain what this says about separability in $z$-space and connect it to the True/False exercise item on perfectly separable data.
 d) Draw two rows with `set.seed(1); idx <- sample(1:200, 2)`. Compute the inner product $z_i^\top z_j$ from the part-(c) features and, separately, the polynomial-kernel value $(x_i^\top x_j)^2$ from the raw features. Confirm they agree, verifying $K(x,y) = (x^\top y)^2 = \langle \phi(x), \phi(y)\rangle$ for this $\phi$.
 e) Using the fitted coefficients from (c), write the boundary $\omega_1 x_1^2 + \omega_2 \sqrt{2}\,x_1 x_2 + \omega_3 x_2^2 + \beta_0 = 0$ back in the original $(x_1, x_2)$ plane and argue that it traces a near-circular ellipse around the origin, matching how the data were generated.
@@ -562,10 +559,12 @@ e) Using the fitted coefficients from (c), write the boundary $\omega_1 x_1^2 + 
 a) The label-0 points form a disk near the origin while the label-1 points form a ring around them. No straight line can wrap around the inner disk, so the classes are not linearly separable.
 ```{r}
 #| fig-cap: "Circle data: an inner disk (label 0) surrounded by an outer ring (label 1), not separable by any straight line."
+#| fig-width: 3.2
+#| fig-height: 3
 d <- read.csv("data/circle.csv")
-plot(d$x1, d$x2, col = d$label + 1, pch = 19, xlab = "x1", ylab = "x2", ylim = c(-10, 17))
+plot(d$x1, d$x2, col = d$label + 1, pch = ifelse(d$label == 0, 19, 17), xlab = "x1", ylab = "x2", ylim = c(-10, 17), asp = 1)
 legend("top", legend = c("label 0", "label 1"),
-       col = c(1, 2), pch = 19, horiz = TRUE, bty = "n")
+       col = c(1, 2), pch = c(19, 17), horiz = TRUE)
 ```
 
 b) A linear logistic model classifies no better than a coin flip.
@@ -575,7 +574,7 @@ acc1 <- mean((predict(m1, type = "response") > 0.5) == d$label)
 cat("Linear logistic accuracy:", round(acc1, 3), "\n")
 round(coef(m1), 4)
 ```
-The boundary $\beta_0 + \beta_1 x_1 + \beta_2 x_2 = 0$ is a straight line that splits the plane into two half-planes. Because class 0 is completely surrounded by class 1, no half-plane can hold one class without the other, so accuracy stays essentially at chance (0.525 here) and the fitted coefficients are all close to zero.
+The boundary $\beta_0 + \beta_1 x_1 + \beta_2 x_2 = 0$ is a straight line that splits the plane into two half-planes. Because class 0 is completely surrounded by class 1, no line separates the classes. Both classes are also spread roughly evenly around the origin, so no direction in the plane favors either class: the fitted coefficients are all close to zero and accuracy stays essentially at chance (0.525 here).
 
 c) In the quadratic feature space the classes separate perfectly.
 ```{r}
@@ -643,7 +642,10 @@ reduced_model <- glm(breaks ~ wool, family = poisson, data = warpbreaks)
 
 ```{r}
 # c) Likelihood-ratio test
-anova(reduced_model, full_model, test = "Chisq")
+options(knitr.kable.NA = "")
+lrt <- anova(reduced_model, full_model, test = "Chisq")
+lrt$`Pr(>Chi)` <- format.pval(lrt$`Pr(>Chi)`, eps = 0.001, na.form = "")
+kable(lrt)
 ```
 The residual deviance drops from 281.33 on 52 degrees of freedom to 210.39 on 50 degrees of freedom, a difference of 70.94 on 2 degrees of freedom, with $p \approx 4\times 10^{-16}$. Tension has a large, highly significant effect: the reduced model is firmly rejected in favor of the model that includes tension.
 
@@ -704,22 +706,22 @@ cat("AIC reduced:", round(AIC(reduced), 1),
 ```
 Adding `history` lowers the residual deviance only from 290.19 to 289.89, and the $F$-test is far from significant ($p \approx 0.68$). AIC rises from 17236.3 to 17239.2, penalizing the two extra parameters. Credit history carries negligible information about loan amount once duration, installment rate, and age are accounted for, so the reduced model is preferred.
 
-d) The Gamma GLM and log-linear OLS agree closely here.
+d) The slopes of the Gamma GLM and of log-linear OLS agree closely; the fitted levels differ.
 ```{r}
 ols <- lm(log(amount) ~ duration + installment + age + history, data = credit)
 round(rbind(gamma = coef(full), ols = coef(ols)), 4)
 cat("correlation of original-scale fitted values:",
     round(cor(fitted(full), exp(fitted(ols))), 4), "\n")
 ```
-The coefficients are numerically close (duration 0.042 for the Gamma GLM versus 0.043 for OLS), and the fitted values on the original scale correlate above 0.999. The two sets of estimates agree closely here. Conceptually, though, the two models target different quantities: the Gamma GLM with a log link sets $\log \E{Y \mid x} = x^\top\beta$, modeling $\E{Y \mid x}$ directly, whereas log-linear OLS sets $\E{\log Y \mid x} = x^\top\beta$. By Jensen's inequality $\E{\log Y \mid x} \le \log \E{Y \mid x}$, so naively exponentiating OLS fitted values understates $\E{Y \mid x}$ in general, unless a bias correction such as Duan's smearing estimator is applied.
+The slopes are numerically close (duration 0.042 for the Gamma GLM versus 0.043 for OLS), and the fitted values on the original scale correlate above 0.999. A correlation does not show a difference in level, however: the exponentiated OLS fitted values are on average about 13% below the Gamma fitted values, so the two are not equivalent for predicting an amount. Conceptually, the two models target different quantities: the Gamma GLM with a log link sets $\log \E{Y \mid x} = x^\top\beta$, modeling $\E{Y \mid x}$ directly, whereas log-linear OLS sets $\E{\log Y \mid x} = x^\top\beta$. By Jensen's inequality $\E{\log Y \mid x} \le \log \E{Y \mid x}$, so naively exponentiating OLS fitted values understates $\E{Y \mid x}$ in general, unless a bias correction such as Duan's smearing estimator is applied.
 :::
 :::
 
 
 ::: {#exr-polya-gamma-nba}
-## Polya-Gamma Gibbs Sampler for the NBA Spread Model
+## Polya-Gamma Gibbs Sampler for the Point Spread Model
 
-@sec-bayes-logistic states a Gibbs sampler for Bayesian logistic regression using Polya-Gamma data augmentation and implements it in the function `bayesian_logit_pg()`. Here we reuse that sampler on the NBA point-spread data from @exm-nba, where the frequentist fit was $\hat\beta = 0.156$ for the no-intercept model $\mathrm{logit}(P(\text{favwin}=1)) = \beta \cdot \text{spread}$.
+@sec-bayes-logistic states a Gibbs sampler for Bayesian logistic regression using Polya-Gamma data augmentation and implements it in the function `bayesian_logit_pg()`. Here we reuse that sampler on the college basketball point spread data from @exm-nba, where the frequentist fit was $\hat\beta = 0.156$ for the no-intercept model $\mathrm{logit}(P(\text{favwin}=1)) = \beta \cdot \text{spread}$.
 
 a) Load `NBAspread.csv` and reuse the chapter's `bayesian_logit_pg()` function to sample from the posterior of $\beta$ for the model `favwin ~ spread - 1`. Run `n_iter = 3000` iterations with a `burn_in` of 500, and set a seed.
 b) Report the posterior mean, posterior standard deviation, and a 95% credible interval for $\beta$.
@@ -757,7 +759,7 @@ bayesian_logit_pg <- function(y, X, n_iter = 5000, burn_in = 1000) {
   beta_samples[(burn_in + 1):n_iter, , drop = FALSE]
 }
 
-# a) Fit to the NBA spread data
+# a) Fit to the point spread data
 set.seed(202)
 NBA <- read.csv("data/NBAspread.csv")
 X <- matrix(NBA$spread, ncol = 1)
@@ -787,10 +789,10 @@ The posterior mean (0.1572) nearly matches the MLE (0.156), and the posterior sd
 # d) Posterior histogram vs MLE
 hist(beta_draws, breaks = 30, col = "lightblue", border = "white",
      main = "", xlab = expression(beta[spread]))
-abline(v = post_mean, col = "blue", lwd = 2)
-abline(v = coef(mle_fit), col = "red", lwd = 2, lty = 2)
+abline(v = post_mean, col = 4, lwd = 2)
+abline(v = coef(mle_fit), col = 2, lwd = 2, lty = 2)
 legend("topright", legend = c("Posterior mean", "MLE"),
-       col = c("blue", "red"), lwd = 2, lty = c(1, 2), bty = "n")
+       col = c(4, 2), lwd = 2, lty = c(1, 2))
 ```
 :::
 :::

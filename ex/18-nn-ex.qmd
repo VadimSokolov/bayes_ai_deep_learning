@@ -12,10 +12,10 @@ Consider a simple neural network with:
 
 Weights and biases:
 $$
-W_1 = \begin{pmatrix} 0.5 & -0.3 \\ 0.2 & 0.4 \end{pmatrix}, \quad b_1 = \begin{pmatrix} 0.1 \\ -0.1 \end{pmatrix}
-$$
-$$
-W_2 = \begin{pmatrix} 0.6 & 0.8 \end{pmatrix}, \quad b_2 = 0.5
+\begin{aligned}
+W_1 &= \begin{pmatrix} 0.5 & -0.3 \\ 0.2 & 0.4 \end{pmatrix}, & b_1 &= \begin{pmatrix} 0.1 \\ -0.1 \end{pmatrix} \\
+W_2 &= \begin{pmatrix} 0.6 & 0.8 \end{pmatrix}, & b_2 &= 0.5
+\end{aligned}
 $$
 
 a) Calculate the hidden layer pre-activations $z^{(1)} = W_1 x + b_1$.
@@ -41,13 +41,13 @@ b2 <- 0.5
 # a) Pre-activations
 z1 <- W1 %*% x + b1
 cat("z^(1) = W1 * x + b1:\n")
-print(as.vector(z1))
+print(round(as.vector(z1), 4))
 
 # b) ReLU activation
 relu <- function(x) pmax(0, x)
 a1 <- relu(z1)
 cat("\na^(1) = ReLU(z^(1)):\n")
-print(as.vector(a1))
+print(round(as.vector(a1), 4))
 
 # c) Output
 sigmoid <- function(x) 1 / (1 + exp(-x))
@@ -92,21 +92,20 @@ sigmoid <- function(x) 1 / (1 + exp(-x))
 relu <- function(x) pmax(0, x)
 leaky_relu <- function(x) ifelse(x > 0, x, 0.1 * x)
 
-plot(x, sigmoid(x), type = "l", col = "blue", lwd = 2, ylim = c(-1.5, 3),
-     xlab = "x", ylab = "f(x)", main = "Activation Functions")
-lines(x, tanh(x), col = "red", lwd = 2)
-lines(x, relu(x), col = "green", lwd = 2)
-lines(x, leaky_relu(x), col = "purple", lwd = 2)
-abline(h = 0, v = 0, lty = 2, col = "gray")
-legend("topleft", c("Sigmoid", "Tanh", "ReLU", "Leaky ReLU"),
-       col = c("blue", "red", "green", "purple"), lwd = 2)
+plot(x, sigmoid(x), type = "l", lwd = 2, ylim = c(-1.5, 3.5), xlab = "x", ylab = "f(x)")
+lines(x, tanh(x), col = 2, lwd = 2, lty = 2)
+lines(x, relu(x), col = 4, lwd = 2, lty = 3)
+lines(x, leaky_relu(x), col = 1, lwd = 1, lty = 4)
+abline(h = 0, v = 0, lty = 3, col = "gray")
+legend(-3, 3.5, c("Sigmoid", "Tanh", "ReLU", "Leaky ReLU"),
+       col = c(1, 2, 4, 1), lty = 1:4, lwd = c(2, 2, 2, 1), cex = 0.7)
 ```
 
 c) Vanishing gradient:
 - **Sigmoid**: $\sigma'(x) = \sigma(x)(1-\sigma(x))$. Maximum at 0.25 when $x=0$. For large |x|, gradient $\to 0$.
 - **Tanh**: $\tanh'(x) = 1 - \tanh^2(x)$. Maximum of 1 at $x=0$. Saturates for large |x|.
 - **ReLU**: $\text{ReLU}'(x) = 1$ for $x > 0$, 0 otherwise. No vanishing gradient for positive inputs, but "dying ReLU" for negative inputs.
-- **Leaky ReLU**: Always has gradient (1 or 0.1). No vanishing gradient.
+- **Leaky ReLU**: The slope is 1 or 0.1, never zero, so units do not die, although factors of 0.1 can still multiply across layers.
 
 Sigmoid and Tanh suffer most from vanishing gradients in deep networks.
 
@@ -178,8 +177,7 @@ c) Plot:
 x <- seq(-2, 4, by = 0.01)
 y <- sapply(x, f_nn)
 
-plot(x, y, type = "l", lwd = 2, col = "blue",
-     xlab = "x", ylab = "f(x)", main = "ReLU Network Output")
+plot(x, y, type = "l", lwd = 2, col = 4, xlab = "x", ylab = "f(x)")
 abline(v = c(0, 0.5, 1), lty = 2, col = "gray")
 grid()
 ```
@@ -228,15 +226,17 @@ c) Approximating $\sin(x)$:
 
 # Linear interpolation with spacing h has max error h^2/8 * max|f''| = h^2/8
 # Need h^2/8 <= 0.05, so h <= 0.632 and 2*pi/h >= 9.94: 10 pieces
+# Hidden units: 1 for the first slope + 9 for the interior kinks = 10 units
+# (about 7 are enough if the kinks need not lie on the sine curve)
 
 x <- seq(0, 2*pi, length = 100)
-plot(x, sin(x), type = "l", lwd = 2, main = "Approximating sin(x)")
+plot(x, sin(x), type = "l", lwd = 2)
 
 # Example: 10-piece linear approximation, max error (2*pi/10)^2/8 = 0.049
 breakpoints <- seq(0, 2*pi, length = 11)
-lines(breakpoints, sin(breakpoints), col = "red", lwd = 1, lty = 2)
-points(breakpoints, sin(breakpoints), col = "red", pch = 19)
-legend("topright", c("sin(x)", "10-piece linear"), col = c("black", "red"), lty = c(1, 2))
+lines(breakpoints, sin(breakpoints), col = 2, lwd = 2, lty = 2)
+points(breakpoints, sin(breakpoints), col = 2, pch = 19)
+legend("topright", c("sin(x)", "10-piece linear"), col = c(1, 2), lty = c(1, 2), lwd = c(2, 2))
 ```
 
 d) Width vs Depth trade-off:
@@ -359,7 +359,7 @@ b) Define the piecewise target
 $$
 y(x) = \begin{cases} f_1(x) & x < 0 \\ f_2(x) & x \ge 0. \end{cases}
 $$
-Compute $g_1(x)$, $g_2(x)$, $f_1(x)$, $f_2(x)$, the mixture output $\hat{Y}(x) = g_1(x) f_1(x) + g_2(x) f_2(x)$, and the target $y(x)$ at $x=-1,-0.5,0,0.5,1$. Report the approximation error $\lvert \hat Y(x) - y(x)\rvert$ at each point.
+Compute the gates $g_1(x)$ and $g_2(x)$, the experts $f_1(x)$ and $f_2(x)$, the mixture output $\hat{Y}(x)$, and the target $y(x)$ at $x=-1$, $-0.5$, $0$, $0.5$, and $1$. Report the approximation error $\lvert \hat Y(x) - y(x)\rvert$ at each point.
 
 c) Based on (b), describe how the gate routes inputs to the two experts. For which $x$ is the gate least decisive? Why does $\hat Y(x)$ match $y(x)$ exactly there despite the gate being completely undecided?
 
@@ -456,10 +456,10 @@ c) Plot both fits over the training range:
 ```{r}
 o_relu <- nn(res_relu$par, f = relu)
 o_tanh <- nn(res_tanh$par, f = tanh)
-plot(x, y, main = "ReLU vs tanh fit")
-lines(x, o_relu$yhat, lwd = 2, col = 2)
-lines(x, o_tanh$yhat, lwd = 2, col = 4)
-legend("topleft", c("ReLU", "tanh"), col = c(2, 4), lwd = 2)
+plot(x, y, pch = 1, cex = 0.6, col = "gray60")
+lines(x, o_relu$yhat, lwd = 2)
+lines(x, o_tanh$yhat, lwd = 2, col = 4, lty = 2)
+legend("topleft", c("ReLU", "tanh"), col = c(1, 4), lty = c(1, 2), lwd = 2, cex = 0.7)
 ```
 
 d) The $\tanh$ network achieves the lower training loss, even though both models have the same 8 parameters. The ReLU fit is visibly piecewise linear: with only 3 hidden units it has at most 4 linear segments, so it approximates the curvature of $\sin(2x)$ with a handful of straight pieces joined at kinks. The $\tanh$ fit is smooth and differentiable everywhere, and its S-shaped basis functions match the curvature of the sine target more naturally with the same number of units. In general, ReLU networks need more hidden units to smoothly track curved targets, while smooth activations like $\tanh$ represent curvature more efficiently at small width, at the cost of saturating for large inputs and being harder to optimize in deeper networks.
@@ -542,7 +542,7 @@ print(cos_angles.round(6), angles_deg.round(6))
 ```
 Both principal angles are tiny, about $0.000006$ and $0.001083$ degrees (both cosines $1.000000$ to six decimals), essentially zero. The autoencoder did not recover PCA's specific orthonormal loading vectors, $W_1$'s rows need not equal $V^\top$ and need not even be orthogonal to each other, but it recovered the same two-dimensional subspace of $\mathbb{R}^6$ that PCA found.
 
-d) Since $XW_1^\top W_2^\top$ depends on $W_1, W_2$ only through their product $W_2W_1$ (in the chapter's column-vector convention, $\hat x = W_2(W_1x)$), any invertible $K\times K$ change of basis $R$ applied as $W_1\to RW_1$, $W_2\to W_2R^{-1}$ leaves $W_2(R^{-1}R)W_1 = W_2W_1$, and hence every fitted value, exactly unchanged. So the two weight matrices are identified only up to this $K\times K$ gauge freedom, which is why the specific rows of $W_1$ or columns of $W_2$ need not match PCA's loadings. What is identified is the map itself, equivalently the column space of $W_2$ (or row space of $W_1$), and part (b) showed that the globally optimal linear map achieves the minimal rank-$K$ reconstruction error, whose minimizer as a *subspace* is the PCA subspace when $\sigma_K > \sigma_{K+1}$ (Eckart-Young). Part (c) confirms numerically that the autoencoder's subspace and PCA's subspace coincide. This equivalence between linear autoencoders trained by squared error and PCA is a classical result [@baldi1989neural]; giving the network a nonlinear activation, or otherwise breaking this gauge freedom, is what lets autoencoders move beyond a fixed linear subspace.
+d) Since $XW_1^\top W_2^\top$ depends on $W_1, W_2$ only through their product $W_2W_1$ (in the chapter's column-vector convention, $\hat x = W_2(W_1x)$), any invertible $K\times K$ change of basis $R$ applied as $W_1\to RW_1$, $W_2\to W_2R^{-1}$ leaves $W_2(R^{-1}R)W_1 = W_2W_1$, and hence every fitted value, exactly unchanged. So the two weight matrices are identified only up to this $K\times K$ gauge freedom, which is why the specific rows of $W_1$ or columns of $W_2$ need not match PCA's loadings. What is identified is the map itself, equivalently the column space of $W_2$ (or row space of $W_1$), and part (b) showed that the globally optimal linear map achieves the minimal rank-$K$ reconstruction error, whose minimizer as a *subspace* is the PCA subspace when $\sigma_K > \sigma_{K+1}$ (Eckart-Young). Part (c) confirms numerically that the autoencoder's subspace and PCA's subspace coincide. This equivalence between linear autoencoders trained by squared error and PCA is a classical result [@baldi1989neural]; to move beyond a linear subspace, an autoencoder needs a nonlinear decoder, for example one with a hidden layer of its own. A nonlinear $f$ in the chapter's network is not enough: the fitted values $W_2 f(W_1x)$ still lie in the $K$-dimensional column space of $W_2$, so the reconstruction error cannot be below that of PCA. Removing the gauge freedom, for example by requiring orthonormal columns of $W_2$, only selects one pair of weight matrices and leaves the map linear.
 
 :::
 :::
@@ -641,6 +641,7 @@ This gives $\sigma^2 \approx 0.0116$ and $\rho \approx 0.69$: because the member
 ```{python}
 #| fig-cap: 'Prediction error variance of a neural network ensemble versus the number of members $M$. Measured variances (dots) follow the equicorrelation formula $\rho\sigma^2 + (1-\rho)\sigma^2/M$ (solid) and level off at the floor $\rho\sigma^2$ (dotted); had the members been uncorrelated the variance would follow $\sigma^2/M$ (dashed) toward zero.'
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 rng = np.random.default_rng(1)
 ks = np.arange(1, M + 1)
 V_meas = np.array([

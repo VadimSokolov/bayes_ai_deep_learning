@@ -12,7 +12,8 @@ theta <- seq(0, 1, by = 0.1)
 prior <- c(0, 0.024, 0.077, 0.132, 0.173, 0.188, 0.173, 0.132, 0.077, 0.024, 0)
 
 # [fig-coinposterior]
-barplot(prior, names.arg = theta, xlab = expression(theta), ylab = "prior", ylim = c(0, 0.2), col = "lightblue")
+barplot(prior, names.arg = theta, xlab = expression(theta), ylab = "prior",
+  ylim = c(0, 0.2), col = "lightblue")
 
 likelihood <- function(theta, n, Y) {
   theta^Y * (1 - theta)^(n - Y)
@@ -20,11 +21,13 @@ likelihood <- function(theta, n, Y) {
 posterior <- likelihood(theta, 10, 3) * prior
 posterior <- posterior / sum(posterior) # normalize
 pred10 <- sum(theta * posterior)
-barplot(posterior, names.arg = theta, xlab = expression(theta), ylab = "posterior", ylim = c(0, 0.4), col = "lightblue")
+barplot(posterior, names.arg = theta, xlab = expression(theta), ylab = "posterior",
+  ylim = c(0, 0.4), col = "lightblue")
 
 posterior <- likelihood(theta, 100, 30) * prior
 posterior <- posterior / sum(posterior) # normalize
-barplot(posterior, names.arg = theta, xlab = expression(theta), ylab = "posterior", ylim = c(0, 1), col = "lightblue")
+barplot(posterior, names.arg = theta, xlab = expression(theta), ylab = "posterior",
+  ylim = c(0, 1), col = "lightblue")
 
 # ---- Beta-Binomial Model ---------------------------------------------------
 
@@ -33,11 +36,11 @@ x <- seq(0, 1, length.out = 1000)
 
 # Define Beta distribution parameters for each curve
 beta_params <- list(
-  red = c(0.5, 0.5), # U-shaped
-  blue = c(2, 1), # Increasing
-  green = c(1, 2), # Decreasing
-  purple = c(2, 2), # Bell-shaped
-  orange = c(5, 2) # Asymmetric bell (skewed left)
+  c(0.5, 0.5), # U-shaped
+  c(2, 1), # Increasing
+  c(1, 2), # Decreasing
+  c(2, 2), # Bell-shaped
+  c(5, 2) # Asymmetric bell (skewed left)
 )
 
 # Calculate density values for each Beta distribution
@@ -49,7 +52,7 @@ densities <- lapply(beta_params, function(params) {
 # Create empty plot
 plot(1, type = "n", xlim = c(0, 1), ylim = c(0, 3.2), xlab = expression(theta), ylab = "Density")
 # Plot each curve
-colors <- c("red", "blue", "green", "purple", "orange")
+colors <- c(1, 2, 4, "grey40", "grey40")
 for (i in seq_along(densities)) {
   lines(x, densities[[i]], col = colors[i], lwd = 2, lty = i)
 }
@@ -63,7 +66,8 @@ legend("top",
     expression(paste(alpha, " = 2, ", beta, " = 2")),
     expression(paste(alpha, " = 5, ", beta, " = 2"))
   ),
-  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 2
+  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 2,
+  seg.len = 3, text.width = 0.16
 )
 
 # ---- Black Swans -----------------------------------------------------------
@@ -90,20 +94,20 @@ n_samples <- 10000
 theta_samples <- rbeta(n_samples, alpha_n, beta_n)
 prob_all_white_100 <- theta_samples^100
 prob_at_least_one_black <- mean(1 - prob_all_white_100)
-cat("P(at least one black swan in next 100) =", sprintf("%.2f", prob_at_least_one_black), "\n")
+cat("P(at least one black swan in next 100) =",
+  sprintf("%.2f", prob_at_least_one_black), "\n")
 
 # [fig-blackswan]
 # Plot posterior distribution
 theta_grid <- seq(0.9, 1, length.out = 1000)
 posterior_density <- dbeta(theta_grid, alpha_n, beta_n)
 plot(theta_grid, posterior_density,
-  type = "l", lwd = 2, col = "blue",
-  xlab = expression(theta), ylab = "Posterior density",
-  main = "Posterior after 100 white swans"
+  type = "l", lwd = 2,
+  xlab = expression(theta), ylab = "Posterior density"
 )
-abline(v = pred_white, lty = 2, col = "red")
+abline(v = pred_white, lty = 2, col = "grey40")
 legend("topleft", c("Posterior", "Posterior mean"),
-  col = c("blue", "red"), lty = c(1, 2), lwd = c(2, 1), bty = "n"
+  col = c("black", "grey40"), lty = c(1, 2), lwd = c(2, 1)
 )
 
 # ---- Poisson Model for Count Data ------------------------------------------
@@ -131,7 +135,8 @@ legend("topleft", c("Posterior", "Posterior mean"),
 
 # [loadepl]
 df <- read.csv("data/epl.csv")
-knitr::kable(head(df[, c("home_team_name", "away_team_name", "home_score", "guest_score")]))
+knitr::kable(head(df[, c("home_team_name", "away_team_name", "home_score", "guest_score")]),
+  col.names = c("Home team", "Away team", "Home goals", "Away goals"))
 
 # Extract all goals scored by Manchester United (home and away)
 team_for <- c(
@@ -142,10 +147,10 @@ team_for <- c(
 for_byscore <- table(factor(team_for, levels = 0:4)) / length(team_for)
 
 lambda_for <- mean(team_for)
-barplot(rbind(dpois(0:4, lambda = lambda_for), for_byscore), beside = TRUE, col = c("lightblue", "darkorange3"), xlab = "Goals", ylab = "probability", main = "")
-legend("topright", c("Poisson", "MU"), pch = 15, col = c("lightblue", "darkorange3"), bty = "n")
+barplot(rbind(dpois(0:4, lambda = lambda_for), for_byscore), beside = TRUE, col = c(5, 4), xlab = "Goals", ylab = "probability")
+legend("topright", c("Poisson", "MU"), pch = 15, col = c(5, 4))
 
-# [sumdf]
+# [tbl-goals]
 sumdf <- df %>%
   dplyr::group_by(Team = home_team_name) %>%
   dplyr::summarise(Goals_For_Home = sum(home_score), .groups = "drop") %>%
@@ -168,11 +173,7 @@ sumdf <- df %>%
     by = "Team"
   )
 sumdf[sumdf$Team %in% c("Manchester United", "Hull"), ] %>%
-  dplyr::rename(
-    GF_H = Goals_For_Home, GF_A = Goals_For_Away,
-    GA_H = Goals_Against_Home, GA_A = Goals_Against_Away
-  ) %>%
-  knitr::kable()
+  knitr::kable(col.names = c("Team", "For, home", "For, away", "Against, home", "Against, away"))
 
 lmb_mu <- (26 + 28) / 38
 lmb_h <- (28 + 9) / 38
@@ -203,16 +204,14 @@ knitr::kable(table(x, y))
 
 # [fig-sim-mu-hull]
 set.seed(1)
-x <- rpois(100, 28 / 19 * 35 / 19)
-y <- rpois(100, 28 / 19 * 17 / 19)
-counts <- table(x, y)
-layout(matrix(1:2, 1), widths = c(1, lcm(2)))
-image(z = counts, x = 0:7, y = 0:5, xlab = "MU Score", ylab = "Hull Score")
-par(mar = c(2.5, 0.5, 0.7, 2.5)) # colour key
-image(z = matrix(0:max(counts), 1), x = 0:1, y = 0:max(counts), axes = FALSE, xlab = "", ylab = "")
-axis(4)
-mtext("Number of games out of 100", side = 4, line = 1.5, cex = 0.7)
-layout(1)
+x <- rpois(100, 28 / 19 * 35 / 19 / mean(df$guest_score))
+y <- rpois(100, 28 / 19 * 17 / 19 / mean(df$home_score))
+counts <- table(factor(x, 0:7), factor(y, 0:5))
+image(z = unclass(counts), x = 0:7, y = 0:5,
+  col = gray.colors(max(counts) + 1, start = 1, end = 0.5),
+  xlab = "MU score", ylab = "Hull score", xaxt = "n")
+axis(1, at = 0:7)
+text(row(counts) - 1, col(counts) - 1, counts, cex = 0.7)
 
 # [sim4]
 sum(x > y)
@@ -232,11 +231,11 @@ plotgamma <- function(a, A, N) {
   at <- N + a
   At <- t + A
   mean <- at / At
-  plot(N, type = "l", col = "orange", ylim = c(0, 7), xlab = "t", ylab = "N(t)", lwd = 2)
-  lines(mean, col = "blue", lwd = 3, lty = 2)
-  lines(qgamma(0.05, at, At), col = "grey", lwd = 2, lty = 3)
-  lines(qgamma(0.95, at, At), col = "grey", lwd = 2, lty = 3)
-  legend("top", c("N(t)", "Mean", "5%, 95%"), col = c("orange", "blue", "grey"), lty = 1:3, lwd = c(2, 3, 2), ncol = 3, bty = "n", cex = 0.6, seg.len = 1.2, x.intersp = 0.4)
+  plot(t, N, type = "s", col = "grey50", ylim = c(0, 7), xlab = "t", ylab = expression(N(t) * ", " * lambda), lwd = 2)
+  lines(mean, lwd = 3, lty = 2)
+  lines(qgamma(0.05, at, At), lwd = 2, lty = 3)
+  lines(qgamma(0.95, at, At), lwd = 2, lty = 3)
+  legend("top", c("N(t)", "Mean", "5%, 95%"), col = c("grey50", "black", "black"), lty = 1:3, lwd = c(2, 3, 2), ncol = 3, seg.len = 1.4, x.intersp = 0.3, text.width = NA)
 }
 plotgamma(a = 4, A = 1, N)
 plotgamma(a = 1, A = 1, N)
@@ -250,15 +249,16 @@ n <- length(p)
 r <- log(p[2:n] / p[1:(n - 1)])
 hist(r, breaks = 30, col = "lightblue", main = "", xlab = "Daily log-return")
 
-# [normal-fit]
+# [fig-normal-fit]
 n <- length(r)
 rbar <- sum(r) / n
 print(rbar)
 s2 <- sum((r - rbar)^2) / (n - 1)
 print(s2)
-x <- seq(-0.08, 0.08, length.out = 200)
-hist(r, breaks = 30, col = "lightblue", freq = F, main = "", xlab = "Daily log-return")
-lines(x, dnorm(x, rbar, sqrt(s2)), col = "red", lwd = 3)
+x <- seq(-0.09, 0.10, length.out = 200)
+hist(r, breaks = 30, col = "lightblue", freq = F, main = "",
+  xlab = "Daily log-return")
+lines(x, dnorm(x, rbar, sqrt(s2)), lwd = 2)
 
 pnorm(log(1 - 0.03), rbar, sqrt(s2)) * 100
 
@@ -277,13 +277,13 @@ sprintf("Posterior mean: %f, Posterior standard deviation: %f", mu1, sigma1)
 mu <- seq(-4, 10, 0.01)
 y <- seq(-4, 10, 0.01)
 # Prior
-plot(mu, dnorm(mu, mu0, sigma0), type = "l", xlab = "x", ylab = "p(x)", lwd = 3, lty = 2, col = "blue", ylim = c(0, 0.5))
+plot(mu, dnorm(mu, mu0, sigma0), type = "l", xlab = expression(mu), ylab = "density", lwd = 2, lty = 2, col = 4, xlim = c(-4, 8), ylim = c(0, 0.5))
 # The likelihood function
-lines(y, dnorm(y, ybar, sigma), type = "l", lwd = 3, lty = 3, col = "red")
+lines(y, dnorm(y, ybar, sigma), type = "l", lwd = 2, lty = 3, col = 2)
 # The posterior distribution
-lines(y, dnorm(y, mu1, sigma1), type = "l", lwd = 3, lty = 1, col = "darkgreen")
+lines(y, dnorm(y, mu1, sigma1), type = "l", lwd = 2, lty = 1)
 # legend
-legend("topright", c("Prior", "Data (Likelihood)", "Posterior"), lty = c(2, 3, 1), lwd = 3, col = c("blue", "red", "darkgreen"), bty = "n")
+legend("topright", c("Prior", "Data (Likelihood)", "Posterior"), lty = c(2, 3, 1), lwd = 2, col = c(4, 2, 1))
 
 # ---- Chicago Bears 2014--2015 Season ---------------------------------------
 
@@ -295,43 +295,6 @@ sig2 <- sd(bears) * sd(bears) / 9
 print(tau^2 / (sig2 + tau^2))
 print(0.29997 * -9.22)
 print(pnorm(-2.76 / 18))
-
-# ---- Satya Nadella: CEO of Microsoft ---------------------------------------
-
-getSymbols(c("MSFT", "SPY"), from = "2001-01-01", to = "2023-12-31")
-s <- 3666 # 2015-07-30
-prior <- 1:s
-obs <- (s + 1):nrow(MSFT) # 2015-07-31 to 2023-12-29
-a <- as.numeric(dailyReturn(MSFT))
-c <- as.numeric(dailyReturn(SPY))
-# Prior on the mean return: prior-period covariance scaled to the sample mean
-n_prior <- length(prior)
-mu0 <- c(mean(a[prior]), mean(c[prior]))
-Sigma0 <- cov(data.frame(a = a[prior], c = c[prior])) / n_prior
-# Data: the sample mean of n_obs returns has covariance Sigma / n_obs
-n_obs <- length(obs)
-mu <- c(mean(a[obs]), mean(c[obs]))
-Sigma <- cov(data.frame(a = a, c = c)) / n_obs
-# Posterior
-SigmaPost <- solve(solve(Sigma0) + solve(Sigma))
-muPost <- SigmaPost %*% (solve(Sigma0) %*% mu0 + solve(Sigma) %*% mu)
-
-# [fig-portfolio-plot]
-# Plot
-par(mar = c(2.5, 3.2, 1.8, 0.5))
-plot(NA,
-  xlab = "MSFT", ylab = "", xlim = c(-0.0015, 0.0015),
-  ylim = c(-0.0015, 0.0015), las = 1, tcl = -0.3
-)
-title(ylab = "SPY", line = 2.2)
-abline(v = 0, h = 0, col = "grey")
-abline(v = mu0[1], h = mu0[2], col = "blue", lwd = 3, lty = 1) # prior
-abline(v = mu[1], h = mu[2], col = "red", lwd = 3, lty = 2) # data
-abline(v = muPost[1], h = muPost[2], col = "darkgreen", lwd = 3, lty = 3) # posterior
-legend("top", c("Prior", "Likelihood", "Posterior"),
-  lty = 1:3, lwd = 3, col = c("blue", "red", "darkgreen"),
-  horiz = TRUE, bty = "n", xpd = NA, inset = c(0, -0.14), cex = 0.7
-)
 
 # ---- Mixtures of Conjugate Priors ------------------------------------------
 

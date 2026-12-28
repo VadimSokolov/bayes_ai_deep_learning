@@ -21,43 +21,50 @@ xnew <- -1
 
 u <- seq(-4, 4, length.out = 100)
 nd <- dnorm(u)
-plot(u, nd, type = "l", col = "red", xlab = "linear predictor", ylab = "density")
-polygon(c(-4, u[u < yt], yt, yt), c(0, nd[u < yt], dnorm(yt), 0), col = "blue")
+plot(u, nd, type = "l", lwd = 2, xlab = "Linear predictor", ylab = "Density")
+polygon(c(-4, u[u < yt], yt, yt), c(0, nd[u < yt], dnorm(yt), 0), col = 3)
 
 logitModel <- glm(y ~ x, family = binomial(link = "logit"))
 pred_logit <- predict(logitModel, list(x = x), type = "response")
 pred_probit <- predict(probitModel, list(x = x), type = "response")
-plot(x, pred_probit, pch = 1, col = "red", cex = 0.9, ylab = "y")
-lines(x, pred_logit, type = "p", pch = 20, cex = 0.5, col = "blue")
-lines(x, y, type = "p", pch = 21, cex = 0.5, bg = "lightblue")
-legend("bottomright", pch = c(20, 1), legend = c("Logit", "Probit"), col = c("blue", "red"), y.intersp = 2, bty = "n")
+plot(x, y, pch = 1, cex = 0.6, xlab = "x", ylab = "P(y = 1)")
+lines(x, pred_logit, lwd = 2)
+lines(x, pred_probit, lwd = 2, lty = 2, col = 2)
+legend("right", legend = c("Logit", "Probit", "Data"), lty = c(1, 2, NA), lwd = c(2, 2, NA), pch = c(NA, NA, 1), col = c(1, 2, 1))
 
-# ---- Example: NBA Point Spread ---------------------------------------------
+# ---- College Basketball Point Spread ---------------------------------------
 
 NBA <- read.csv("data/NBAspread.csv")
 n <- nrow(NBA)
-head(NBA)
+head(NBA[, c("favwin", "favscr", "undscr", "spread")])
 
-hist(NBA$spread[NBA$favwin == 1], breaks = seq(0, 40, 2), col = 5, main = "", xlab = "spread")
-hist(NBA$spread[NBA$favwin == 0], breaks = seq(0, 40, 2), add = TRUE, col = 6)
-legend("topright", legend = c("Favorite wins", "Favorite loses"), fill = c(5, 6), bty = "n", cex = 0.7)
-boxplot(NBA$spread ~ NBA$favwin, names = c("No", "Yes"), col = c(6, 5), horizontal = TRUE, ylab = "Favorite wins", xlab = "spread")
+# [fig-nba-spread]
+wins <- hist(NBA$spread[NBA$favwin == 1], breaks = seq(0, 40, 2), plot = FALSE)
+losses <- hist(NBA$spread[NBA$favwin == 0], breaks = seq(0, 40, 2), plot = FALSE)
+losses$counts <- -losses$counts
+plot(wins, ylim = c(min(losses$counts), max(wins$counts)), col = "grey85", main = "", xlab = "Point spread", ylab = "Games", yaxt = "n")
+plot(losses, col = "grey35", add = TRUE)
+axis(2, at = pretty(c(losses$counts, wins$counts)), labels = abs(pretty(c(losses$counts, wins$counts))))
+legend("topright", legend = c("Favorite wins", "Favorite loses"), fill = c("grey85", "grey35"))
+boxplot(NBA$spread ~ NBA$favwin, names = c("No", "Yes"), col = c("grey35", "grey85"), medcol = c("white", "black"), horizontal = TRUE, ylab = "Favorite wins", xlab = "Point spread")
 
 nbareg <- glm(favwin ~ spread - 1, family = binomial, data = NBA)
 nbareg %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 
 s <- seq(0, 30, length = 100)
 fit <- exp(s * nbareg$coef[1]) / (1 + exp(s * nbareg$coef[1]))
-plot(s, fit, typ = "l", col = 4, lwd = 2, ylim = c(0.5, 1), xlab = "spread", ylab = "Probability favorite wins")
+plot(s, fit, typ = "l", col = 4, lwd = 2, ylim = c(0.5, 1), xlab = "Point spread", ylab = "Probability favorite wins")
 
 predict(nbareg, newdata = data.frame(spread = c(8, 4)), type = "response")
 
 exp(0.156 * 8) / (1 + exp(0.156 * 8))
 exp(0.156 * 4) / (1 + exp(0.156 * 4))
 
-table(NBA$favwin, as.integer(predict(nbareg, type = "response") > 0.5), dnn = c("Actual", "Predicted"))
+table(NBA$favwin, as.integer(predict(nbareg, type = "response") > 0.5),
+  dnn = c("Actual", "Predicted"))
 
 # ---- Logistic Regression for Tennis Classification -------------------------
 
@@ -65,34 +72,38 @@ set.seed(11) # Messier
 d <- read.csv("data/tennis.csv")
 d[sample(1:943, size = 5), c("Player1", "Player2", "Round", "Result", "gender", "surf")]
 
+# [fig-tennis-bpw]
 set.seed(10) # Lafleur
 n <- dim(d)[1]
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
-  pch = ifelse(d$Result == 1, 21, 24), col = d$Result + 2, cex = 0.6, bg = "yellow", lwd = 0.8,
-  xlab = "BPW by Player 1", ylab = "BPW by Player 2"
+  pch = ifelse(d$Result == 1, 1, 17), col = ifelse(d$Result == 1, "grey55", "black"), cex = 0.6, lwd = 0.8,
+  xlim = c(-3, 30), ylim = c(-3, 30), xlab = "Break points won by player 1", ylab = "Break points won by player 2"
 )
-legend("bottomright", c("P1 won", "P2 won"), col = c(3, 2), pch = c(21, 24), pt.bg = "yellow", bty = "n")
+legend("bottomright", c("P1 won", "P2 won"), col = c("grey55", "black"), pch = c(1, 17))
 
-which(is.na(d$BPW.1)) # there is one row with NA value for the BPW.1 value and we remove it
+# there is one row with NA value for the BPW.1 value and we remove it
+which(is.na(d$BPW.1))
 d <- d[-171, ]
 n <- dim(d)[1]
 m <- glm(Result ~ BPW.1 + BPW.2 - 1, data = d, family = "binomial")
 m %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 4)
 
 table(d$Result, as.integer(m$fitted.values > 0.5), dnn = c("Actual", "Predicted"))
 
+# [fig-wta-line]
 set.seed(91) # Tavares
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
-  pch = ifelse(d$Result == 1, 21, 24), col = d$Result + 2, cex = 0.6, bg = "yellow", lwd = 0.8,
-  xlab = "BPW by Player 1", ylab = "BPW by Player 2"
+  pch = ifelse(d$Result == 1, 1, 17), col = ifelse(d$Result == 1, "grey55", "black"), cex = 0.6, lwd = 0.8,
+  xlim = c(-3, 30), ylim = c(-3, 30), xlab = "Break points won by player 1", ylab = "Break points won by player 2"
 )
-legend("bottomright", c("P1 won", "P2 won"), col = c(3, 2), pch = c(21, 24), pt.bg = "yellow", bty = "n")
+legend("bottomright", c("P1 won", "P2 won"), col = c("grey55", "black"), pch = c(1, 17))
 
 x <- seq(0, 30, length.out = 200)
 y <- -m$coefficients[1] * x / m$coefficients[2]
-lines(x, y, lwd = 2, col = "red")
+lines(x, y, lwd = 2)
 
 exp(0.4019)
 
@@ -134,30 +145,31 @@ race_df <- df |>
 glm.fit <- glm(win ~ public_prob, data = race_df, family = binomial)
 glm.fit %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 
 # [betting-prob-plot]
 x <- seq(0.15, 0.45, length.out = 100)
 y <- predict(glm.fit, newdata = data.frame(public_prob = x), type = "response")
 plot(x, y,
-  type = "l", col = "red", lwd = 2,
-  xlab = "Public Implied Probability", ylab = "P(Favorite Wins)"
+  type = "l", lwd = 2,
+  xlab = "Public implied probability", ylab = "P(favorite wins)", ylim = c(0.15, 0.47)
 )
 abline(a = 0, b = 1, lty = 2, col = "gray50") # Perfect calibration line
 legend("topleft",
   legend = c("Model prediction", "Perfect calibration"),
-  col = c("red", "gray50"), lty = c(1, 2), bty = "n"
+  col = c("black", "gray50"), lty = c(1, 2), lwd = c(2, 1)
 )
 
 # [betting-confusion]
 pred <- predict(glm.fit, type = "response")
 confusion_matrix <- table(
-  Actual = factor(race_df$win, levels = c(0, 1)),
-  Predicted = factor(as.integer(pred > 0.3), levels = c(0, 1))
+  factor(race_df$win, levels = c(0, 1), labels = c("Actual: lost", "Actual: won")),
+  factor(as.integer(pred > 0.3), levels = c(0, 1), labels = c("Predicted: loses", "Predicted: wins"))
 )
 # Convert to rates
 cm_rates <- prop.table(confusion_matrix, margin = 1)
-cm_rates %>% kable(digits = 3)
+cm_rates %>% kable(digits = 3, caption = "Share of each row, threshold 0.3.")
 
 # [betting-roc-fn]
 roc <- function(p, y, ...) {
@@ -184,8 +196,7 @@ roc <- function(p, y, ...) {
 res <- roc(p = pred, y = race_df$win)
 plot(1 - res$specificity, res$sensitivity,
   type = "l", bty = "n",
-  xlab = "1 - Specificity", ylab = "Sensitivity",
-  main = "ROC: Predicting Favorite Wins", lwd = 3
+  xlab = "1 - Specificity", ylab = "Sensitivity", lwd = 2
 )
 abline(a = 0, b = 1, lty = 2, col = 8)
 
@@ -193,16 +204,16 @@ abline(a = 0, b = 1, lty = 2, col = 8)
 points(
   x = 1 - mean((pred < 0.3)[race_df$win == 0]),
   y = mean((pred > 0.3)[race_df$win == 1]),
-  cex = 1.5, pch = 24, col = "red", bg = "white", lwd = 2
+  cex = 1.2, pch = 24, col = 2, bg = "white", lwd = 2
 )
 points(
   x = 1 - mean((pred < 0.5)[race_df$win == 0]),
   y = mean((pred > 0.5)[race_df$win == 1]),
-  cex = 1.5, pch = 22, col = "blue", bg = "white", lwd = 2
+  cex = 1.2, pch = 22, col = 4, bg = "white", lwd = 2
 )
 legend("bottomright",
-  pch = c(24, 22), col = c("red", "blue"), pt.bg = "white", pt.lwd = 2,
-  legend = c("alpha=0.3", "alpha=0.5"), bty = "n", title = "cutoff"
+  pch = c(24, 22), col = c(2, 4), pt.bg = "white", pt.lwd = 2,
+  legend = expression(alpha == 0.3, alpha == 0.5), title = "Cutoff"
 )
 
 # [betting-multi]
@@ -213,12 +224,13 @@ glm.fit2 <- glm(win ~ public_prob + field_size + venue_ST,
 )
 glm.fit2 %>%
   tidy() %>%
-  kable()
+  mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
+  kable(digits = 3)
 
-# [betting-confounding]
+# [fig-betting-confounding]
 boxplot(field_size ~ factor(venue, levels = c("HV", "ST"), labels = c("Happy Valley", "Sha Tin")),
   data = race_df,
-  xlab = "Venue", ylab = "Field Size", col = c(2, 3)
+  xlab = "Venue", ylab = "Field size (horses)", col = c("grey85", "grey60")
 )
 glm.venue <- glm(win ~ public_prob + venue_ST, data = race_df, family = binomial)
 fs_mean <- tapply(race_df$field_size, race_df$venue, mean)
@@ -237,14 +249,14 @@ y_hv <- predict(glm.fit2, newdata = x_hv, type = "response")
 y_st <- predict(glm.fit2, newdata = x_st, type = "response")
 
 plot(x_hv$public_prob, y_hv,
-  type = "l", col = "red", lwd = 2,
-  xlab = "Public Implied Probability", ylab = "P(Favorite Wins)",
+  type = "l", lwd = 2,
+  xlab = "Public implied probability", ylab = "P(favorite wins)",
   ylim = c(0.2, 0.5)
 )
-lines(x_st$public_prob, y_st, col = "blue", lwd = 2, lty = 2)
+lines(x_st$public_prob, y_st, col = 2, lwd = 2, lty = 2)
 legend("topleft",
   legend = c("Happy Valley", "Sha Tin"),
-  col = c("red", "blue"), lwd = 2, lty = c(1, 2), bty = "n"
+  col = c(1, 2), lwd = 2, lty = c(1, 2)
 )
 
 # [betting-payoff]
@@ -263,10 +275,10 @@ profit <- base_rate * sensitivity * 1.5 - (1 - base_rate) * (1 - specificity) * 
 par(mar = c(2.5, 3, 0.7, 0.5))
 plot(alpha, profit,
   type = "l", xlab = expression("Threshold " * alpha), ylab = "", yaxt = "n",
-  lwd = 3, col = "red", cex.lab = 0.8
+  lwd = 2
 )
 axis(2, at = seq(-0.25, 0, by = 0.05), las = 1, mgp = c(1.5, 0.6, 0))
-title(ylab = "Expected Profit ($)", line = 2, cex.lab = 0.8)
+title(ylab = "Expected profit ($)", line = 2)
 abline(h = 0, lty = 2)
 
 # [betting-optimal-threshold]
@@ -304,7 +316,7 @@ gencircledata <- function(numSamples, radius, noise) {
 # [fig-circle-data]
 set.seed(13) # Sundin
 d <- gencircledata(numSamples = 200, radius = 1, noise = 0.001)
-plot(d[, 2], d[, 3], col = d[, 1] + 1, pch = 19, xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
+plot(d[, 2], d[, 3], col = d[, 1] + 1, pch = ifelse(d[, 1] == 0, 19, 17), xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
 
 phi <- function(x1, x2) {
   z1 <- x1^2
@@ -313,18 +325,21 @@ phi <- function(x1, x2) {
   return(cbind(z1, z2, z3))
 }
 
-# [scatterplot3d]
+# [fig-circle-map]
 library("scatterplot3d")
 
 # Apply the transformation
 transformed_data <- phi(d[, 2], d[, 3])
 par(xpd = TRUE)
-scatterplot3d(transformed_data,
-  color = ifelse(d[, 1] == 0, "red", "blue"), pch = ifelse(d[, 1] == 0, 19, 17), cex.symbols = 0.5,
+s3d <- scatterplot3d(transformed_data,
+  color = d[, 1] + 1, pch = ifelse(d[, 1] == 0, 19, 17), cex.symbols = 0.5,
   xlab = expression(z[1] == x[1]^2), ylab = expression(z[2] == sqrt(2) * x[1] * x[2]), zlab = expression(z[3] == x[2]^2),
-  main = "3D Scatter Plot of Transformed Data", angle = 40, scale.y = 0.8, mar = c(3, 2.6, 1.5, 2), cex.axis = 0.5,
+  angle = 40, scale.y = 0.8, mar = c(3, 2.6, 0.5, 2), cex.axis = 0.7, cex.lab = 0.7,
   grid = FALSE, box = FALSE
 )
+# the plane z1 + z3 = 0.4, drawn by its four corners
+corners <- s3d$xyz.convert(c(0, 0, 0.4, 0.4), c(-0.8, 0.8, 0.8, -0.8), c(0.4, 0.4, 0, 0))
+polygon(corners$x, corners$y, lty = 2)
 par(xpd = FALSE)
 
 # ---- Polya-Gamma integral identity -----------------------------------------
@@ -339,7 +354,8 @@ bayesian_logit_pg <- function(y, X, n_iter = 5000, burn_in = 1000) {
   for (iter in 1:n_iter) {
     omega <- rpg(n, h = 1, z = X %*% beta)
     V_omega <- solve(t(X) %*% diag(omega) %*% X + beta_prior_prec)
-    m_omega <- V_omega %*% (t(X) %*% (y - 0.5) + beta_prior_prec %*% beta_prior_mean)
+    m_omega <- V_omega %*% (t(X) %*% (y - 0.5) +
+      beta_prior_prec %*% beta_prior_mean)
     beta <- mvrnorm(1, m_omega, V_omega)
     beta_samples[iter, ] <- beta
   }
@@ -366,13 +382,13 @@ results <- bayesian_logit_pg(y, X, n_iter = 3000, burn_in = 500)
 posterior_means <- colMeans(results)
 posterior_sds <- apply(results, 2, sd)
 # Visualize posterior distributions
-par(mfrow = c(1, 3))
+par(mfrow = c(1, 3), cex = 1)
 for (j in 1:3) {
   hist(results[, j],
     breaks = 30, main = "", xlab = bquote(beta[.(j - 1)]),
-    col = "lightblue", border = "white", cex.axis = 0.75, cex.lab = 1.05
+    col = 5, border = "white"
   )
-  abline(v = beta_true[j], col = "red", lwd = 2, lty = 2)
-  abline(v = posterior_means[j], col = "blue", lwd = 2)
+  abline(v = beta_true[j], col = 2, lwd = 2, lty = 2)
+  abline(v = posterior_means[j], col = 1, lwd = 2)
 }
 par(mfrow = c(1, 1))

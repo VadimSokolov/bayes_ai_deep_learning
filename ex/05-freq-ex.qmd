@@ -4,7 +4,7 @@
 ::: {#exr-}
 ## A/B Testing
 
-During a recent breakout of the flu, 850 out of 6,224 people diagnosed with
+During a recent outbreak of the flu, 850 out of 6,224 people diagnosed with
 the virus presented severe symptoms. During the same flu season, an
 experimental anti-virus drug was being tested. The drug was given to 238
 people with the flu, and only 6 of them developed severe symptoms. Based
@@ -47,15 +47,14 @@ League Team. The claim was that the Red Sox had a much better winning
 record at home games than at games played in other cities.
 
 The following table provides the wins and losses for home and away games
-for the Red Sox in the 2003 season
+for the Red Sox in the 2003 season:
 
-                     Record                              
-  ---------------- ----------- ------------- ----------- -------------
-        Team        Home Wins   Home Losses   Away Wins   Away Losses
-   Boston Red Sox      53           28           42           39
+| Team | Home Wins | Home Losses | Away Wins | Away Losses |
+|:-----|:---:|:---:|:---:|:---:|
+| Boston Red Sox | 53 | 28 | 42 | 39 |
 
-Is there any evidence that the proportion of Home wins is significantly
-different from home and away games?
+Is there any evidence that the proportion of wins is significantly
+different between home and away games?
 
 Discuss any other issues that are relevant.
 
@@ -139,7 +138,7 @@ In October 1992, the ownership of the San Francisco Giants considered a
 sale of the franchise that would have resulted in a move to Florida. A
 survey from the *San Francisco Chronicle* found that in a random sample
 of $625$ people, 50.7% would be disappointed by the move. Find a 95%
-confidence interval of the population proportion
+confidence interval of the population proportion.
 
 ::: {.content-hidden unless-meta="showsln"}
 *Solution*:
@@ -154,9 +153,7 @@ $$
 
 ::: {#exr-}
 ## Pfizer
-Pfizer introduced Viagra in early 1998, and during $1998$, of the $6$
-million Viagra users, $77$ died from coronary problems such as heart
-attacks. Pfizer claimed that this rate is no more than that in the
+Pfizer introduced Viagra in early 1998, and by mid-November $1998$, with $6$ million prescriptions filled, $77$ users had died from coronary problems such as heart attacks. Count each prescription as one user. Pfizer claimed that this rate is no more than that in the
 general population.
 
 Suppose that among $1{,}500{,}000$ men who were not on Viagra
@@ -196,7 +193,7 @@ In a test we might use a one-sided test and an $\alpha$ of $0.01$. The $p$-value
 ::: {#exr-}
 ## Voter: CI
 True or False: Given a random sample of $1000$ voters, $400$ say they will vote for
-Donald Trump if the Republican nomination for the 2016 US Presidential
+Donald Trump if he gets the Republican nomination for the 2016 US Presidential
 Election. Given that he gets the nomination, a $95\%$ confidence
 interval for the true proportion of voters that will vote for him
 includes $45\%$.
@@ -269,11 +266,11 @@ listened to classical music spent, on average \$ $74$ with a standard
 deviation of \$ $18$ while the pop music group spent \$ $78.4$ with a
 standard deviation of \$ $12$.
 
-a) Test whether there is any significant difference between the
-    difference in purchasing habits. Describe clearly your null and
+a) Test whether there is any significant difference in
+    purchasing habits between the two groups. Describe clearly your null and
     alternative hypotheses and any test statistics that you use.
 a) Is there a difference between using a $5$% and $1$% significance
-    level.
+    level?
 
 ::: {.content-hidden unless-meta="showsln"}
 *Solution*:
@@ -317,7 +314,10 @@ page views, they find the following table of responses
 
 Find a $99$% confidence interval for the increase in the proportion of people who click-through on banner ads using the new web design.
 
-Hint: a 99% confidence interval for a difference in proportions $p_1 - p_2$ is given by $( \hat{p}_1 - \hat{p}_2 ) \pm 2.58\sqrt{ \frac{ \hat{p}_1 ( 1 - \hat{p}_1 ) }{ n_1 }  + \frac{ \hat{p}_2 ( 1 - \hat{p}_2 ) }{ n_2 } }$
+Hint: a 99% confidence interval for a difference in proportions $p_1 - p_2$ is given by
+$$
+( \hat{p}_1 - \hat{p}_2 ) \pm 2.58\sqrt{ \frac{ \hat{p}_1 ( 1 - \hat{p}_1 ) }{ n_1 }  + \frac{ \hat{p}_2 ( 1 - \hat{p}_2 ) }{ n_2 } }
+$$
 
 ::: {.content-hidden unless-meta="showsln"}
 *Solution*: 
@@ -347,7 +347,7 @@ $$
 ## Amazon
 Amazon is test marketing a new package delivery system. It wants to see
 if same-day service is feasible for packages bought with Amazon prime.
-In a small study of a hundred thousand delivers they find the following
+In a small study of a hundred thousand deliveries they find the following
 times for delivery
 
                 Deliveries   Mean-Time (Hours)   Standard Deviation-Time
@@ -357,11 +357,14 @@ times for delivery
 
 a) Find a $95$% confidence interval for the decrease in delivery time.
 a) If they switch to the new system, what proportion of deliveries will
-    be under $5$ hours which is required to guarantee same-day service.
+    be under $5$ hours which is required to guarantee same-day service? Assume that delivery times are normally distributed.
 
 Hint: a 95% confidence interval for a difference in means
-$\mu_1 - \mu_2$ is given by $( \bar{x}_1 - \bar{x}_2 ) \pm 1.96 
-\sqrt{ \frac{s_1^2 }{ n_1 }  + \frac{ s_2^2 }{ n_2 } }$
+$\mu_1 - \mu_2$ is given by
+$$
+( \bar{x}_1 - \bar{x}_2 ) \pm 1.96
+\sqrt{ \frac{s_1^2 }{ n_1 }  + \frac{ s_2^2 }{ n_2 } }
+$$
 
 ::: {.content-hidden unless-meta="showsln"}
 *Solution*:
@@ -430,7 +433,7 @@ We cannot recommend the use of vitamin to prevent a cold at the 1% significance 
 ## Facebook vs Reading
 In a recent article, it was claimed that "$96$% of Americans under the age of $50$" spent more than three hours a day on Facebook.
 
-To test this hypothesis, a survey of $418$ people under the age of $50$ were taken, and it was found that $401$ used Facebook for more than three
+To test this hypothesis, a survey of $418$ people under the age of $50$ was taken, and it was found that $401$ used Facebook for more than three
 hours a day.
 
 Test the hypothesis at the $5$% level that the claim of $96$% is correct.
@@ -473,7 +476,9 @@ The following table shows the outcome of eight years of a ten-year bet that Warr
       2015        1.4%        1.7%
    cumulative    65.7%        21.9%
 
-a) Use a paired $t$-test to assess the statistical significance between
+The yearly returns of the hedge funds are averages over the funds, so they do not compound exactly to the cumulative return.
+
+a) Use a paired $t$-test, a test on the yearly differences, to assess the statistical significance between
     the two return strategies
 a) How likely is Buffett to win his bet in two years?
 
@@ -518,12 +523,10 @@ The $p$-value is larger than 0.05. Thus we don't reject the null hypothesis at 5
 
 For the second question, the exact probability of Buffett winning his bet is calculated by
 $$P\left(\frac{(1+S_9)(1+S_{10})(1+65.7\%)}{(1+H_9)(1+H_{10})(1+21.9\%)}>1\right)$$
-where $S_9, S_{10}, H_9, H_{10}$ are returns of two strategies in 9th and 10th year. To derive the distribution of the left-hand side expression is difficult. Here we instead give a simulation solution, where the returns are assumed to be i.i.d. Normal variables.
+where $S_9, S_{10}, H_9, H_{10}$ are returns of two strategies in 9th and 10th year. To derive the distribution of the left-hand side expression is difficult. Here we instead give a simulation solution, where the pairs $(S_i, H_i)$ are assumed to be i.i.d. draws from a bivariate Normal distribution with the sample means and covariance. The two returns of one year are not independent: their sample correlation is 0.98.
 ```{r}
 m1 = mean(SP.Index)
-s1 = sd(SP.Index)
 m2 = mean(Hedge.Funds)
-s2 = sd(Hedge.Funds)
 N = 1000 
 cum1 = NULL # cumulative return of SP.Index
 cum2 = NULL # cumulative return of Hedge.Funds
@@ -531,34 +534,35 @@ set.seed(410)
 for (i in 1:N)
 { 
   # simulate returns in 2016 and 2017
-  return1 = c(0.657, rnorm(n=2, mean = m1, sd = s1)) 
+  ret = MASS::mvrnorm(2, c(m1, m2), cov(cbind(SP.Index, Hedge.Funds)))
+  return1 = c(0.657, ret[, 1])
   # compute the cumulative return
   cum1 = c(cum1, prod(1+return1)) 
   
-  return2 = c(0.219, rnorm(n=2, mean = m2, sd = s2))
+  return2 = c(0.219, ret[, 2])
   cum2 = c(cum2, prod(1+return2))
 }
 
 # compute the prob. of Buffett winning
-mean(cum1>cum2) #0.874
+mean(cum1>cum2) #0.992
 ```
 
-The estimated probability is 87.4%, indicating that Buffett is very likely to win his bet. Since the paired t - test suggests no significant difference in average returns, you can also estimate the mean by pooling the data and redo the simulation, which gives a smaller estimate (about 80%).
+The estimated probability is 99.2%, indicating that Buffett is very likely to win his bet. Since the paired t - test suggests no significant difference in average returns, you can also estimate the mean by pooling the data and redo the simulation, which gives a smaller estimate (about 96%).
 
 :::
 :::
 
 ::: {#exr-}
 ## Shaquille O'Neal
-Shaquille O'Neal (nicknamed Shaq) is an ex-American Professional
+Shaquille O'Neal (nicknamed Shaq) is a former American professional
 basketball player. He was notoriously bad at free throws (an uncontested
 shot given to a player when they are fouled). The following table
-compares the first three years of Shaq's career to his last three years.
+compares the first three seasons of Shaq's career (1992--93 to 1994--95) to his last three (2008--09 to 2010--11), with totals from [Basketball-Reference](https://www.basketball-reference.com/players/o/onealsh01.html).
 
       Group      Free Throws Made   Free Throws Attempted
   ------------- ------------------ -----------------------
-   Early Years         1352                 2425
-   Later Years         1121                 2132
+   Early Years         1353                 2425
+   Later Years         494                   876
 
 Did Shaq get worse at free throws over his career?
 
@@ -566,14 +570,14 @@ Did Shaq get worse at free throws over his career?
 *Solution*:
 
 $$
-\hat{p}_1 = \frac{1352}{2425} = 0.5575, \quad \hat{p}_2 = \frac{1121}{2132} = 0.5258, 
-\quad se( \hat{p_1} - \hat{p_2} ) = \sqrt{ \frac{ \hat{p}_1 (1- \hat{p}_1) }{ n_1 }  + \frac{ \hat{p}_2 (1- \hat{p}_2)   }{ n_2 } } = 0.0148
+\hat{p}_1 = \frac{1353}{2425} = 0.558, \quad \hat{p}_2 = \frac{494}{876} = 0.564, 
+\quad se( \hat{p_1} - \hat{p_2} ) = \sqrt{ \frac{ \hat{p}_1 (1- \hat{p}_1) }{ n_1 }  + \frac{ \hat{p}_2 (1- \hat{p}_2)   }{ n_2 } } = 0.0196
 $$
 The $Z$-score is
 $$
-Z = \frac{ \hat{p}_1 - \hat{p}_2 }{ se( \hat{p_1} - \hat{p_2} ) } = 2.14 \; .
+Z = \frac{ \hat{p}_1 - \hat{p}_2 }{ se( \hat{p_1} - \hat{p_2} ) } = -0.31 \; .
 $$
-The $p$-value of Z-test is $$P(|N(0,1)|>2.14) = 0.0324$$ Thus we conclude that Shaq got worse at free throws.
+The $p$-value of Z-test is $$P(|N(0,1)|>0.31) = 0.76$$ Thus there is no evidence that Shaq got worse at free throws: he made 56% of them at the start and at the end of his career.
 
 :::
 :::
@@ -664,8 +668,8 @@ example (@exm-simcity).
 ## True/False
 
 a) At the Apple conference, it was claimed that "$97$% of people love the iWatch." From a market survey, you found empirically that $1175$ out of a sample of $1400$ people love the new iWatch. Statistically speaking, you can reject Apple's claim at the $1$% significance level. Hint: You may use $pnorm(2.58) = 0.995$
-a) Given a random sample of $2000$ voters, $800$ say they will vote for Hillary Clinton in the 2016 US Presidential Election. At the $95$%level, I can reject the null hypothesis that Hillary will get half of the vote.
-a) The average movie in Netflix's database has an average customer rating of $3.1$ with a standard deviation of $1$. The last episode of Breaking Bad had a rating of $4.7$ with a standard deviation of $0.5$. The $p$-value for testing whether Breaking Bad's rating is statistical different from the average is a lot less than $1$%.
+a) Given a random sample of $2000$ voters, $800$ say they will vote for Hillary Clinton in the 2016 US Presidential Election. At the $95$% level, I can reject the null hypothesis that Hillary will get half of the vote.
+a) The average movie in Netflix's database has an average customer rating of $3.1$ with a standard deviation of $1$. The last episode of Breaking Bad had a rating of $4.7$ with a standard deviation of $0.5$. The $p$-value for testing whether Breaking Bad's rating is statistically different from the average is a lot less than $1$%.
 a) A chip manufacturer needs to add the right amount of chemicals to make the chips resistant to heat. On average, the population of chips needs to be able to withstand heat of 300 degrees. Suppose you have a random sample of $30$ chips with a mean of $305$ and a standard deviation of $8$. Then you can reject the null hypothesis $H_0: \mu= 300$ versus $H_a: \mu> 300$ at the $5$% level.
 a) Zagats rates restaurants on food quality. In a random sample of $100$ restaurants you observe a mean of $20$ with a standard deviation of $2.5$. Your favorite restaurant has a score of $25$. This is statistically different from the population mean at the $5$% level.
 a) The $t$-score is used to test whether a null hypothesis can be rejected.
@@ -865,8 +869,8 @@ Note, that not everyone uses a single browser, so there might be
 multiple rows with the same `userID`. In this data set combination of
 `userID` and `browser` is the unique row identifier.
 
-a) Count how many users in each group. How much larger (in percent) exp
-    group when compared to control group
+a) Count how many users in each group. By how many percent does the size of the exp
+    group differ from that of the control group?
 a) Using bootstrap, construct 95% confidence interval for mean and
     median of number of clicks in group exp and group control. Are the
     mean and median significantly different?
@@ -891,11 +895,11 @@ a) For each browser type and each of the 2 groups (control and exp)
 d <- read.csv("data/ab_browser_test.csv")
 
 # a) Count users per group
-group_counts <- table(d$slot)
+group_counts <- table(unique(d[c("userID", "slot")])$slot)
 cat("Users per group:\n")
 print(group_counts)
 pct_larger <- (group_counts["exp"] - group_counts["control"]) / group_counts["control"] * 100
-cat("Exp group is", round(pct_larger, 1), "% larger than control\n")
+cat("Exp group differs from control by", round(pct_larger, 1), "%\n")
 
 # b) Bootstrap CI for mean and median clicks
 B <- 1000
@@ -934,6 +938,8 @@ rates <- aggregate(cbind(n_nonclk_queries, n_queries) ~ browser + slot, data = d
 rates$pct_nonclick <- rates$n_nonclk_queries / rates$n_queries * 100
 print(rates[, c("browser", "slot", "pct_nonclick")])
 ```
+
+There are 284,392 users in the control group and 281,450 in the experimental group, which is 1.0% smaller. The average number of clicks is 11.28 in the control group and 11.58 in the experimental group, and the medians are 4 and 5. The 95% bootstrap intervals for the two means, about (11.20, 11.35) and (11.51, 11.66), do not overlap, and each median is the same in all 1000 bootstrap samples, so both differ significantly. The $z$-statistic is 5.63, and the Mann-Whitney test rejects as well. The share of queries without clicks differs by less than two percentage points between the groups for every browser but one: for Browser #14 it falls from 57.6% in the control group to 43.8% in the experimental group.
 :::
 :::
 
@@ -954,15 +960,16 @@ The power of a test is $P(\text{reject } H_0 \mid H_1 \text{ true})$, the comple
 
 a) Power curve over $n$:
 ```{r}
+#| fig-cap: "Power of the two-proportion test against the per-group sample size, for p1 = 0.10 and p2 = 0.12. The dashed lines mark 0.8 and 0.9."
 p1 <- 0.10; p2 <- 0.12
 n_seq <- seq(200, 6000, by = 200)
 power_seq <- sapply(n_seq, function(n) power.prop.test(n, p1, p2)$power)
-plot(n_seq, power_seq, type = "l", lwd = 2, col = "blue",
-     xlab = "Per-group sample size n", ylab = "Power",
-     main = "Power curve: p1 = 0.10 vs p2 = 0.12")
+plot(n_seq, power_seq, type = "l", lwd = 2, ylim = c(0, 1), yaxt = "n",
+     xlab = "Per-group sample size n", ylab = "Power")
+axis(2, at = c(0, 0.2, 0.4, 0.6, 0.8, 0.9, 1))
 abline(h = c(0.8, 0.9), lty = 2, col = "gray50")
 ```
-Power rises from near 0 and flattens out near 1, an S-shaped curve in $n$.
+Power rises from 0.09 at $n=200$ to 0.94 at $n=6000$, and the gain from each further visitor shrinks.
 
 a) Sample size for 80% and 90% power:
 ```{r}
@@ -1001,7 +1008,7 @@ Halving the effect size, from $p_2-p_1=0.02$ to $p_2-p_1=0.01$, nearly quadruple
 This chapter's discussion of multiple testing showed that testing $m=1000$ hypotheses one at a time at $\alpha = 0.05$ makes at least one false positive almost certain. This exercise quantifies that inflation by simulation and compares two standard remedies: the Bonferroni correction and the Benjamini-Hochberg (BH) procedure.
 
 a) Simulate $m$ independent tests, all true nulls, each tested at level $\alpha = 0.05$ with no adjustment for multiplicity. For $m \in \{1, 5, 10, 20, 50, 100\}$, use simulation to estimate the family-wise error rate $\text{FWER} = \prob{\text{at least one rejection} \mid \text{all } m \text{ nulls true}}$, and compare it to the closed form $1-(1-\alpha)^m$.
-a) Now let $m = 50$, with $T_0 = 40$ true nulls and $T_1 = 10$ true alternatives (real effects of size $\mu = 1.5$ on a $z$-scale). Over many replications, apply three procedures at nominal level $\alpha = 0.05$: (i) no correction, (ii) Bonferroni ($p < \alpha/m$), and (iii) Benjamini-Hochberg targeting FDR $\le \alpha$. For each procedure, report the realized FWER, the realized FDR $= \E{\frac{FD}{D}}$, and the power (fraction of the $T_1$ true effects detected).
+a) Now let $m = 50$, with $T_0 = 40$ true nulls and $T_1 = 10$ true alternatives (real effects of size $\mu = 1.5$ on a $z$-scale). Over many replications, apply three procedures at nominal level $\alpha = 0.05$: (i) no correction, (ii) Bonferroni ($p < \alpha/m$), and (iii) Benjamini-Hochberg targeting FDR $\le \alpha$. For each procedure, report the realized FWER, the realized FDR $= \E{\frac{FD}{\max(D,1)}}$, and the power (fraction of the $T_1$ true effects detected).
 a) Compare the three procedures. Which controls FWER? Which controls FDR while retaining more power? What does this imply about when to prefer Bonferroni versus Benjamini-Hochberg in practice?
 
 ::: {.content-hidden unless-meta="showsln"}
@@ -1062,7 +1069,7 @@ bh         0.067 0.041 0.049
 ```
 Averaged over replications, `fdp` is the realized FDR and `fwer` the realized family-wise error rate.
 
-a) With no correction, the FWER is 0.875 (a false discovery is nearly certain) and the FDR is 0.369 (more than a third of "discoveries" are wrong). Bonferroni pushes the FWER down to 0.042, at or below the nominal $\alpha=0.05$ as guaranteed, but power collapses from 0.326 to 0.036 because the per-test threshold shrinks to $\alpha/m = 0.001$. Benjamini-Hochberg does not control FWER (0.067, above Bonferroni's), but it controls FDR at 0.041, essentially matching its theoretical bound $\E{\frac{FD}{D}} \le \frac{T_0}{m}\alpha = 0.04$, while recovering some power (0.049 versus Bonferroni's 0.036). Bonferroni is the right choice when a single false discovery is costly (approving a drug, shipping a costly production change); Benjamini-Hochberg is preferable when a controlled fraction of false leads among many flagged candidates is tolerable (screening genes, metrics, or A/B test variants for follow-up), since it buys back power for the same nominal error budget.
+a) With no correction, the FWER is 0.875 (a false discovery is nearly certain) and the FDR is 0.369 (more than a third of "discoveries" are wrong). Bonferroni pushes the FWER down to 0.042, at or below the nominal $\alpha=0.05$ as guaranteed, but power collapses from 0.326 to 0.036 because the per-test threshold shrinks to $\alpha/m = 0.001$. Benjamini-Hochberg does not control FWER (0.067, above Bonferroni's), but it controls FDR at 0.041, essentially matching its theoretical bound $\E{\frac{FD}{\max(D,1)}} \le \frac{T_0}{m}\alpha = 0.04$, while recovering some power (0.049 versus Bonferroni's 0.036). Bonferroni is the right choice when a single false discovery is costly (approving a drug, shipping a costly production change); Benjamini-Hochberg is preferable when a controlled fraction of false leads among many flagged candidates is tolerable (screening genes, metrics, or A/B test variants for follow-up), since it buys back power for the same nominal error budget.
 
 :::
 :::

@@ -113,7 +113,7 @@ for (nm in c("misc", "gini", "xent")) {
 
 The misclassification rate ties the two splits at $0.25$, but Gini ($0.375$ vs $0.333$) and cross-entropy ($0.562$ vs $0.477$) both rank Split 2 as the better one.
 
-d) Because Gini and cross-entropy are strictly concave in $p_{mk}$, they keep decreasing as a node approaches purity, so a split that manufactures one perfectly pure node (Split 2's $(200,0)$ child) is rewarded even though it changes no majority-vote decision. The misclassification rate only records whether a majority-vote error occurs and is insensitive to how close a node already is to purity, so it cannot separate the two splits.
+d) Because Gini and cross-entropy are strictly concave in $p_{mk}$, they keep decreasing as a node approaches purity, and faster the closer it is, so a split that produces one perfectly pure node (Split 2's $(200,0)$ child) is rewarded. The misclassification rate of a node with two classes is its minority share, which falls linearly to zero, so the weighted rate depends only on the average minority share. This average is $0.25$ for both splits: $\tfrac14$ in each child of Split 1, and $\tfrac34\cdot\tfrac13 + \tfrac14\cdot 0$ for Split 2. A linear criterion cannot separate them, while by Jensen's inequality a strictly concave one is lower for the unequal shares of Split 2.
 
 :::
 :::
@@ -160,6 +160,7 @@ d) Using OOB error:
 - Compare OOB predictions to true labels to get OOB error
 - This is essentially free cross-validation (no need for separate validation set)
 - Monitor OOB error as you add trees, it should stabilize
+- Choose the settings that control complexity (mtry, minimum node size) by the smallest OOB error
 
 :::
 :::
@@ -171,8 +172,8 @@ A decision tree has the following structure:
 
 - Full tree: 10 terminal nodes, training error = 0.05, test error = 0.18
 - Pruned (8 nodes): training error = 0.08, test error = 0.12
-- Pruned (5 nodes): training error = 0.15, test error = 0.11
-- Pruned (3 nodes): training error = 0.22, test error = 0.14
+- Pruned (5 nodes): training error = 0.09, test error = 0.11
+- Pruned (3 nodes): training error = 0.13, test error = 0.14
 
 a) Which tree would you select and why?
 b) Cost-complexity pruning minimizes $R_\alpha(T) = R(T) + \alpha|T|$, where $R(T)$ is the training error (RSS for regression, misclassification rate for classification). Explain each term.
@@ -211,14 +212,14 @@ d) Selecting $\alpha$:
 # Illustration
 alpha_grid <- seq(0, 0.05, by = 0.001)
 nodes <- c(10, 8, 5, 3)
-train_err <- c(0.05, 0.08, 0.15, 0.22)
+train_err <- c(0.05, 0.08, 0.09, 0.13)
 
 # Cost-complexity for each tree (simplified)
 matplot(alpha_grid, outer(alpha_grid, nodes) + matrix(train_err, 
         nrow = length(alpha_grid), ncol = 4, byrow = TRUE),
-        type = "l", xlab = "alpha", ylab = "R_alpha(T)",
-        main = "Cost-Complexity Curves", lty = 1)
-legend("topleft", paste(nodes, "nodes"), col = 1:4, lty = 1)
+        type = "l", xlab = expression(alpha), ylab = expression(R[alpha](T)),
+        xlim = c(0, 0.06), lty = 1:4, lwd = 2, col = c(1, 1, "grey50", "grey50"))
+text(0.05, 0.05 * nodes + train_err, paste(nodes, "nodes"), pos = 4, cex = 0.65)
 ```
 
 :::
@@ -386,6 +387,7 @@ d) Compare out-of-sample MSE across the three methods using repeated train/test 
 **Solution**:
 
 ```{r}
+#| fig-height: 4
 library(tree)
 library(gamlr)
 library(ranger)
@@ -409,10 +411,11 @@ cat("LASSO selected", sum(coef(capen) != 0) - 1, "non-zero coefficients\n")
 
 # b) CART tree
 catree <- tree(logMedVal ~ ., data = CAhousing)
-plot(catree, col = 8, lwd = 2)
-text(catree, cex = 0.7)
+plot(catree, type = "uniform", col = "grey50")
+text(catree, cex = 0.5, digits = 4)
 
 cvca <- cv.tree(catree)
+par(mar = c(4, 4, 3, 1))
 plot(cvca)
 cat("CV selects", cvca$size[which.min(cvca$dev)], "terminal nodes\n")
 
@@ -446,10 +449,12 @@ for (i in 1:5) {
   MSE$RF[i] <- mean((logMedVal[-train] - yhat.rf)^2)
 }
 
-boxplot(MSE, col = "dodgerblue", ylab = "MSE", main = "Out-of-Sample Comparison")
+boxplot(MSE, col = "grey80", log = "y", ylab = "Out-of-sample MSE (log scale)")
 cat("\nMean MSE:\n")
 print(round(colMeans(MSE), 4))
 ```
+
+Pruning does not help here: cross-validation selects 12 terminal nodes, the size of the tree as it was grown.
 
 Key Finding: Random Forest achieves the lowest MSE, followed by CART. The mean MSE of LASSO is dominated by a few extreme predictions from the interaction terms. The most important predictors are median income, location (lat/long), and occupancy rates.
 :::
@@ -491,11 +496,11 @@ slow <- fit_curve(lr = 0.02, ntree = 3000)  # small steps, many trees
 
 par(mfrow = c(1, 2))
 for (m in list(list(fast, "lambda = 0.2"), list(slow, "lambda = 0.02"))) {
-  plot(m[[1]]$trees, m[[1]]$train, type = "l", col = "steelblue",
+  plot(m[[1]]$trees, m[[1]]$train, type = "l", col = "grey40", lty = 2, lwd = 2,
        ylim = range(c(m[[1]]$train, m[[1]]$test)),
-       xlab = "number of trees", ylab = "MSE", main = m[[2]])
-  lines(m[[1]]$trees, m[[1]]$test, col = "firebrick")
-  legend("topright", c("train", "test"), col = c("steelblue", "firebrick"), lty = 1, bty = "n")
+       xlab = "Number of trees", ylab = "MSE", main = m[[2]])
+  lines(m[[1]]$trees, m[[1]]$test, lwd = 2)
+  legend("topright", c("train", "test"), col = c("grey40", "black"), lty = c(2, 1), lwd = 2)
 }
 
 cat("lambda=0.20: best n.trees =", fast$trees[which.min(fast$test)],
@@ -576,7 +581,7 @@ b) The naive estimate is 0.943, far below the true $\tau=2$. Units with low $x_2
 
 c) BART gives an ATE of 1.875 with a 95% credible interval of (1.7, 2.05), which contains the true $\tau=2$ and is far closer to it than the naive estimate. Adjusting for $x_1,x_2$ removes essentially all of the selection bias identified in (b).
 
-d) Ignorability holds by construction: $Y$ was generated as a function of $x_1,x_2,Z$ only, so no third variable confounds treatment and outcome once we condition on $x_1,x_2$. That certainty is a privilege of simulation. In real observational data ignorability is untestable; an unmeasured confounder can never be ruled out. The true propensity $\pi(x_i)$ ranges from 0.023 to 0.942, bounded away from the 0/1 boundary, so positivity holds too, though the lower tail is close enough to zero that treated units are sparse in that region of covariate space. Making the assignment rule more extreme, for example replacing the coefficients $0.8,-0.6$ with $5,-4$, or using a deterministic rule like $Z=1$ whenever $x_1>0$, would push $\pi(x)$ toward 0 or 1 in parts of the covariate space and leave no comparable units of the other arm there. BART would then have to extrapolate the outcome surface into regions with no data from one treatment arm, and the ATE estimate would become sensitive to the tree prior rather than the data, an extrapolation risk of the kind that the positivity assumption of @sec-bart-causal rules out.
+d) Ignorability holds by construction: $Y$ was generated as a function of $x_1,x_2,Z$ only, so no third variable confounds treatment and outcome once we condition on $x_1,x_2$. That certainty is a privilege of simulation. In real observational data ignorability is untestable; an unmeasured confounder can never be ruled out. The true propensity $\pi(x_i)$ ranges from 0.023 to 0.942, and it can never equal 0 or 1 because the logistic function does not reach them, so positivity holds too, though the lower tail is close enough to zero that treated units are sparse in that region of covariate space. Making the assignment rule more extreme, for example replacing the coefficients $0.8,-0.6$ with $5,-4$, or using a deterministic rule like $Z=1$ whenever $x_1>0$, would push $\pi(x)$ toward 0 or 1 in parts of the covariate space and leave no comparable units of the other arm there. BART would then have to extrapolate the outcome surface into regions with no data from one treatment arm, and the ATE estimate would become sensitive to the tree prior rather than the data, an extrapolation risk of the kind that the positivity assumption of @sec-bart-causal rules out.
 
 :::
 :::
@@ -619,12 +624,11 @@ cat("BART ATE:", round(est$estimate, 3),
     " 95% CI: (", round(est$ci.lower, 3), ",", round(est$ci.upper, 3), ")\n")
 cat("population-average effect E[tau(x1)] = 2 + 1.5*E[x1] = 2\n")
 
-plot(x1, icate, pch = 19, col = rgb(0.1, 0.3, 0.7, 0.35), cex = 0.5,
-     xlab = expression(x[1]), ylab = "treatment effect")
-abline(a = 2, b = 1.5, col = "firebrick", lwd = 2)
-legend("topleft", c("estimated ICATE", "true tau(x1) = 2 + 1.5 x1"),
-       pch = c(19, NA), lty = c(NA, 1),
-       col = c(rgb(0.1, 0.3, 0.7, 0.6), "firebrick"), bty = "n")
+plot(x1, icate, pch = 19, col = "grey60", cex = 0.5,
+     xlab = expression(x[1]), ylab = "Treatment effect")
+abline(a = 2, b = 1.5, lwd = 2)
+legend("bottomright", expression("estimated ICATE", tau(x[1])),
+       pch = c(19, NA), lty = c(NA, 1), col = c("grey60", "black"))
 ```
 
 b) The BART ATE estimate is $1.847$ with a 95% credible interval of roughly $(1.67, 2.02)$. Since $x_1 \sim N(0,1)$, the population-average effect is $\E{\tau(x_1)} = 2 + 1.5\,\E{x_1} = 2$, so the estimated ATE correctly recovers the average effect despite the confounding, just as in the constant-effect exercise. The ATE alone, however, hides the fact that the per-unit effect ranges from strongly negative to well above $3$.

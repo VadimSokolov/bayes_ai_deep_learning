@@ -38,10 +38,28 @@ library(reticulate)
 
 options(digits = 3, scipen = 999, str = strOptions(strict.width = "cut"))
 
-# Margins and symbols of the base R figures of the book. The book applies them before every chunk; call book_par() before a plot to get the same look.
+# One look for every figure of the book. The five colours have different grey values, so a plot also reads in the black and white
+# paperback: 1 black, 2 vermillion, 3 light grey, 4 dark blue, 5 light blue (fills). Give the lines of one plot different types as well.
+book_colors <- c("black", "#D9622B", "grey70", "#17508A", "lightblue")
+palette(book_colors)
+
+# Margins, symbols and text sizes of the base R figures. The book applies them before every chunk; call book_par() before a plot to get the same look.
 book_par <- function() {
-  par(mar = c(2.5, 2.5, 0.7, 0.5), bty = "n", cex.lab = 0.7, cex.axis = 0.5, cex.main = 0.5, pch = 20, cex = 1, mgp = c(1.5, 0.4, 0))
+  par(mar = c(2.5, 2.5, 0.7, 0.5), bty = "n", cex.lab = 0.7, cex.axis = 0.6, cex.main = 0.7, font.main = 1, pch = 20, cex = 1, mgp = c(1.5, 0.4, 0), tcl = -0.3)
 }
+legend <- function(..., cex = 0.65, bty = "n") graphics::legend(..., cex = cex, bty = bty)
+
+# The same look for ggplot2
+theme_book <- function(base_size = 9) {
+  theme_classic(base_size = base_size) +
+    theme(axis.text = element_text(size = 7.5, colour = "black"), axis.line = element_line(linewidth = 0.3), axis.ticks = element_line(linewidth = 0.3),
+          panel.grid.major.y = element_line(colour = "grey92", linewidth = 0.3), legend.title = element_blank(), legend.key.size = unit(10, "pt"),
+          legend.background = element_blank(), strip.background = element_blank(), plot.title = element_text(size = 9))
+}
+theme_set(theme_book())
+options(ggplot2.discrete.colour = book_colors[c(1, 2, 4, 3)], ggplot2.discrete.fill = book_colors[c(4, 5, 2, 3)],
+        ggplot2.continuous.colour = function(...) scale_colour_gradient(..., low = "grey90", high = book_colors[4]),
+        ggplot2.continuous.fill = function(...) scale_fill_gradient(..., low = "grey95", high = book_colors[4]))
 
 # Format numbers with commas for inline use
 fmt <- function(x, digits = 3) {

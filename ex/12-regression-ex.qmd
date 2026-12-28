@@ -8,7 +8,7 @@ For the linear regression model $y = X\beta + \epsilon$, where $X$ is an $n \tim
 a) Derive the OLS estimator $\hat{\beta} = (X^TX)^{-1}X^Ty$ by minimizing the sum of squared errors.
 b) Show that $\E{\hat{\beta}} = \beta$ (unbiasedness).
 c) Derive the variance $\Var{\hat{\beta}} = \sigma^2(X^TX)^{-1}$.
-d) For simple linear regression ($p=2$ including intercept), express $\hat{\beta}_1$ in terms of sample means and variances.
+d) For simple linear regression ($p=2$ including intercept), express $\hat{\beta}_1$ in terms of the sample covariance of $x$ and $y$ and the sample variance of $x$.
 
 ::: {.content-hidden unless-meta="showsln"}
 **Solution**:
@@ -248,7 +248,7 @@ This is consistent with a small/mid-cap tech growth stock.
 You have 100 observations and want to compare three models:
 
 - Model A: Linear (2 parameters)
-- Model B: Quadratic (3 parameters)  
+- Model B: Quadratic (3 parameters)
 - Model C: Degree-5 polynomial (6 parameters)
 
 You perform 5-fold cross-validation and get these MSE results:
@@ -319,7 +319,7 @@ c) The check loss is not differentiable at $u=0$, so use its subgradient
 $$
 \rho_\tau'(u) = \begin{cases} \tau & u > 0 \\ \tau - 1 & u < 0 \\ [\tau - 1, \tau] & u = 0 \end{cases}
 $$
-to derive the first-order optimality condition for $\hat\beta_\tau$. Then specialize to the intercept-only case ($x_i \equiv 1$, i.e., estimating a single unconditional quantile of $y$, as in this chapter's own derivation of the median) and show that, ignoring ties, the fraction of observations lying below the fitted quantile equals $\tau$.
+to derive the first-order optimality condition for $\hat\beta_\tau$. Then specialize to the intercept-only case ($x_i \equiv 1$, i.e., estimating a single unconditional quantile of $y$, as in this chapter's own derivation of the median) and show that, if no observation equals the fitted quantile, the fraction of observations lying below it equals $\tau$.
 
 d) Explain why median regression ($\tau = 1/2$) is more robust to outliers than OLS. Connect your answer to Chapter 10's account of Boscovich, who developed a least-absolute-deviations method in 1757, roughly half a century before Legendre's 1805 least-squares paper.
 
@@ -352,7 +352,7 @@ $$
 $$
 This is the quantile-regression analog of the OLS normal equations $X^\top(y-X\hat\beta)=0$: instead of weighting each residual by its own signed magnitude, ($*$) weights each observation by the sign-dependent constant $s_i$.
 
-Now specialize to $x_i \equiv 1$ (no covariates, so $\hat\beta_\tau$ is a single unconditional quantile of $y$, as in the chapter's own derivation of the median). Condition ($*$) becomes the scalar equation $\sum_{i=1}^n s_i = 0$. Assuming no ties (no $y_i$ exactly equal to $\hat\beta_\tau$), let
+Now specialize to $x_i \equiv 1$ (no covariates, so $\hat\beta_\tau$ is a single unconditional quantile of $y$, as in the chapter's own derivation of the median). Condition ($*$) becomes the scalar equation $\sum_{i=1}^n s_i = 0$. Assuming no ties (no $y_i$ exactly equal to $\hat\beta_\tau$, which requires $\tau n$ to be an integer; otherwise the minimizer is itself an observation and $n_-/n \leq \tau$ only), let
 $$
 n_+ = \sum_{i=1}^n \mathbb{I}(y_i > \hat\beta_\tau), \qquad n_- = \sum_{i=1}^n \mathbb{I}(y_i < \hat\beta_\tau), \qquad n_+ + n_- = n.
 $$
@@ -366,7 +366,7 @@ $$
 $$
 that is, the fraction of observations below the fitted quantile equals $\tau$. At $\tau=1/2$ this recovers the familiar median property that half the data lie on each side, and it reconciles with the chapter's own subgradient $-\sum_i \operatorname{sign}(y_i-\beta)$ for the median: since $\operatorname{sign}(u) = 2\rho_{1/2}'(u)$, the two optimality conditions differ only by the harmless factor of 2 already noted in part (b).
 
-d) OLS squares each residual, so a single observation with a large residual contributes a term that grows quadratically and can dominate the objective, pulling the fitted line toward that one point. The check-loss objective instead grows only linearly in the size of each residual, and by part (c) the optimum depends on the residuals only through their signs, not their magnitudes. An outlier can flip whether one residual counts toward $n_+$ or $n_-$, but once its sign is fixed, moving it further away leaves the optimality condition ($*$) unchanged. This is exactly the property Boscovich exploited: two years after the 1755 meridian-arc survey with Christopher Maire, he abandoned simple averaging of the ten pairwise slopes (one of which, between the Cape of Good Hope and Rome, was badly thrown off by measurement error and came out negative) in favor of a least-absolute-deviations method, roughly half a century before Legendre's 1805 least-squares paper. Least absolute deviations tolerates such gross errors precisely because a single wild observation shifts the median fit by only one vote among $n$, unlike the least squares fit, which it can shift arbitrarily far.
+d) OLS squares each residual, so a single observation with a large residual contributes a term that grows quadratically and can dominate the objective, pulling the fitted line toward that one point. The check-loss objective instead grows only linearly in the size of each residual, and by part (c) the optimum depends on the residuals only through their signs, not their magnitudes. An outlier can flip whether one residual counts toward $n_+$ or $n_-$, but once its sign is fixed, moving it further away leaves the optimality condition ($*$) unchanged. Boscovich came close to this property: two years after the 1755 report on his meridian-arc survey with Christopher Maire, he abandoned simple averaging of the ten pairwise slopes (one of which, between the Cape of Good Hope and Rome, was badly thrown off by measurement error and came out negative) in favor of minimizing the sum of absolute deviations, roughly half a century before Legendre's 1805 least-squares paper. He also required the deviations to sum to zero, which forces the line through the mean point of the data, so one bad arc can still shift his line arbitrarily far. Median regression drops this condition. It tolerates a gross error in one response, provided that the $x$ value of that point is not extreme, because the wild observation shifts the fit by only one vote among $n$, whereas it can shift the least squares fit arbitrarily far.
 
 To see this concretely:
 
@@ -395,10 +395,10 @@ cat("OLS:    intercept =", round(coef(ols_fit)[1], 3), ", slope =", round(coef(o
 cat("Median: intercept =", round(med_coef[1], 3), ", slope =", round(med_coef[2], 3), "\n")
 
 resid_med <- y - (med_coef[1] + med_coef[2] * x)
-cat("Fraction of y_i below the median fit:", mean(resid_med < 0), "\n")
+cat("Points below, on and above the median fit:", sum(resid_med < -1e-8), sum(abs(resid_med) <= 1e-8), sum(resid_med > 1e-8), "\n")
 ```
 
-With one point moved 50 units above its true value, the OLS slope is pulled from the true value of 0.5 up to about 1.24 (and the intercept swings from 2 to about $-3$), while the median regression fit stays close to the truth (slope about 0.54, intercept about 2.11), and the fraction of points falling below the fitted line is exactly 0.5, confirming part (c).
+With one point moved 50 units above its true value, the OLS slope is pulled from the true value of 0.5 up to about 1.24 (and the intercept swings from 2 to about $-3$), while the median regression fit stays close to the truth (slope about 0.54, intercept about 2.11), and the fitted line passes through two of the 20 points and leaves nine on each side, in agreement with condition ($*$) of part (c).
 
 :::
 :::
@@ -530,15 +530,15 @@ library(dplyr)
 homes <- read.csv("data/homes2004.csv")
 
 # a) Exploratory plots
-p1 <- ggplot(homes, aes(x = factor(BATHS), y = VALUE)) +
-  geom_boxplot(fill = "steelblue") +
-  coord_cartesian(ylim = c(0, 500000)) +
-  labs(title = "Value by Bathrooms", x = "Baths", y = "Value ($)")
+p1 <- ggplot(homes, aes(x = factor(BATHS), y = VALUE / 1000)) +
+  geom_boxplot() +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(x = "Bathrooms", y = "Value ($1000)")
 
-p2 <- ggplot(homes, aes(x = ZINC2, y = VALUE)) +
-  geom_point(alpha = 0.3) + geom_smooth(method = "lm", color = "red") +
-  coord_cartesian(ylim = c(0, 500000)) +
-  labs(title = "Value vs Income", x = "Household Income", y = "Value ($)")
+p2 <- ggplot(homes, aes(x = ZINC2 / 1000, y = VALUE / 1000)) +
+  geom_point(alpha = 0.05) + geom_smooth(method = "lm", color = "black") +
+  coord_cartesian(xlim = c(0, 300), ylim = c(0, 1000)) +
+  labs(x = "Household income ($1000)", y = "Value ($1000)")
 
 print(p1)
 print(p2)

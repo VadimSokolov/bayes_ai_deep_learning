@@ -6,6 +6,9 @@
 
 # ---- Global Vectors and Matrix Factorization -------------------------------
 
+import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
+
 with open('data/warpeace.txt', 'r') as file:
     Text = file.read()
 sentences = [s.split() for s in Text.split('. ')]
@@ -15,7 +18,8 @@ sentences = [sentence for sentence in sentences if sentence]
 from gensim.models import Word2Vec
 from sklearn.decomposition import PCA
 
-model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, seed=42, workers=1)
+model = Word2Vec(sentences, vector_size=100, window=5, min_count=1,
+                 seed=42, workers=1)
 # PCA of the selected words (data/embedding_words.txt)
 with open('data/embedding_words.txt', 'r') as file:
     words = file.read().splitlines()
@@ -27,21 +31,16 @@ import matplotlib.pyplot as plt
 
 # create a scatter plot of the projection
 fig, ax = plt.subplots(figsize=(5.5, 2.8))
-ax.scatter(result[:, 0], result[:, 1])
+ax.scatter(result[:, 0], result[:, 1], s=15, color='0.3')
 ax.set_xlabel('PC 1')
 ax.set_ylabel('PC 2')
 
+# label offsets in points: right of the point unless that would collide
+offsets = {'society': (-5, 0, 'right'), 'court': (0, 7, 'center'), 'family': (0, -8, 'center')}
 for i, word in enumerate(words):
-    if word == 'society':
-        ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(-5, 0), textcoords='offset points', ha='right', va='center')
-    else:
-        ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(5, 0), textcoords='offset points', ha='left', va='center')
+    dx, dy, ha = offsets.get(word, (5, 0, 'left'))
+    ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(dx, dy), textcoords='offset points', ha=ha, va='center', fontsize=7.5)
 
-# Remove top and right borders
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-
-plt.tight_layout()
 plt.show()
 
 # ---- Attention Mechanisms and Contextual Representations -------------------
@@ -56,10 +55,11 @@ x1 = np.random.uniform(0, 1, 100)
 x2 = np.random.uniform(0, 1, 100)
 y = np.sin(2 * np.pi * x1) + x2*x2+ np.random.normal(0, 0.1, 100)
 
-plt.scatter(x1, x2, c=y, cmap='viridis')
-plt.xlabel('$x_1$')
-plt.ylabel('$x_2$')
-plt.colorbar();
+fig, ax = plt.subplots(figsize=(5.5, 2.2))
+points = ax.scatter(x1, x2, c=y, s=15, cmap='viridis')
+ax.set_xlabel('$x_1$')
+ax.set_ylabel('$x_2$')
+fig.colorbar(points, ax=ax, label='y');
 plt.show()
 
 def gaussian_kernel_smoothing(X1, X2, x1_train, x2_train, y_train, bandwidth=0.1):
@@ -115,7 +115,7 @@ y_train = np.sin(2 * np.pi * x1_train) + x2_train*x2_train + np.random.normal(0,
 y_pred = gaussian_kernel_smoothing(X1, X2, x1_train, x2_train, y_train, bandwidth=0.1)
 
 # Plot comparison between true function and kernel smoothing prediction
-fig, axes = pyplot.subplots(1, 3, figsize=(5.5, 2.0))
+fig, axes = pyplot.subplots(1, 3, figsize=(5.5, 2.0), sharey=True)
 
 # True function (without noise for cleaner visualization)
 y_true = np.sin(2 * np.pi * X1) + X2*X2
@@ -124,34 +124,29 @@ lev = np.linspace(min(y_true.min(), y_pred.min()), max(y_true.max(), y_pred.max(
 # Plot 1: True function
 im1 = axes[0].contourf(X1, X2, y_true, levels=lev, cmap='viridis')
 axes[0].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[0].set_title('True Function')
+axes[0].set_title('True function')
 axes[0].set_xlabel('$x_1$')
 axes[0].set_ylabel('$x_2$')
-pyplot.colorbar(im1, ax=axes[0]);
 
 # Plot 2: Kernel smoothing prediction
 im2 = axes[1].contourf(X1, X2, y_pred, levels=lev, cmap='viridis')
 axes[1].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[1].set_title('Gaussian Kernel Smoothing')
+axes[1].set_title('Estimate')
 axes[1].set_xlabel('$x_1$')
-axes[1].set_ylabel('$x_2$')
-pyplot.colorbar(im2, ax=axes[1]);
+fig.colorbar(im2, ax=axes[:2], ticks=[-0.5, 0, 0.5, 1, 1.5]);
 
 # Plot 3: Difference (error)
 diff = y_true - y_pred
 im3 = axes[2].contourf(X1, X2, diff, levels=20, cmap='cividis')
 axes[2].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[2].set_title('Error (True - Predicted)')
+axes[2].set_title('Error')
 axes[2].set_xlabel('$x_1$')
-axes[2].set_ylabel('$x_2$')
-pyplot.colorbar(im3, ax=axes[2]);
+fig.colorbar(im3, ax=axes[2]);
 
-for ax in fig.axes:
-    ax.tick_params(labelsize=6)
-    ax.title.set_fontsize(7)
-    ax.xaxis.label.set_fontsize(8)
-    ax.yaxis.label.set_fontsize(8)
-pyplot.tight_layout()
+for ax in axes:
+    ax.set_xticks([0, 0.5, 1], ['0', '0.5', '1'])
+for im in (im1, im2, im3):
+    im.set_edgecolor('face')  # no white seams between the bands
 pyplot.show()
 
 # ---- Skip-Gram with Negative Sampling --------------------------------------

@@ -6,7 +6,7 @@ This chapter explores the theoretical foundations of deep learning through the l
 
 Building on ridge functions, we introduce *projection pursuit regression*, which approximates complex input-output relationships using linear combinations of ridge functions. This technique, developed in the 1980s, provides the mathematical foundation for understanding how neural networks decompose high-dimensional problems.
 
-The chapter culminates with the *Kolmogorov Superposition Theorem* (KST), a result showing that any real-valued continuous function on the unit cube can be represented as a sum of compositions of single-variable functions. This theorem provides a theoretical framework for understanding how multivariate functions can be decomposed into simpler, more manageable components, a principle that resembles the architecture of modern neural networks.
+A central result of the chapter is the *Kolmogorov Superposition Theorem* (KST), which shows that any real-valued continuous function on the unit cube can be represented as a sum of compositions of single-variable functions. This theorem provides a theoretical framework for understanding how multivariate functions can be decomposed into simpler, more manageable components, a principle that resembles the architecture of modern neural networks.
 
 Throughout, we examine a central question: can we achieve superior performance through mathematically elegant representations of multivariate functions rather than raw computational power? This tension between theoretical efficiency and practical computation motivates much of the research in deep learning theory.
 
@@ -58,7 +58,7 @@ The theorem has been refined over time, with inner functions becoming Hölder co
 
 The inner functions $\psi_{q,i}$ partition the input space into distinct regions, and the outer function $g$ must be constructed to provide the correct output values across these regions. For each input configuration, the inner functions generate a unique encoding, and $g$ must map this encoding to the appropriate value of $f(x)$. This creates a dictionary-like structure that associates each region with its corresponding output value.
 
-The constructive proof of KST has been refined through several contributions. @sprecher1965structure reduced the theorem to a single outer function with shifted copies of one inner function. The explicit numerical construction of the inner function had a defect, which @koppen2002training corrected. More recently, @actor2018computation and @demb2021note proposed computational improvements to the algorithm. @braun2009kolmogorov further enhanced the understanding by proving the convergence of this construction and characterizing the topological structure induced by the inner functions.
+The constructive proof of KST has been refined through several contributions. @sprecher1965structure reduced the theorem to a single outer function with shifted copies of one inner function. The explicit numerical construction of the inner function had a defect, which @koppen2002training corrected. Later, @actor2018computation and @demb2021note proposed computational improvements to the algorithm. @braun2009kolmogorov further enhanced the understanding by proving the convergence of this construction and characterizing the topological structure induced by the inner functions.
 
 The inner functions $\psi_{q,i}$ cannot in general be made continuously differentiable when $n \geq 2$. They can be chosen Hölder continuous ($\psi_{q,i} \in \text{Hölder}_\alpha([0,1])$), meaning that they satisfy the inequality $|\psi(x) - \psi(y)| \le C|x-y|^\alpha$, with Lipschitz continuity ($\alpha = 1$) the smoothest case.
 
@@ -78,11 +78,11 @@ $$
 U(x_1 , \ldots , x_d ) = \sum_{j=1}^d g_j (x_j ) 
 $$
 
-Additive structure of this kind enables fast, scalable algorithms that avoid backpropagation for any generalized additive model (GAM) through *projection descent with Kaczmarz schemes*, iterative methods originally developed for solving systems of linear equations that can be adapted for training these networks [@kaczmarz1937angenaherte].
+Additive structure of this kind enables fast, scalable algorithms that avoid backpropagation for any generalized additive model (GAM) through *projection descent with Kaczmarz schemes*, iterative methods originally developed for solving systems of linear equations [@kaczmarz1937angenaherte] that can be adapted for training these networks.
 
-## Kolmogorov Generalized Additive Models (K-GAM)
+## Kolmogorov Generalized Additive Models
 
-Rather than using learnable functions on the network edges, we directly use the KST representation [@polson2017deep]. This 2-layer network with non-differentiable inner function has architecture:
+Rather than using learnable functions on the network edges, the Kolmogorov generalized additive model (K-GAM) directly uses the KST representation [@polson2025kolmogorov]. This 2-layer network with non-differentiable inner function has architecture:
 
 $$
 f(x_1,\ldots,x_d) = \sum_{q=0}^{2d} g_q(z_q)
@@ -129,10 +129,10 @@ This leads to the following architecture. Any continuous function on $[0,1]^n$ c
 
 \begin{align*}
 y &= \sum_{k=1}^{2n+1} g(z_k)\\
-z_k &= \sum_{j=1}^n \lambda_j\psi(x_j + a k) + k
+z_k &= \sum_{j=1}^n \lambda_j\psi(x_j + a k) + 2k
 \end{align*}
 
-where $\psi$ is a single activation function common to all nodes, and $g$ is a single outer function.
+where $\psi$ is a single activation function common to all nodes, and $g$ is a single outer function. The shift $2k$ puts the features on disjoint intervals, so that one $g$ can act differently on each of them.
 
 One approach replaces each $g_q$ with a single ReLU network $g$:
 
@@ -146,7 +146,7 @@ where $M$ is the number of neurons.
 
 The partitioning of the input space by a deep learner is similar to that performed by decision trees and partition-based models such as CART, MARS, and random forests. However, trees are more local in the regions that they use to construct their estimators. Each neuron in a deep learning model corresponds to a manifold that divides the input space. In the case of the ReLU activation function $f(x) = \max(0,x)$, the manifold is simply a hyperplane. The neuron activates when the new observation is on the "right" side of this hyperplane, with the activation magnitude proportional to the distance from the boundary. For example, in two dimensions, three neurons with ReLU activation functions can divide the space into at most seven regions, as shown in @fig-hyper-planes.
 
-![Space partition by three ReLU neurons in 2D.](fig/hyperplane.svg){#fig-hyper-planes}
+![Space partition by three ReLU neurons in 2D. The three lines $w_i^\top x + b_i = 0$ bound the seven numbered regions; the coordinate axes are not boundaries.](fig/hyperplane.svg){#fig-hyper-planes}
 
 The key difference between tree-based architectures and neural network-based models lies in how hyperplanes are combined. @fig-tree-dl-comp compares space decomposition by hyperplanes in tree-based versus neural network architectures. We compare a two-layer neural network (bottom row) with a tree model trained via the CART algorithm (top row). The network architecture used is:
 
@@ -161,19 +161,19 @@ $$
 The weight matrices for simple data are $W^{(1)}, W^{(2)} \in \mathbb{R}^{2 \times 2}$; for circle data $W^{(1)} \in \mathbb{R}^{2 \times 2}$ and $W^{(2)} \in \mathbb{R}^{3 \times 2}$; and for spiral data we have $W^{(1)} \in \mathbb{R}^{2 \times 2}$ and $W^{(2)} \in \mathbb{R}^{4 \times 2}$. An advantage of deep architectures is that the number of linear regions of a ReLU network can grow exponentially with the number of layers [@montufar2014number].
 
 ::: {#fig-tree-dl-comp layout-ncol=3}
-![](fig/simple_data_tree.svg)
+![](fig/diagrams/19-theorydl-simple-tree.png)
 
-![](fig/circle_data_tree.svg)
+![](fig/diagrams/19-theorydl-circle-tree.png)
 
-![](fig/spiral_data_tree.svg)
+![](fig/diagrams/19-theorydl-spiral-tree.png)
 
-![](fig/simple_data_dl.png)
+![](fig/diagrams/19-theorydl-simple-network.png)
 
-![](fig/circle_data_dl.png)
+![](fig/diagrams/19-theorydl-circle-network.png)
 
-![](fig/spiral_data_dl.png)
+![](fig/diagrams/19-theorydl-spiral-network.png)
 
-Space partition by tree architectures (top row) and deep learning architectures (bottom row) for three different datasets.
+Space partition by tree architectures (top row) and deep learning architectures (bottom row) for three datasets: simple (left), circle (middle) and spiral (right). Open and filled circles mark the two classes, and in the bottom row grey marks the region assigned to the class of the open circles. The two spiral panels show different samples, and one open circle of the simple data lies outside the lower panel.
 :::
 
 ### Connection to Bayesian Model Averaging
@@ -216,7 +216,7 @@ $$
 
 Alternatively, replacing the squared 2-norm with inner products gives the unnormalized form: $K(x,x') = \exp\left(\frac{\|x\|^2 + \|x'\|^2}{2\sigma^2}\right)\exp\left(-\frac{\|x - x'\|^2}{2\sigma^2}\right)$, which equals $\exp(x^\top x'/\sigma^2)$ for all inputs. When inputs lie on a sphere, the Gaussian kernel itself is a function of $x^\top x'$.
 
-Kernel methods are supported by numerous generalization bounds which often take the form of inequalities that describe the performance limits of kernel-based estimators. A particularly important example is the $k$-nearest neighbors ($k$-NN) estimator, which can be expressed in a kernel framework as:
+Kernel methods are supported by numerous generalization bounds which often take the form of inequalities that describe the performance limits of kernel-based estimators. A particularly important example is the $k$-nearest neighbors ($k$-NN) estimator, which can be expressed in a kernel framework with $K(x_i,x) = 1$ when $x_i$ is one of the $k$ nearest neighbors of $x$ and $0$ otherwise:
 
 $$
 \hat{f} ( x) =  \sum_{i=1}^N w_i y_i        \; \text{where}\; w_i := K( x_i , x ) /  \sum_{i=1}^N K( x_i ,x )   
@@ -246,7 +246,7 @@ Instead of using a traditional similarity measure like the 2-norm or inner produ
 
 Transformers have become the dominant architecture for natural language processing, from machine translation to language modeling and text generation. Originally designed to handle sequential data, the transformer architecture has since been extended to computer vision (Vision Transformers), protein structure prediction (AlphaFold), and speech recognition. Its success stems from the self-attention mechanism, which captures long-range dependencies.
 
-The idea to use kernel smoothing for sequence to sequence was called "attention", or cross-attention, by @bahdanau2014neural. When the queries, keys and values all come from the same sequence, it is called self-attention. When a sequence is mapped to a matrix $M$, it is the self-attention embedding of @lin2017structured. The concept of self-attention and attention for natural language processing was further developed by @vaswani2017attention, who developed a smoothing method that they called the transformer.
+The idea to use kernel smoothing for sequence to sequence was called "attention" by @bahdanau2014neural; today it is also called cross-attention. When the queries, keys and values all come from the same sequence, it is called self-attention. When a sequence is mapped to a matrix $M$, it is the self-attention embedding of @lin2017structured. The concept of self-attention and attention for natural language processing was further developed by @vaswani2017attention, who developed a smoothing method that they called the transformer.
 
 The transformer architecture revolves around a series of mathematical concepts and operations:
 
@@ -327,18 +327,27 @@ where $\theta$ represents the parameters of the output layer.
 
 ## Double Descent {#sec-double-descent}
 
-Double descent is a phenomenon of over-parameterized statistical models. In this section, we present a view of double descent from a Bayesian perspective. Over-parameterized models such as deep neural networks have an interesting re-descending property in their risk characteristics. This is a recent phenomenon in machine learning and has been the subject of many studies. As the complexity of the model increases, there is a U-shaped region corresponding to the traditional bias-variance trade-off, but then as the number of parameters equals the number of observations and the model becomes one of interpolation, the risk can become infinite and then, in the over-parameterized region, it re-descends, the double descent effect. We show that this has a natural Bayesian interpretation. Moreover, we show that it is not in conflict with the traditional Occam's razor that Bayesian models possess, in that they tend to prefer simpler models when possible. 
+Double descent is a phenomenon of over-parameterized statistical models. In this section, we present double descent and comment on it from a Bayesian perspective. Over-parameterized models such as deep neural networks have an interesting re-descending property in their risk characteristics. It has been the subject of many studies since the late 2010s. As the complexity of the model increases, there is a U-shaped region corresponding to the traditional bias-variance trade-off, but then as the number of parameters equals the number of observations and the model becomes one of interpolation, the risk can become infinite and then, in the over-parameterized region, it re-descends, the double descent effect. It also has a Bayesian interpretation, and it need not be in conflict with the traditional Occam's razor that Bayesian models possess, in that they tend to prefer simpler models when possible. 
 
-Empirically, the double descent effect has been observed for high-dimensional neural network regression models and the good performance of these models on tasks such as large language models, image processing, and generative AI methods [@nareklishvili2023generative].
+Empirically, the double descent effect has been observed for high-dimensional neural network regression models, and these models perform well on tasks such as language modeling, image processing, and generative AI [@nareklishvili2023generative].
 The double descent effect extends the classical bias-variance trade-off curve that shrinkage estimators possess. The phenomenon was documented for random Fourier features, neural networks and decision trees [@belkin2019reconciling], where the test error can decrease as the number of parameters increases. @bach2024highdimensional analyzes linear regression with random projections. 
 
-Interpolators, estimators that achieve zero training error, were then shown to have attractive properties due to the double descent effect [@hastie2022surprises]. Our goal is to show that Bayesian estimators can also possess a double descent phenomenon. Interpolators such as ReLU neural networks [@polson2017deep] have increased in popularity with many applications such as traffic flow modeling [@polson2017deepa] and high-frequency trading [@dixon2019deep], among many others.
+Interpolators, estimators that achieve zero training error, were then shown to have attractive properties due to the double descent effect [@hastie2022surprises]. Bayesian estimators can also possess a double descent phenomenon. Interpolators such as ReLU neural networks [@polson2017deep] have increased in popularity with many applications such as traffic flow modeling [@polson2017deepa] and high-frequency trading [@dixon2019deep], among many others.
 
-Occam's razor, the favoring of simpler models over complex ones, is a natural feature of Bayesian methods that are based on the weight of evidence (a.k.a. the marginal likelihood of the data). To do this, they penalize models with higher complexity via a correction term as in the Bayesian Information Criterion (BIC). This seems inconsistent with the double descent phenomenon. We show that this is not the case, as even though Bayesian methods shift the posterior towards lower-complexity models, highly parameterized Bayesian models can also have good risk properties due to the conditional prior of parameters given the model.
+Occam's razor, the favoring of simpler models over complex ones, is a natural feature of Bayesian methods that are based on the weight of evidence (a.k.a. the marginal likelihood of the data). To do this, they penalize models with higher complexity via a correction term as in the Bayesian Information Criterion (BIC). This seems inconsistent with the double descent phenomenon. This is not necessarily the case, as even though Bayesian methods shift the posterior towards lower-complexity models, highly parameterized Bayesian models can also have good risk properties due to the conditional prior of parameters given the model.
 
 Double descent has been studied from a frequentist point of view in @belkin2019reconciling, @bach2024highdimensional. The phenomenon of double descent is illustrated in @fig-double-descent. The first part of the curve represents the classical U-shaped bias-variance trade-off. The second part demonstrates the double descent phenomenon, where the test error of the estimator can decrease as the model becomes over-parameterized beyond the interpolation threshold. It has also been observed in deep neural networks [@nakkiran2021deep].
 
-![Stylized double descent curve: loss against the number of parameters, with the parametric, semi-parametric and non-parametric models marked as points on the same curve.](fig/double-descent-stylized-dots.png){#fig-double-descent width=60%}
+```{r}
+#| label: fig-double-descent
+#| fig-cap: "Stylized double descent curve: loss against the number of parameters, with the parametric, semi-parametric and non-parametric models marked as points on the same curve."
+#| fig-height: 2.2
+p <- seq(0, 40, 0.1)
+r <- ifelse(p < 20, (p - 10)^2, 100 * exp(-(p - 20) / 4))
+plot(p, r, type = "l", lwd = 1.5, xlab = "Number of parameters", ylab = "Loss")
+points(c(10, 20.5, 33.3), c(0, 88, 3.6), pch = 16)
+text(c(6.8, 21.2, 30), c(40, 88, 22), c("Parametric model", "Semi-parametric model", "Non-parametric model"), cex = 0.7, adj = c(0, 0.5))
+```
 
 ::: {#exm-double-descent}
 ## Double Descent Demonstration Using Polynomial Regression
@@ -358,7 +367,7 @@ We fit polynomial models of varying degrees $d = 1, 2, \ldots, 50$ using Legendr
 
 - *Degree 20 (Just Past the Interpolation Threshold)*: At this degree, the model has approximately as many parameters as training observations (a degree-20 Legendre fit has 21 coefficients for the 20 data points), enabling perfect interpolation of the training data. However, the resulting fit exhibits wild oscillations between data points, leading to poor generalization performance.
 
-- *Degree 50 (Over-parameterized)*: Surprisingly, despite having far more parameters than observations, this highly over-parameterized model achieves better test performance than the interpolating model, demonstrating the double descent effect.
+- *Degree 50 (Over-parameterized)*: Surprisingly, despite having far more parameters than observations, this highly over-parameterized model, which also interpolates the training data, achieves better test performance than the degree 20 model, demonstrating the double descent effect.
 
 ```{python global-setup}
 #| echo: false
@@ -366,6 +375,7 @@ import numpy as np
 import numpy.random as rand
 import numpy.linalg as la
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 
 # Set random seed for reproducibility
 np.random.seed(42)
@@ -409,23 +419,22 @@ def poly(pts, beta, d):
 def run(d, ax):
     """Compute the regressor for degree d, and plot the solution."""
     betaHat, mseos, mseois = fit(d)
-    ax.plot(xdense, ygt, label='ground-truth')
-    ax.scatter(x, y, c='r', label='samples')
-    ax.plot(xdense, poly(xdense, betaHat, d), label='model')
+    ax.plot(xdense, ygt, color='0.55', ls='--', lw=1.2, label='truth')
+    ax.scatter(x, y, s=14, facecolors='none', edgecolors='black', linewidths=0.7, label='samples', zorder=3)
+    ax.plot(xdense, poly(xdense, betaHat, d), color='black', ls='-', lw=1.2, label='model')
     ax.set_ylim(-2, 2)
-    ax.axis('off')
-    ax.legend()
-    ax.set_title('d=%d, MSE: Test=%.2f, Train=%.2f' % (d, mseos, mseois))
+    ax.set_xticks([-1, 0, 1])
+    ax.set_yticks([-2, 0, 2])
+    ax.set_title('degree %d: test %.2f, training %.2f' % (d, mseos, mseois), fontsize=8)
 ```
 
 
 ```{python}
 #| label: fig-double-descent-grid
-#| fig-cap: "Double Descent Phenomenon: Polynomial Regression with Different Degrees."
+#| fig-cap: "Minimum-norm Legendre fits (solid) of degree 1, 5, 20 and 50 to 20 noisy observations (circles) of $\\sin(5x)$ (dashed), with test and training MSE. The degree 20 curve leaves the panel."
 
 # Create 2x2 subplot grid
 fig, axes = plt.subplots(2, 2, figsize=(5.5, 4.6))
-fig.suptitle('Double Descent Phenomenon: Polynomial Regression', fontsize=10)
 
 # Plot each degree in its respective subplot
 run(1, axes[0, 0])   # Top left
@@ -433,18 +442,15 @@ run(5, axes[0, 1])   # Top right
 run(20, axes[1, 0])  # Bottom left
 run(50, axes[1, 1])  # Bottom right
 
-for ax in axes.flat:
-    ax.legend(fontsize=6)
-    ax.title.set_fontsize(8)
-
-plt.tight_layout()
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, loc='outside lower center', ncol=3)
 plt.show()
 ```
 
 We will plot the test error (solid line) and the training error (dashed line) for different polynomial degrees from 1 to 50.
 ```{python}
 #| label: fig-mse-curve
-#| fig-cap: "Training and test MSE against polynomial degree."
+#| fig-cap: "Test MSE (solid, left axis) and training MSE (dashed, right axis) against polynomial degree, $n = 20$. The dotted line marks degree 19, where the fit has as many coefficients as observations."
 
 # Generate MSE data for different polynomial degrees
 nd = 51
@@ -457,27 +463,20 @@ for d in range(1, nd):
     mse2[d] = mseois
 fig, ax1 = plt.subplots()
 ax1.set_xlabel('Polynomial Degree')
-ax1.set_ylabel('log10(Test MSE)', color='blue')
-ln1 = ax1.plot(range(1, nd), np.log10(mse1[1:]), color='blue', label='out-of-sample')
-ax1.tick_params(axis='y', labelcolor='blue')
+ax1.set_ylabel('log10(Test MSE)')
+ln1 = ax1.plot(range(1, nd), np.log10(mse1[1:]), color='black', ls='-', label='test (left axis)')
+ax1.axvline(19, color='0.5', ls=':', lw=0.8)
 
 ax2 = ax1.twinx()
-ax2.set_ylabel('log10(Train MSE)', color='red')
-ln2 = ax2.plot(range(1, nd), np.log10(mse2[1:]), color='red', linestyle='--', label='in-sample')
-ax2.tick_params(axis='y', labelcolor='red')
+ax2.set_ylabel('log10(Train MSE)', labelpad=9)
+ln2 = ax2.plot(range(1, nd), np.log10(mse2[1:]), color='0.35', linestyle='--', label='training (right axis)')
 
 # Combined legend with no box
 lns = ln1 + ln2
 labs = [l.get_label() for l in lns]
 ax1.legend(lns, labs, loc='upper right', frameon=False)
 
-# Remove the box (spines)
-ax1.spines['top'].set_visible(False)
-ax2.spines['top'].set_visible(False)
-ax1.spines['right'].set_visible(False)
-ax2.spines['left'].set_visible(False)
-
-plt.tight_layout()
+ax2.spines['right'].set_visible(True)
 ```
 
 The key insight from @fig-mse-curve is the characteristic double descent shape in the test error (solid line). The curve exhibits three distinct phases:
@@ -492,12 +491,10 @@ The key insight from @fig-mse-curve is the characteristic double descent shape i
 This behavior challenges the conventional wisdom that more parameters necessarily lead to worse generalization. The double descent phenomenon arises from the implicit regularization effects of minimum-norm solutions in over-parameterized settings. When $d + 1 \geq n$, the pseudoinverse solution corresponds to the minimum $\ell_2$-norm coefficients among all possible interpolating solutions. Past the threshold, this implicit bias toward small-norm functions can lead to surprisingly good generalization properties.
 
 
-While this example uses polynomial regression for clarity, the double descent phenomenon has been observed across a wide range of modern machine learning models, including deep neural networks, random forests, and kernel methods. Here the over-parameterized fit comes close to the classical optimum but does not beat it (test MSE 0.064 at degree 50, 0.050 at degree 5).
+While this example uses polynomial regression for clarity, the double descent phenomenon has been observed across a wide range of modern machine learning models, including deep neural networks, random forests, and kernel methods. Here the over-parameterized fit comes close to the classical optimum but does not beat it (test MSE 0.064 at degree 50, against 0.040 at degree 7, the lowest value, and 0.050 at degree 5).
 :::
 
-## Application
-
-### Simulated Data
+## K-GAM Architecture for Simulated Data
 
 We describe the K-GAM architecture on a simulated dataset with known structure and relationships. The dataset contains 100 observations generated from the following function:
 
@@ -506,15 +503,15 @@ We describe the K-GAM architecture on a simulated dataset with known structure a
          &\mu(x) = 10\sin(\pi x_1 x_2) + 20(x_3-0.5)^2 + 10x_4 + 5x_5.
 \end{align*}
 
-The goal is to predict the function $\mu(x)$ based on the input $x$. The dataset is often used as a benchmark dataset for regression algorithms due to its diverse mix of relationships (linear, quadratic, nonlinear, Gaussian random noise) between the input features and the target function.
+The goal is to predict the function $\mu(x)$ based on the input $x$. The function is Friedman's test function [@friedman1991multivariate], usually with inputs uniform on $[0,1]$. The dataset is often used as a benchmark dataset for regression algorithms due to its diverse mix of relationships (linear, quadratic, nonlinear, Gaussian random noise) between the input features and the target function.
 
-We use the Köppen function to transform the five-dimensional input into a set of 11 features ($2d+1$). We then learn the outer function $g$ using a ReLU network. There are two approaches to learning the outer function. The first approach uses different $g$ functions for each feature, following the original KST formulation. This allows each function to specialize in capturing specific patterns, but might be more difficult to train and has more parameters. The second approach uses a single $g$ function for all features, as proposed by @lorentz197613th, providing a more unified and parameter-efficient representation.
+We use the Köppen function to transform the five-dimensional input into a set of 11 features ($2d+1$). We then learn the outer function $g$ using a ReLU network. There are two approaches to learning the outer function. The first approach uses different $g$ functions for each feature, following the original KST formulation. This allows each function to specialize in capturing specific patterns, but might be more difficult to train and, at equal width, has more parameters. The second approach uses a single $g$ function for all features, as proposed by @lorentz197613th, providing a more unified and parameter-efficient representation.
 
 The first model with multiple $g_i$ functions has dimensions: $W^0_i \in \mathbb{R}^{16\times 1}$ and $W^j_i \in \mathbb{R}^{16\times 16}$ for $j=1,\ldots,18$.
 
-The second architecture using single function $g$ for all features maintains similar structure but increases inner layer width from 16 to 200. This increased capacity allows single functions to learn complex patterns, compensating for the constraint versus multiple specialized functions.
+The second architecture using single function $g$ for all features maintains similar structure but increases inner layer width from 16 to 200, so in this example it has more parameters than the eleven functions together. This increased capacity allows single functions to learn complex patterns, compensating for the constraint versus multiple specialized functions.
 
-### Training Rates
+## Training Rates
 
 Consider nonparametric regression $y_i= f (x_i) + \epsilon_i$ where $x_i = ( x_{1i} , \ldots , x_{di} )$. We estimate $f( x_1 , \ldots , x_d )$ for $x  = ( x_1 , \ldots , x_d ) \in [0,1]^d$. From a classical risk perspective:
 
@@ -523,7 +520,7 @@ R ( f , \hat{f}_N ) = \E[X,Y]{ \lVert  f - \hat{f}_N \rVert^2 },
 $$
 where $\lVert \cdot \rVert$ denotes $L^2(P_X)$-norm.
 
-Under standard assumptions, optimal minimax rate $\inf_{\hat{f}} \sup_f R( f , \hat{f}_N ) \asymp N^{- 2 \beta /( 2 \beta + d )}$ for $\beta$-Hölder smooth functions $f$ (defined below). This rate depends on dimension $d$, problematic in high dimensions. Restricting function classes yields better rates independent of $d$, avoiding the curse of dimensionality. Common approaches include linear superpositions (ridge functions) and projection pursuit models.
+Under standard assumptions, the optimal minimax rate is $\inf_{\hat{f}_N} \sup_f R( f , \hat{f}_N ) \asymp N^{- 2 \beta /( 2 \beta + d )}$ for $\beta$-Hölder smooth functions $f$ (defined below). This rate depends on the dimension $d$, which is problematic in high dimensions. Restricting function classes yields better rates independent of $d$, avoiding the curse of dimensionality. Common approaches include linear superpositions (ridge functions) and projection pursuit models.
 
 ::: {#res-posterior-concentration .callout-note}
 
@@ -559,7 +556,7 @@ $$
 
 where $g_2(z) = h(z)$, $g_0 ( x_1 , \ldots , x_d ) = ( f_{01}(x_1) , \ldots , f_{0d} (x_d) )$ and $g_1 ( y_1 , \ldots , y_d ) = \sum_{i=1}^d y_i$. In this case, $d_0 = d_2 = 1$, the sum $g_1$ is infinitely smooth ($\beta_1 = \infty$), and assuming $h$ and the $f_{0,p}$ are Lipschitz, we get a rate of $O(N^{-2/3})$ up to log factors, which is independent of $d$.
 
-@schmidt-hieber2021kolmogorov uses the superposition theorem to study approximation by deep ReLU networks. For $3$-times differentiable functions (e.g., cubic B-splines), @coppejans2004kolmogorovs finds a rate of $O( N^{-6/7} )$. @igelnik2003kolmogorovs finds an approximation rate $O( N^{-1} )$ in the network size $N$ for Kolmogorov Spline Networks.
+@schmidt-hieber2021kolmogorov uses the superposition theorem to study approximation by deep ReLU networks. For $3$-times differentiable functions, @coppejans2004kolmogorovs finds a rate of $O( N^{-6/7} )$. @igelnik2003kolmogorovs finds an approximation rate $O( N^{-1} )$ in the network size $N$ for Kolmogorov Spline Networks.
 
 The expected risk of a fitted function $\hat f$ is typically bounded, uniformly over the class of functions considered, by its empirical risk plus a term of order $1/\sqrt{N}$ that grows with the norm of $\hat f$:
 

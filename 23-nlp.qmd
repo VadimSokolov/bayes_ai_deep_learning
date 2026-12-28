@@ -2,11 +2,11 @@
 
 # Natural Language Processing {#sec-nlp}
 
-CNNs (@sec-cnn) exploited the spatial structure of images; language presents a different kind of structure. Words are discrete symbols; their meaning depends on context, and sentences have variable length. These properties demand a new set of architectural ideas: embeddings, attention, and the Transformer, developed in this chapter.
+Convolutional networks (@sec-nn) exploit the spatial structure of images; language presents a different kind of structure. Words are discrete symbols; their meaning depends on context, and sentences have variable length. These properties demand a new set of architectural ideas: embeddings, attention, and the Transformer, developed in this chapter.
 
-The ability to understand and generate human language has long been considered a hallmark of intelligence. When Alan Turing proposed his famous test in 1950 [@turing1950computing], he chose natural conversation as the ultimate benchmark for machine intelligence. Yet for decades, this goal remained frustratingly elusive. Early attempts at machine translation in the 1950s, which simply replaced words using bilingual dictionaries, produced nonsensical results that highlighted the complexity of human language. The phrase "The spirit is willing, but the flesh is weak" allegedly translated to Russian and back as "The vodka is good, but the meat is rotten": a cautionary tale about the subtleties of meaning that transcend mere word substitution.
+The ability to understand and generate human language has long been considered a hallmark of intelligence. When Alan Turing proposed his famous test in 1950 [@turing1950computing], he chose natural conversation as the ultimate benchmark for machine intelligence. Yet for decades, this goal remained frustratingly elusive. Early attempts at machine translation in the 1950s, which relied on bilingual dictionaries and a few hand-written rules, often produced poor results that highlighted the complexity of human language. The phrase "The spirit is willing, but the flesh is weak" allegedly translated to Russian and back as "The vodka is good, but the meat is rotten": a cautionary tale about the subtleties of meaning that transcend mere word substitution.
 
-This chapter traces the path from those early failures to today's language models that can engage in nuanced dialogue, translate between languages with near-human accuracy, and even generate creative text. At the heart of this transformation lies a fundamental shift in how we represent language computationally: from discrete symbols manipulated by hand-crafted rules to continuous vector spaces learned from vast corpora of text.
+This chapter traces the path from those early failures to language models that can engage in nuanced dialogue, translate between languages with near-human accuracy, and even generate creative text. At the heart of this transformation lies a fundamental shift in how we represent language computationally: from discrete symbols manipulated by hand-crafted rules to continuous vector spaces learned from vast corpora of text.
 
 The chapter develops the mathematical foundations of natural language understanding: *word embeddings*, *attention mechanisms*, and the *Transformer* architecture that powers modern language models like BERT and GPT.
 
@@ -151,6 +151,9 @@ This formulation reveals GloVe as a weighted matrix factorization problem. The i
 
 ```{python}
 #| echo: false
+import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
+
 with open('data/warpeace.txt', 'r') as file:
     Text = file.read()
 sentences = [s.split() for s in Text.split('. ')]
@@ -163,7 +166,8 @@ sentences = [sentence for sentence in sentences if sentence]
 from gensim.models import Word2Vec
 from sklearn.decomposition import PCA
 
-model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, seed=42, workers=1)
+model = Word2Vec(sentences, vector_size=100, window=5, min_count=1,
+                 seed=42, workers=1)
 # PCA of the selected words (data/embedding_words.txt)
 with open('data/embedding_words.txt', 'r') as file:
     words = file.read().splitlines()
@@ -172,27 +176,22 @@ pca = PCA(n_components=2)
 result = pca.fit_transform(X)
 ```
 ```{python}
-#| fig-cap: "Word2Vec for War and Peace."
+#| fig-cap: "First two principal components of 14 Word2Vec vectors trained on War and Peace."
 #| fig-width: 5.5
 import matplotlib.pyplot as plt
 
 # create a scatter plot of the projection
 fig, ax = plt.subplots(figsize=(5.5, 2.8))
-ax.scatter(result[:, 0], result[:, 1])
+ax.scatter(result[:, 0], result[:, 1], s=15, color='0.3')
 ax.set_xlabel('PC 1')
 ax.set_ylabel('PC 2')
 
+# label offsets in points: right of the point unless that would collide
+offsets = {'society': (-5, 0, 'right'), 'court': (0, 7, 'center'), 'family': (0, -8, 'center')}
 for i, word in enumerate(words):
-    if word == 'society':
-        ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(-5, 0), textcoords='offset points', ha='right', va='center')
-    else:
-        ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(5, 0), textcoords='offset points', ha='left', va='center')
+    dx, dy, ha = offsets.get(word, (5, 0, 'left'))
+    ax.annotate(word, xy=(result[i, 0], result[i, 1]), xytext=(dx, dy), textcoords='offset points', ha=ha, va='center', fontsize=7.5)
 
-# Remove top and right borders
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-
-plt.tight_layout()
 plt.show()
 ```
 
@@ -214,7 +213,7 @@ The figure and the table come from the same fixed-seed run. For scale, the cosin
 
 A fundamental limitation of word-level embeddings is their inability to handle out-of-vocabulary words or capture morphological relationships. The word "unhappiness" shares obvious morphological connections with "happy," "unhappy," and "happiness," but Word2Vec treats these as completely independent tokens.
 
-FastText [@bojanowski2017enriching] addresses this limitation by representing words as bags of character n-grams. For the word "where" with n-grams of length 3 to 6, we extract: "\<wh", "whe", "her", "ere", "re\>", and longer n-grams up to the full word. The word embedding is then the sum of its n-gram embeddings:
+FastText [@bojanowski2017enriching] addresses this limitation by representing words as bags of character n-grams. For the word "where" with n-grams of length 3 to 6, we extract: "\<wh", "whe", "her", "ere", "re\>", longer n-grams up to length 6, and the full word "\<where\>" as a unit of its own. The word embedding is then the sum of its n-gram embeddings:
 
 $$\mathbf{v}_{\text{where}} = \sum_{g \in \mathcal{G}_{\text{where}}} \mathbf{z}_g$$
 
@@ -224,7 +223,7 @@ An even more flexible approach is Byte Pair Encoding (BPE) [@sennrich2016neural]
 
 Vocabulary size is a model-dependent trade-off. A smaller vocabulary usually lengthens sequences, increasing attention work, while a larger one requires more embedding and output parameters. The balance also depends on which languages and domains supplied the tokenizer training data.
 
-Consider how "The Verbasizer helped Bowie create unexpected word combinations" might be tokenized: ["The", " Ver", "bas", "izer", " helped", " Bow", "ie", " create", " unexpected", " word", " combinations"]. This fragmentation handles rare words and proper names by breaking them into common subcomponents.
+Consider how "The Verbasizer helped Bowie create unexpected word combinations" might be tokenized: ["The", “ Ver”, "bas", "izer", “ helped”, “ Bow”, "ie", “ create”, “ unexpected”, “ word”, “ combinations”]. This fragmentation handles rare words and proper names by breaking them into common subcomponents.
 
 This tokenization process explains some behavioral patterns in modern language models. Names from fictional universes, specialized terminology, and code snippets can be tokenized in ways that fragment their semantic meaning, potentially affecting model performance.
 
@@ -249,12 +248,12 @@ $$
 ![](fig/mermaid/23-nlp-keyvalue.png){width=55% fig-align="center" fig-alt="The query q and each key k produce a weight alpha(q, k) for the matching value v, and the output is the sum of the weighted values."}
 
 ::: {#ex-kernel-smoothing}
-*Kernel smoothing as attention.* In Nadaraya-Watson regression [@nadaraya1964estimating; @watson1964smooth], similarity kernels determine how much weight to give each observation. Suppose $y_1,\ldots,y_n$ are observed at spatial locations $x^{(i)}\in\mathbb{R}^2$. We want to predict at an unobserved location $q$.
+*Kernel smoothing as attention.* In Nadaraya-Watson regression [@nadaraya1964estimating; @watson1964smooth], similarity kernels determine how much weight to give each observation. Suppose $y_1,\ldots,y_n$ are observed at spatial locations $x^{(i)}\in\mathbb{R}^2$ (@fig-kernel-smoothing). We want to predict at an unobserved location $q$.
 
 ```{python}
 #| label: fig-kernel-smoothing
 #| fig-height: 2
-#| fig-cap: "Simulated data for kernel smoothing."
+#| fig-cap: "Simulated data for kernel smoothing: 100 locations, each shaded by its response $y$."
 #| echo: false
 import numpy as np
 import matplotlib.pyplot as plt
@@ -265,10 +264,11 @@ x1 = np.random.uniform(0, 1, 100)
 x2 = np.random.uniform(0, 1, 100)
 y = np.sin(2 * np.pi * x1) + x2*x2+ np.random.normal(0, 0.1, 100)
 
-plt.scatter(x1, x2, c=y, cmap='viridis')
-plt.xlabel('$x_1$')
-plt.ylabel('$x_2$')
-plt.colorbar();
+fig, ax = plt.subplots(figsize=(5.5, 2.2))
+points = ax.scatter(x1, x2, c=y, s=15, cmap='viridis')
+ax.set_xlabel('$x_1$')
+ax.set_ylabel('$x_2$')
+fig.colorbar(points, ax=ax, label='y');
 plt.show()
 ```
 
@@ -332,7 +332,7 @@ def gaussian_kernel_smoothing(X1, X2, x1_train, x2_train, y_train, bandwidth=0.1
 
 ```{python}
 #| label: fig-kernel-smoothing-fit
-#| fig-cap: "Kernel Smoothing using Gaussian Kernel."
+#| fig-cap: "Gaussian kernel smoothing with $h=0.1$: true function, estimate, and error (true minus predicted). Points are the 100 observations."
 import numpy as np
 import matplotlib.pyplot as pyplot
 
@@ -353,7 +353,7 @@ y_train = np.sin(2 * np.pi * x1_train) + x2_train*x2_train + np.random.normal(0,
 y_pred = gaussian_kernel_smoothing(X1, X2, x1_train, x2_train, y_train, bandwidth=0.1)
 
 # Plot comparison between true function and kernel smoothing prediction
-fig, axes = pyplot.subplots(1, 3, figsize=(5.5, 2.0))
+fig, axes = pyplot.subplots(1, 3, figsize=(5.5, 2.0), sharey=True)
 
 # True function (without noise for cleaner visualization)
 y_true = np.sin(2 * np.pi * X1) + X2*X2
@@ -362,38 +362,33 @@ lev = np.linspace(min(y_true.min(), y_pred.min()), max(y_true.max(), y_pred.max(
 # Plot 1: True function
 im1 = axes[0].contourf(X1, X2, y_true, levels=lev, cmap='viridis')
 axes[0].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[0].set_title('True Function')
+axes[0].set_title('True function')
 axes[0].set_xlabel('$x_1$')
 axes[0].set_ylabel('$x_2$')
-pyplot.colorbar(im1, ax=axes[0]);
 
 # Plot 2: Kernel smoothing prediction
 im2 = axes[1].contourf(X1, X2, y_pred, levels=lev, cmap='viridis')
 axes[1].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[1].set_title('Gaussian Kernel Smoothing')
+axes[1].set_title('Estimate')
 axes[1].set_xlabel('$x_1$')
-axes[1].set_ylabel('$x_2$')
-pyplot.colorbar(im2, ax=axes[1]);
+fig.colorbar(im2, ax=axes[:2], ticks=[-0.5, 0, 0.5, 1, 1.5]);
 
 # Plot 3: Difference (error)
 diff = y_true - y_pred
 im3 = axes[2].contourf(X1, X2, diff, levels=20, cmap='cividis')
 axes[2].scatter(x1_train, x2_train, c='white', edgecolors='black', marker='o', s=6, linewidths=0.5)
-axes[2].set_title('Error (True - Predicted)')
+axes[2].set_title('Error')
 axes[2].set_xlabel('$x_1$')
-axes[2].set_ylabel('$x_2$')
-pyplot.colorbar(im3, ax=axes[2]);
+fig.colorbar(im3, ax=axes[2]);
 
-for ax in fig.axes:
-    ax.tick_params(labelsize=6)
-    ax.title.set_fontsize(7)
-    ax.xaxis.label.set_fontsize(8)
-    ax.yaxis.label.set_fontsize(8)
-pyplot.tight_layout()
+for ax in axes:
+    ax.set_xticks([0, 0.5, 1], ['0', '0.5', '1'])
+for im in (im1, im2, im3):
+    im.set_edgecolor('face')  # no white seams between the bands
 pyplot.show()
 ```
 
-The error panel matters as much as the fitted surface: smoothing can miss local variation where observations are sparse. Agreement inside this sampled region provides no guarantee about extrapolation.
+The error panel matters as much as the fitted surface: here the estimate is worst along the left and right edges, where all neighbors lie on one side. Smoothing can also miss local variation where observations are sparse. Agreement inside this sampled region provides no guarantee about extrapolation.
 :::
 
 The correspondence with attention is direct:
@@ -486,7 +481,7 @@ where $i=1,\ldots,n_{\text{decoder}}$ and $j=1,\ldots,n_{\text{encoder}}$. The o
 ::: {#ex-cross-attention}
 *Cross-attention for translation.* Consider translating "The cat sleeps" into French. English encoder representations supply keys and values; French decoder representations supply queries. @fig-cross-attention-matrix is a schematic of one illustrative head, not a fitted translation model.
 
-![Cross-attention matrix for the translation of "The cat sleeps" into French.](fig/cross_attention_matrix.svg){#fig-cross-attention-matrix width=80% fig-alt="A 3 by 4 matrix of cross-attention weights, with the French words Le, chat and dort as rows and The, cat, sleeps and EOS as columns, and the largest weight in each row on The, cat and sleeps."}
+![Cross-attention matrix for the translation of "The cat sleeps" into French.](fig/diagrams/23-nlp-cross-attention.png){#fig-cross-attention-matrix width=80% fig-alt="A 3 by 4 matrix of cross-attention weights, with the French words Le, chat and dort as rows and The, cat, sleeps and EOS as columns, and the largest weight in each row on The, cat and sleeps."}
 
 The three rows label target prediction positions ["Le", "chat", "dort"], and the four columns label source positions ["The", "cat", "sleeps", `<EOS>`]. Decoder inputs are shifted: the query used to predict "chat" comes from a representation of the preceding target prefix, not from seeing "chat" itself. We make this shift explicit in the Transformer walkthrough.
 
@@ -539,8 +534,6 @@ Introduced by @vaswani2017attention, the original Transformer used an encoder-de
 
 @fig-transformer shows the original architecture schematically. Each encoder block contains multi-head self-attention and a position-wise feed-forward network. Each decoder block contains masked self-attention, cross-attention to encoder outputs, and a feed-forward network. Residual connections and normalization surround every sublayer, although the diagram omits them.
 
-![Encoder-decoder Transformer. Input tokens are embedded and given positional encodings, then passed through $N$ encoder blocks of multi-head self-attention and feed-forward layers. Each decoder block applies masked self-attention, then cross-attention over the encoder output, then a feed-forward layer; a linear projection and softmax produce the next-token distribution.](fig/mermaid/23-nlp-transformer.png){#fig-transformer width=95% fig-alt="Encoder and decoder stacks side by side, with the encoder output feeding the cross-attention layer of the decoder, which ends in a linear layer and softmax that give the output probabilities."}
-
 Causal masking and a one-position shift make the decoder predict the next token rather than copy the target. For the French target "Le chat dort," a training example is:
 
 | Decoder position | 1 | 2 | 3 | 4 |
@@ -549,6 +542,8 @@ Causal masking and a one-position shift make the decoder predict the next token 
 | Prediction target | Le | chat | dort | `<EOS>` |
 
 Here `<BOS>` starts the target and `<EOS>` ends it. Before softmax, the decoder replaces score $s_{ij}$ by $-\infty$ whenever $j>i$. At position 2, the decoder can use `<BOS>`, "Le," and the encoded English source to predict "chat," but cannot inspect the target inputs "chat" or "dort" at later positions. During training, the observed prefix is supplied at every position, so all next-token losses can be computed in parallel. During generation, later inputs depend on earlier generated tokens, so tokens are produced sequentially.
+
+![Encoder-decoder Transformer. Input tokens are embedded and given positional encodings, then passed through $N$ encoder blocks of multi-head self-attention and feed-forward layers. Each decoder block applies masked self-attention, then cross-attention over the encoder output, then a feed-forward layer; a linear projection and softmax produce the next-token distribution.](fig/mermaid/23-nlp-transformer.png){#fig-transformer width=95% fig-alt="Encoder and decoder stacks side by side, with the encoder output feeding the cross-attention layer of the decoder, which ends in a linear layer and softmax that give the output probabilities."}
 
 ### Position-Wise Feed-Forward Network
 
@@ -587,7 +582,7 @@ One can sample from this distribution or choose a decoding rule. A valid distrib
 Three common architecture families differ in what context is available and which target is predicted:
 
 | Architecture | Available context | Typical pretraining objective and use |
-|:-------------|:------------------|:--------------------------------------|
+|:--------------------------|:--------------------------------|:------------------------------------------|
 | Encoder-only (BERT) | Both directions in the input | Predict selected tokens from corrupted text; classification, extraction, or retrieval representations |
 | Decoder-only (GPT) | Earlier tokens under a causal mask | Predict the next token; autoregressive generation |
 | Encoder-decoder (original Transformer, T5) | Full source and earlier target tokens | Predict a target sequence conditional on a source; translation and summarization |
@@ -610,7 +605,7 @@ The original models trained on BookCorpus (800 million words from over 11,000 bo
 
 @fig-bert-comparison contrasts ELMo, GPT, and BERT. ELMo already provided contextual features by combining separate forward and backward LSTMs [@peters2018deep]. GPT uses causal Transformer attention; BERT conditions jointly on both directions through its encoder. Thus attention did not introduce contextual representations, but changed how they could be computed.
 
-![Comparison of ELMo, GPT, and BERT architectures.](fig/bert_elmo_gpt_architecture.png){#fig-bert-comparison fig-alt="Three architecture sketches side by side: ELMo with separate forward and backward LSTMs, GPT with left-to-right Transformer blocks, and BERT with bidirectional Transformer blocks."}
+![Comparison of ELMo, GPT, and BERT architectures.](fig/diagrams/23-nlp-contextual.png){#fig-bert-comparison width=100% fig-alt="Three architecture sketches side by side: ELMo with separate forward and backward LSTMs, GPT with left-to-right Transformer blocks, and BERT with bidirectional Transformer blocks."}
 
 The original BERT configurations were:
 
@@ -625,7 +620,7 @@ Both used a vocabulary of about 30,000 WordPiece tokens and a maximum sequence l
 
 Pretrained contextual encoders remain useful when a task needs a label, an extracted span, or a representation for retrieval. Sequence-level tasks produce one output per sequence or sequence pair; token-level tasks produce outputs at individual positions; sequence-to-sequence tasks generate a new sequence. @fig-nlp-taxonomy maps these distinctions to architectures.
 
-![Which pretrained representations feed which architectures, and which architectures serve which class of task.](fig/mermaid/23-nlp-taxonomy.png){#fig-nlp-taxonomy width=95% fig-alt="Three columns of boxes: pretrained representations on the left feed architectures in the middle, which serve sequence-level, token-level and sequence-to-sequence tasks on the right."}
+![Common combinations of pretrained representations, architectures and tasks. The map is not complete: recurrent networks with attention, for example, were used for translation before the Transformer. The links from the Transformers to the tasks are solid, those from the other architectures dashed.](fig/diagrams/23-nlp-taxonomy.png){#fig-nlp-taxonomy width=100% fig-alt="Three columns of boxes: pretrained representations on the left feed architectures in the middle, which serve sequence-level, token-level and sequence-to-sequence tasks on the right."}
 
 ### A Sentiment Decision
 
@@ -647,7 +642,7 @@ Normalization alone does not calibrate $p_+$. Among many held-out reviews assign
 ### Other Prediction Targets
 
 | Task | Representation and output |
-|:-----|:--------------------------|
+|:--------------------------------|:--------------------------------------------------------------------|
 | Natural language inference | Encode premise and hypothesis together; classify entailment, contradiction, or neutral from `[CLS]` |
 | Named entity recognition | Predict a BIO label at each token position |
 | Extractive question answering | Predict start and end distributions; select a valid answer span |

@@ -15,25 +15,24 @@ Most of the data come from other people. For each file the entries below give wh
 | [`CAhousing.csv`](#cahousingcsv) | 14-tree (exercises) |
 | [`cancer-diet.csv`](#cancer-dietcsv) | 05-ab |
 | [`chi_homicide.rds`](#chi_homiciderds) | 01-prob (exercises) |
+| [`chi_murder.csv`](#chi_murdercsv) | 01-prob (exercises) |
+| [`chi_temp.csv`](#chi_tempcsv) | 01-prob (exercises) |
 | [`circle.csv`](#circlecsv) | 13-logistic (exercises), 20-sgd |
 | [`clemente.csv`](#clementecsv) | 17-theoryai |
 | [`credit.csv`](#creditcsv) | 13-logistic, 16-select, 17-theoryai (exercises) |
 | [`dc_travel_time.csv`](#dc_travel_timecsv) | 01-prob |
+| [`dca_hourly.csv`](#dca_hourlycsv) | 01-prob (exercises) |
 | [`derby2016.csv`](#derby2016csv) | 01-prob (exercises) |
 | [`df_hkjc_with_factors.csv`](#df_hkjc_with_factorscsv) | 13-logistic |
 | [`EfronMorrisBB.txt`](#efronmorrisbbtxt) | 17-theoryai |
 | [`embedding_words.txt`](#embedding_wordstxt) | 23-nlp |
 | [`epl.csv`](#eplcsv) | 03-bl |
 | [`epl_season_match_stats.json`](#epl_season_match_statsjson) | 03-bl |
-| [`ev.csv`](#evcsv) | 02-bayes (exercises) |
 | [`GOOG2019.csv`](#goog2019csv) | 03-bl |
 | [`GSPC.csv`](#gspccsv) | 15-forecasting |
 | [`Hitters.csv`](#hitterscsv) | 17-theoryai (exercises) |
 | [`homes2004.csv`](#homes2004csv) | 12-regression (exercises), 13-logistic (exercises) |
 | [`homes2004code.txt`](#homes2004codetxt) | 12-regression (exercises) |
-| [`img-filter.tsv`](#img-filtertsv) | 22-cnn |
-| [`img-x.tsv`](#img-xtsv) | 22-cnn |
-| [`Kentucky_Derby_2014.csv`](#kentucky_derby_2014csv) | 01-prob (exercises) |
 | [`keynes.csv`](#keynescsv) | 12-regression |
 | [`mammals.csv`](#mammalscsv) | 12-regression |
 | [`MCMCexampleData.txt`](#mcmcexampledatatxt) | 03-bl (exercises) |
@@ -42,23 +41,17 @@ Most of the data come from other people. For each file the entries below give wh
 | [`oj.csv`](#ojcsv) | 12-regression |
 | [`oj_thin.csv`](#oj_thincsv) | 12-regression (exercises) |
 | [`pga-2000.csv`](#pga-2000csv) | 12-regression |
-| [`pga-2018.csv`](#pga-2018csv) | 12-regression |
 | [`PNAS_data_2011.csv`](#pnas_data_2011csv) | 05-ab |
 | [`pres_polls.csv`](#pres_pollscsv) | 02-bayes |
 | [`SaratogaHouses.csv`](#saratogahousescsv) | 12-regression |
 | [`sea_bubble.csv`](#sea_bubblecsv) | 07-sp |
 | [`secretary.csv`](#secretarycsv) | 09-rl |
 | [`spam.csv`](#spamcsv) | 13-logistic (exercises) |
-| [`SPMonthly.csv`](#spmonthlycsv) | 03-bl |
-| [`state_abbr.csv`](#state_abbrcsv) | 02-bayes (exercises) |
 | [`student-mdp.tab`](#student-mdptab) | 09-rl |
 | [`student-reward.tab`](#student-rewardtab) | 09-rl |
 | [`superbowl1.txt`](#superbowl1txt) | 01-prob (exercises) |
-| [`t10k-images-idx3-ubyte.gz`](#t10k-images-idx3-ubytegz) | 22-cnn |
-| [`t10k-labels-idx1-ubyte.gz`](#t10k-labels-idx1-ubytegz) | 22-cnn |
 | [`tennis.csv`](#tenniscsv) | 13-logistic |
 | [`warpeace.txt`](#warpeacetxt) | 23-nlp, 24-llm |
-| [`weather_dca.csv`](#weather_dcacsv) | 01-prob (exercises) |
 | [`wikipedia-cat.txt`](#wikipedia-cattxt) | 24-llm |
 | [`wine.csv`](#winecsv) | 16-select (exercises) |
 | [`hkjc/races.csv`](#hkjcracescsv) | 13-logistic (through code/13-logistic-hkjc-prepare.py, which builds df_hkjc_with_factors.csv) |
@@ -67,13 +60,10 @@ Most of the data come from other people. For each file the entries below give wh
 | [`quantmod/BRK-A.rds`](#quantmodbrk-ards) | 01-prob (exercises) |
 | [`quantmod/GOOG.rds`](#quantmodgoogrds) | 01-prob (exercises), 12-regression |
 | [`quantmod/KO.rds`](#quantmodkords) | 03-bl (exercises) |
-| [`quantmod/MSFT.rds`](#quantmodmsftrds) | 03-bl |
 | [`quantmod/PEP.rds`](#quantmodpeprds) | 03-bl (exercises) |
 | [`quantmod/SPY.rds`](#quantmodspyrds) | 03-bl, 12-regression |
 | [`quantmod/VTV.rds`](#quantmodvtvrds) | 01-prob (exercises) |
 | [`quantmod/VUG.rds`](#quantmodvugrds) | 01-prob (exercises) |
-| [`tft/bsts_results.csv`](#tftbsts_resultscsv) | 15-forecasting (through code/15-forecasting-tft.py) |
-| [`tft/claims.csv`](#tftclaimscsv) | 15-forecasting (through code/15-forecasting-tft.py) |
 | [`timeseries/model12-sp500.RData`](#timeseriesmodel12-sp500rdata) | 15-forecasting |
 | [`timeseries/model123.RData`](#timeseriesmodel123rdata) | 15-forecasting |
 | [`timeseries/rec_data_20160613.csv`](#timeseriesrec_data_20160613csv) | 15-forecasting |
@@ -151,6 +141,26 @@ Source: Made by the authors from the City of Chicago Data Portal (https://data.c
 
 Terms: License "See Terms of Use", attribution Chicago Police Department. The City's Terms of Use (https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html) provide the data as is, let the City require users to stop displaying or distributing it, and require a secondary application to carry the City's disclaimer and follow further agency terms.
 
+### chi_murder.csv
+
+59 rows by 14 columns (year, an empty column, january to december): homicides in Chicago in each month from January 1957 to September 2015. The year 2015 is not complete, and its September count covers only the first days.
+
+Used in: 01-prob (exercises)
+
+Source: Chicago Tribune, Chicago homicide data since 1957, 2 March 2016 (https://www.chicagotribune.com/2016/03/02/chicago-homicide-data-since-1957/). The January counts of 2001 to 2014 agree with those of chi_homicide.rds up to 2 homicides.
+
+Terms: Not checked. The page of the newspaper could not be read when this list was made.
+
+### chi_temp.csv
+
+17 rows by 2 columns (Year, MaxAvg): the mean temperature of the warmest day of each January in Chicago from 2001 to 2017, in degrees Fahrenheit.
+
+Used in: 01-prob (exercises)
+
+Source: Collected by the authors for a course in 2017. The weather station is not recorded. The values were compared with the ERA5 reanalysis for Chicago (Open-Meteo archive): they follow the highest daily mean of each January (correlation 0.97, mean difference 1.8 degrees), not the average daily maximum.
+
+Terms: No third party source is recorded for this file.
+
 ### circle.csv
 
 CSV with a header, 200 rows by 3 columns (label 0 or 1, x1, x2). Each row is a point with its class: 100 points of class 0 lie within radius 4 of the origin and 100 of class 1 in the ring between radius 8 and 10.
@@ -187,13 +197,23 @@ Terms: CC BY 4.0, stated on the UCI page (https://archive.ics.uci.edu/dataset/14
 
 Used in: 01-prob
 
-Source: Uber Movement travel times from Uber (https://movement.uber.com/).
+Source: Uber Movement travel times from Uber (https://movement.uber.com/, closed since).
 
 Terms: No terms were found.
 
+### dca_hourly.csv
+
+140,184 rows by 6 columns after three lines with the location (time in UTC, temperature in degrees Fahrenheit, relative humidity in percent, precipitation in inches, cloud cover in percent, wind speed in miles per hour): one row per hour from 1 January 2008 00:00 to 28 December 2023 23:00.
+
+Used in: 01-prob (exercises)
+
+Source: Historical weather archive of Open-Meteo (https://open-meteo.com/en/docs/historical-weather-api, software DOI 10.5281/zenodo.7970649), grid cell 38.84 N, 77.09 W next to Washington National Airport (DCA), downloaded on 5 August 2026 and stored as it came. These are model estimates, not station readings. By a comparison of single days with the models of the archive, temperature and humidity are from ERA5-Land and the other columns from ERA5 until 2016, and all columns are from the 9 km ECMWF IFS model since 2017.
+
+Terms: CC BY 4.0, stated on the license page of Open-Meteo (https://open-meteo.com/en/licence), with the credit "Weather data by Open-Meteo.com". The ERA5 data in it come from the Copernicus Climate Change Service.
+
 ### derby2016.csv
 
-142 rows by the same 9 columns as Kentucky_Derby_2014.csv: one row per Kentucky Derby from 1875 to 2016, with the winning time, the distance in miles and the average speed in mph.
+142 rows by 9 columns (year, year_num, date, winner, mins, secs, timeinsec, distance, speedmph): one row per Kentucky Derby from 1875 to 2016, with the winning time, the distance in miles and the average speed in mph.
 
 Used in: 01-prob (exercises)
 
@@ -217,7 +237,7 @@ Terms: The Kaggle page lists the license "CC0: Public Domain" and says the data 
 
 Used in: 17-theoryai
 
-Source: A copy of the Efron and Morris batting data (Efron and Morris 1977, Scientific American 236(5)) hosted at Swarthmore College (https://www1.swarthmore.edu/NatSci/peverso1/Sports%20Data/JamesSteinData/Efron-Morris%20Baseball/EfronMorrisBB.txt). The header names differ from the hosted file (hyphens removed).
+Source: A copy of the Efron and Morris batting data (Efron and Morris 1977, Scientific American 236(5)) hosted at Swarthmore College (https://www1.swarthmore.edu/NatSci/peverso1/Sports%20Data/JamesSteinData/Efron-Morris%20Baseball/EfronMorrisBB.txt). The header names differ from the hosted file (hyphens removed). The season average of Williams is .251 in the file, but his 205 hits in 636 at-bats give .322, the value that the chapter uses.
 
 Terms: No terms were found.
 
@@ -250,16 +270,6 @@ Used in: 03-bl
 Source: The match ids are WhoScored.com ids (example: https://www.whoscored.com/Matches/1080506/Live). WhoScored's data provider is Opta (https://www.whoscored.com/aboutus).
 
 Terms: The WhoScored Terms of Use (https://www.whoscored.com/termsofuse) prohibit the copying, downloading, reproduction, republication, framing, broadcasting and transmission of its content, including all statistics, data, products, tables, graphics and other information, without an official license.
-
-### ev.csv
-
-51 rows by 2 columns, tab separated, no header (state name, electoral votes): the 50 states and District of Columbia, 538 votes in total.
-
-Used in: 02-bayes (exercises)
-
-Source: From the authors' course; its original source is not recorded. All 51 values equal the National Archives table for the 2004 presidential election (https://www.archives.gov/electoral-college/2004).
-
-Terms: Works of the United States Government are not eligible for copyright: 17 U.S.C. 105 (https://www.law.cornell.edu/uscode/text/17/105).
 
 ### GOOG2019.csv
 
@@ -310,36 +320,6 @@ Used in: 12-regression (exercises)
 Source: Same origin as homes2004.csv: Matt Taddy's Chicago Booth Big Data course (https://github.com/TaddyLab/MBAcourse).
 
 Terms: As for homes2004.csv: the course repository (https://github.com/TaddyLab/MBAcourse) declares no license, and the survey itself is a US Government product (17 U.S.C. 105, https://www.law.cornell.edu/uscode/text/17/105).
-
-### img-filter.tsv
-
-Tab separated, no header, 6 rows by 3 columns of 0 and 1. It stacks two 3 by 3 filters (main diagonal and anti diagonal).
-
-Used in: 22-cnn
-
-Source: From the authors' course. The same two filters are in a modified copy of Jeremy Howard's workbook conv-example.xlsx (fast.ai course repository, https://github.com/fastai/courses/blob/master/deeplearning1/excel/conv-example.xlsx).
-
-Terms: The file has no license statement. The fast.ai repository that holds the original workbook is under the Apache License 2.0 (https://api.github.com/repos/fastai/courses).
-
-### img-x.tsv
-
-Tab separated, no header, 20 rows by 5 columns of 0.00 and 1.00. It stacks four 5 by 5 images (cross, diagonal, right diagonal, plus sign), and the chapter reads the first three.
-
-Used in: 22-cnn
-
-Source: From the authors' course. The first image is the cross used as input in a modified copy of Jeremy Howard's workbook conv-example.xlsx (fast.ai course repository, https://github.com/fastai/courses/blob/master/deeplearning1/excel/conv-example.xlsx).
-
-Terms: The file has no license statement. The fast.ai repository that holds the original workbook is under the Apache License 2.0 (https://api.github.com/repos/fastai/courses).
-
-### Kentucky_Derby_2014.csv
-
-140 rows by 9 columns (year, year_num, date, winner, mins, secs, timeinsec, distance, speedmph): one row per Kentucky Derby from 1875 to 2014, with the winning time, the distance in miles and the average speed in mph. Later dates are saved as day, month, two digit year text.
-
-Used in: 01-prob (exercises)
-
-Source: From Nick Polson's course Business Statistics 41000 at Chicago Booth, identical to the course file (https://faculty.chicagobooth.edu/nicholas.polson/teaching/41000/Kentucky_Derby_2014.csv). The compiler's own source for the times is not recorded.
-
-Terms: No terms for the data; the course page states Copyright © 2010 University of Chicago Booth School of Business.
 
 ### keynes.csv
 
@@ -421,16 +401,6 @@ Source: Compiled by the authors from tables headed like the PGA Tour statistics 
 
 Terms: The PGA Tour Terms of Use state: "intended for Your personal, noncommercial use only". Scrapers and robots are barred. Copying, redistribution, retransmission, publication or exploitation of downloaded material requires the express permission of PGA Tour, Inc. (https://www.pgatour.com/company/terms-of-use).
 
-### pga-2018.csv
-
-192 rows, 7 columns (name, nevents, money, drivedist, ROUNDS, gir, avgputts): season statistics and prize money of PGA Tour golfers for 2018.
-
-Used in: 12-regression
-
-Source: Compiled by the authors from tables headed like the PGA Tour statistics pages, so the inferred origin is the PGA Tour (https://www.pgatour.com/stats).
-
-Terms: The PGA Tour Terms of Use state: "intended for Your personal, noncommercial use only". Scrapers and robots are barred. Copying, redistribution, retransmission, publication or exploitation of downloaded material requires the express permission of PGA Tour, Inc. (https://www.pgatour.com/company/terms-of-use).
-
 ### PNAS_data_2011.csv
 
 3164 rows by 37 columns: one row per Moscow polling station in the December 2011 Duma election, with the station id uik, observer and violation counts, ballots, votes for seven parties, region, tik, population, turnout, vote and registered shares, and the columns s, n, n_obs, pair_id, N and pseudo.
@@ -491,26 +461,6 @@ Source: UCI Spambase, Mark Hopkins, Erik Reeber, George Forman and Jaap Suermond
 
 Terms: CC BY 4.0, stated on the UCI page (https://archive.ics.uci.edu/dataset/94/spambase): sharing and adaptation for any purpose, with appropriate credit.
 
-### SPMonthly.csv
-
-717 rows by 7 columns (Date, Open, High, Low, Close, Adj Close, Volume): monthly index values from January 1928 to September 1987, used in the book as the S&P 500 history.
-
-Used in: 03-bl
-
-Source: Most likely Yahoo Finance historical monthly data for the S&P 500 index (https://finance.yahoo.com/).
-
-Terms: The same Yahoo Terms of Service as for GOOG2019.csv (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html). They prohibit, among other things, reproducing, distributing or transmitting any portion of the Services, including content, without explicit written permission.
-
-### state_abbr.csv
-
-51 rows by 2 columns (state, abbr) with a header: the 50 states and District of Columbia with their two letter postal codes.
-
-Used in: 02-bayes (exercises)
-
-Source: From the authors' course; its original source is not recorded. All 51 rows equal the Census Bureau state list, STUSAB field (https://www2.census.gov/geo/docs/reference/state.txt).
-
-Terms: Works of the United States Government are not eligible for copyright: 17 U.S.C. 105 (https://www.law.cornell.edu/uscode/text/17/105).
-
 ### student-mdp.tab
 
 8 rows by 8 columns plus state names: the transition probability matrix of the Student chain over Facebook, Class 1, Class 2, Class 3, Pub, Pass, Fail and Sleep. Each row sums to 1.
@@ -541,26 +491,6 @@ Source: From Nick Polson's course Business Statistics 41000 at Chicago Booth (ht
 
 Terms: No terms for the data; the course page states Copyright © 2010 University of Chicago Booth School of Business.
 
-### t10k-images-idx3-ubyte.gz
-
-Gzip compressed IDX file with 10,000 MNIST test images, 28 by 28 pixels, 8 bit gray levels.
-
-Used in: 22-cnn
-
-Source: MNIST database of handwritten digits by Yann LeCun, Corinna Cortes and Christopher Burges (http://yann.lecun.com/exdb/mnist/, archived at https://web.archive.org/web/20231229081350/http://yann.lecun.com/exdb/mnist/), built from NIST Special Databases 3 and 1.
-
-Terms: The archived page states no copyright, license or terms of use. The Keras source (https://raw.githubusercontent.com/keras-team/keras/master/keras/src/datasets/mnist.py) says LeCun and Cortes hold the copyright and MNIST is available under CC BY SA 3.0; the Hugging Face card (https://huggingface.co/datasets/ylecun/mnist) lists the MIT license.
-
-### t10k-labels-idx1-ubyte.gz
-
-Gzip compressed IDX file with 10,000 MNIST test labels, digits 0 to 9, one byte each.
-
-Used in: 22-cnn
-
-Source: MNIST database of handwritten digits by Yann LeCun, Corinna Cortes and Christopher Burges (http://yann.lecun.com/exdb/mnist/, archived at https://web.archive.org/web/20231229081350/http://yann.lecun.com/exdb/mnist/), built from NIST Special Databases 3 and 1.
-
-Terms: The archived page states no copyright, license or terms of use. The Keras source (https://raw.githubusercontent.com/keras-team/keras/master/keras/src/datasets/mnist.py) says LeCun and Cortes hold the copyright and MNIST is available under CC BY SA 3.0; the Hugging Face card (https://huggingface.co/datasets/ylecun/mnist) lists the MIT license.
-
 ### tennis.csv
 
 943 rows, 44 columns: match statistics (serve percentages, aces, double faults, winners, break points, set scores) for men's and women's singles at the four 2013 majors, the 42 UCI columns plus gender and surf.
@@ -580,16 +510,6 @@ Used in: 23-nlp, 24-llm
 Source: Project Gutenberg ebook 2600, translated by Aylmer and Louise Maude (https://www.gutenberg.org/ebooks/2600). The same text is distributed as warpeace_input.txt on Andrej Karpathy's page (https://cs.stanford.edu/people/karpathy/char-rnn/).
 
 Terms: Project Gutenberg lists it as "Public domain in the USA", and its policy (https://www.gutenberg.org/policy/permission.html) says you can freely redistribute any eBook, but outside the US you must confirm yourself whether it is free to redistribute where you are.
-
-### weather_dca.csv
-
-140,161 rows by 6 columns (DateUTC, TemperatureF, PrecipitationIn, CloudCover, Humidity, WindSpeedMPH): one row per hour from 1 January 2008 00:00 to 28 December 2023 00:00 UTC, presented as the DCA airport weather station.
-
-Used in: 01-prob (exercises)
-
-Source: The generator of this file is not recorded. The values are synthetic, not station data: the annual mean temperature is 54.9 or 55.0 F in each of the 15 full years, and they differ from real records for the location.
-
-Terms: No third party source for this file.
 
 ### wikipedia-cat.txt
 
@@ -671,16 +591,6 @@ Source: Yahoo Finance prices for KO, downloaded 24 Aug 2026 with the R package q
 
 Terms: Yahoo's Terms of Service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) forbid reproducing or distributing any portion of the Services without explicit written permission. The Yahoo Finance help page (https://help.yahoo.com/kb/SLN2310.html) says: "You must not redistribute information displayed on or provided by Yahoo Finance".
 
-### quantmod/MSFT.rds
-
-R xts object saved with saveRDS: 8,565 daily rows, 6 columns (MSFT.Open, MSFT.High, MSFT.Low, MSFT.Close, MSFT.Volume, MSFT.Adjusted), 2 Jan 1990 to 29 Dec 2023.
-
-Used in: 03-bl
-
-Source: Yahoo Finance prices for MSFT, downloaded 24 Aug 2026 with the R package quantmod.
-
-Terms: Yahoo's Terms of Service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) forbid reproducing or distributing any portion of the Services without explicit written permission. The Yahoo Finance help page (https://help.yahoo.com/kb/SLN2310.html) says: "You must not redistribute information displayed on or provided by Yahoo Finance".
-
 ### quantmod/PEP.rds
 
 R xts object saved with saveRDS: 8,565 daily rows, 6 columns (PEP.Open, PEP.High, PEP.Low, PEP.Close, PEP.Volume, PEP.Adjusted), 2 Jan 1990 to 29 Dec 2023.
@@ -720,26 +630,6 @@ Used in: 01-prob (exercises)
 Source: Yahoo Finance prices for VUG (Vanguard growth ETF), downloaded 24 Aug 2026 with the R package quantmod.
 
 Terms: Yahoo's Terms of Service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) forbid reproducing or distributing any portion of the Services without explicit written permission. The Yahoo Finance help page (https://help.yahoo.com/kb/SLN2310.html) says: "You must not redistribute information displayed on or provided by Yahoo Finance".
-
-### tft/bsts_results.csv
-
-92 rows by 6 columns (Date, Actual, Pred_Mean, Pred_Lower, Pred_Upper, Type): the forecast of a Bayesian structural time series (a local linear trend plus a seasonal component with 52 seasons, one per week of the year) for the test weeks of the claims series, with the actual claims, the posterior mean and the interval limits.
-
-Used in: 15-forecasting (through code/15-forecasting-tft.py)
-
-Source: Computed from tft/claims.csv by code/15-forecasting-bsts-claims.R with the R package bsts (1,000 MCMC iterations).
-
-Terms: Derived from the claims series described above.
-
-### tft/claims.csv
-
-456 rows by 4 columns (Date, Claims, Type, time_idx): the weekly series of US initial claims for unemployment insurance, not seasonally adjusted, from the week of 4 January 2004, with the split into a training part (the first 80 percent of the weeks) and a test part used in chapter 15.
-
-Used in: 15-forecasting (through code/15-forecasting-tft.py)
-
-Source: The data set `iclaims` of the R package bsts (Steven L. Scott), whose first column holds the initial claims numbers of FRED (series ICNSA, https://fred.stlouisfed.org/series/ICNSA). The file is written by code/15-forecasting-bsts-claims.R, which also computes the dates and the split.
-
-Terms: The numbers are US Department of Labor statistics distributed by FRED. The bsts package is licensed LGPL-2.1 or MIT + file LICENSE (version 0.9.11).
 
 ### timeseries/model12-sp500.RData
 

@@ -10,11 +10,13 @@ To refresh an output, run the chunk (the code file of the chapter has it) and re
 |---|---|---|
 | Chapter 6: Bayesian Hypothesis Testing | `bandit-simulations` | `bandit-simulations.md` |
 | Chapter 6: Bayesian Hypothesis Testing | `operating-chars` | `operating-chars.md` |
+| Chapter 9: Reinforcement Learning | `fig-forest-gradient` | `fig-forest-gradient-1.pdf`, `fig-forest-gradient-1.png` |
 | Chapter 13: Logistic Regression and Generalized Linear Models | `bayesian-betting-results` | `bayesian-betting-results.rds`; Posterior summaries of the betting model, written by `code/13-logistic-benter.R`. |
 | Chapter 15: Forecasting | `fig-pl-mixture` | `fig-pl-mixture-1.pdf`, `fig-pl-mixture-1.png`, `fig-pl-mixture-2.pdf`, `fig-pl-mixture-2.png` |
-| Chapter 15: Forecasting | `tft-forecast` | `tft-forecast.csv`; Quantile forecasts of the Temporal Fusion Transformer ensemble, written by `code/15-forecasting-tft.py`. |
-| Chapter 24: Large Language Models | `fig-next-word-logprob` | `fig-next-word-logprob-1.pdf`, `fig-next-word-logprob-1.png` |
-| Chapter 24: Large Language Models | `generate-step-by-step` | `generate-step-by-step.txt` |
-| Chapter 24: Large Language Models | `generate-temperature-0p8` | `generate-temperature-0p8.txt` |
-| Chapter 24: Large Language Models | `generate-temperature-1p2` | `generate-temperature-1p2.txt` |
-| Chapter 24: Large Language Models | `next-word-suggestions` | `next-word-suggestions.txt` |
+| Chapter 23: Large Language Models | `fig-next-word-logprob` | `fig-next-word-logprob-1.pdf`, `fig-next-word-logprob-1.png` |
+| Chapter 23: Large Language Models | `fig-small-model` | `fig-small-model-1.pdf`, `fig-small-model-1.png`; Written by `code/small_language_model.py`. |
+| Chapter 23: Large Language Models | `generate-step-by-step` | `generate-step-by-step.txt` |
+| Chapter 23: Large Language Models | `generate-temperature-0p8` | `generate-temperature-0p8.txt` |
+| Chapter 23: Large Language Models | `generate-temperature-1p2` | `generate-temperature-1p2.txt` |
+| Chapter 23: Large Language Models | `next-word-suggestions` | `next-word-suggestions.txt` |
+| Chapter 23: Large Language Models | `small-model` | `small-model.json`, `small-model.md`; The table of the small language model, and the numbers of all training runs behind the table and the figure, written by `code/small_language_model.py`. |

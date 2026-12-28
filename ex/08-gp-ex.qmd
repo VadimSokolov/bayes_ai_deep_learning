@@ -70,7 +70,10 @@ Consider a noiseless GP with mean function $m(x) = 0$ and squared exponential ke
 | 1 | 2 |
 
 a) Build the $2\times 2$ training covariance matrix $\mathbf{K}$ by evaluating the kernel at $x = 0, 1$.
-b) Invert $\mathbf{K}$ by hand, using the explicit $2\times2$ inverse formula $\begin{pmatrix} a & b \\ b & d\end{pmatrix}^{-1} = \frac{1}{ad-b^2}\begin{pmatrix} d & -b \\ -b & a \end{pmatrix}$.
+b) Invert $\mathbf{K}$ by hand, using the explicit $2\times2$ inverse formula
+$$
+\begin{pmatrix} a & b \\ b & d\end{pmatrix}^{-1} = \frac{1}{ad-b^2}\begin{pmatrix} d & -b \\ -b & a \end{pmatrix}.
+$$
 c) Using @eq-mupost and @eq-Spost, compute the posterior mean $\mu_{\mathrm{post}}$ and variance $\Sigma_{\mathrm{post}}$ at the test point $x_* = 0.5$.
 d) Without redoing the arithmetic, explain why $\Sigma_{\mathrm{post}}$ must be strictly less than $\sigma^2 = 1$.
 
@@ -266,6 +269,7 @@ print(round(K, 4))
 
 b) Sample from GP prior:
 ```{r}
+#| fig-cap: 'Five draws from the GP prior, $\ell=1$, $\sigma^2=1$.'
 set.seed(42)
 x_grid <- seq(0, 3, by = 0.5)
 n <- length(x_grid)
@@ -278,32 +282,31 @@ K <- K + 1e-6 * diag(n)
 library(MASS)
 samples <- mvrnorm(5, mu = rep(0, n), Sigma = K)
 
-matplot(x_grid, t(samples), type = "l", lty = 1,
-        xlab = "x", ylab = "f(x)",
-        main = "GP Prior Samples (ell=1, sigma2=1)")
+matplot(x_grid, t(samples), type = "l", lty = 1:5, col = 1,
+        xlab = "x", ylab = "f(x)", ylim = c(-5, 5))
 ```
 
 c) With $\ell = 0.5$:
 ```{r}
+#| fig-cap: 'Five draws from the GP prior, $\ell=0.5$, $\sigma^2=1$.'
 K_short <- outer(x_grid, x_grid, se_kernel, sigma2 = 1, ell = 0.5)
 K_short <- K_short + 1e-6 * diag(n)
 samples_short <- mvrnorm(5, mu = rep(0, n), Sigma = K_short)
 
-matplot(x_grid, t(samples_short), type = "l", lty = 1,
-        xlab = "x", ylab = "f(x)",
-        main = "GP Prior Samples (ell=0.5) - More Wiggly")
+matplot(x_grid, t(samples_short), type = "l", lty = 1:5, col = 1,
+        xlab = "x", ylab = "f(x)", ylim = c(-5, 5))
 ```
 Shorter length scale = faster variation, more "wiggly" functions.
 
 d) With $\sigma^2 = 4$:
 ```{r}
+#| fig-cap: 'Five draws from the GP prior, $\ell=1$, $\sigma^2=4$.'
 K_tall <- outer(x_grid, x_grid, se_kernel, sigma2 = 4, ell = 1)
 K_tall <- K_tall + 1e-6 * diag(n)
 samples_tall <- mvrnorm(5, mu = rep(0, n), Sigma = K_tall)
 
-matplot(x_grid, t(samples_tall), type = "l", lty = 1,
-        xlab = "x", ylab = "f(x)",
-        main = "GP Prior Samples (sigma2=4) - Larger Amplitude")
+matplot(x_grid, t(samples_tall), type = "l", lty = 1:5, col = 1,
+        xlab = "x", ylab = "f(x)", ylim = c(-5, 5))
 ```
 Larger signal variance = functions have larger vertical amplitude.
 
@@ -379,6 +382,7 @@ cat("At x=3: mean =", round(pred_3[1], 3), ", var =", round(pred_3[2], 3), "\n")
 
 d) Full posterior plot:
 ```{r}
+#| fig-cap: 'GP posterior. Line: mean; band: 95% credible interval; dots: data.'
 x_test <- seq(0, 5, length = 100)
 predictions <- t(sapply(x_test, gp_predict))
 
@@ -386,14 +390,11 @@ mu <- predictions[, 1]
 sigma <- sqrt(pmax(predictions[, 2], 0))
 
 plot(x_test, mu, type = "l", lwd = 2, ylim = c(-1, 4),
-     xlab = "x", ylab = "f(x)", main = "GP Posterior with 95% CI")
+     xlab = "x", ylab = "f(x)")
 polygon(c(x_test, rev(x_test)),
         c(mu + 1.96*sigma, rev(mu - 1.96*sigma)),
-        col = rgb(0, 0, 1, 0.2), border = NA)
-points(X, y, pch = 19, col = "red", cex = 1.5)
-legend("topleft", c("Posterior mean", "95% CI", "Data"),
-       lty = c(1, NA, NA), pch = c(NA, 15, 19),
-       col = c("black", rgb(0,0,1,0.5), "red"))
+        col = adjustcolor(4, 0.2), border = NA)
+points(X, y, pch = 19, cex = 1.5)
 ```
 
 :::
@@ -448,7 +449,7 @@ cat("\nBetter hyperparameters:", ifelse(lml_1[1] > lml_05[1], "ell=1", "ell=0.5"
 ```
 
 d) Interpretation of terms:
-- $-\frac{1}{2}y^T K^{-1} y$ (Data fit): How well the model explains the data. Smaller residuals = larger (less negative) value.
+- $-\frac{1}{2}y^T K^{-1} y$ (Data fit): How plausible the observed values are under the prior covariance. The noiseless GP passes through the data for every $\theta$, so this term does not measure residuals.
 - $-\frac{1}{2}\log|K|$ (Complexity penalty): Penalizes overly flexible models. Larger $K$ determinant = more negative value.
 - $-\frac{n}{2}\log(2\pi)$ (Normalization): Constant that doesn't affect optimization.
 
@@ -475,6 +476,14 @@ d) Which kernel produces rougher paths, and does the direction of the difference
 **Solution**:
 
 ```{r}
+#| label: fig-gp-rbf-matern
+#| fig-cap: Five draws from each GP prior, from the same standard normal draws.
+#| fig-subcap:
+#|   - Squared exponential
+#|   - Matern-5/2
+#| layout-ncol: 2
+#| fig-width: 2.6
+#| fig-height: 2
 set.seed(21)
 
 se_kernel <- function(x1, x2, sigma2 = 1, ell = 1) {
@@ -497,10 +506,10 @@ Z    <- matrix(rnorm(n * 5), n, 5)   # common random numbers for both kernels
 F_se <- L_se %*% Z
 F_m  <- L_m %*% Z
 
-matplot(x, F_se, type = "l", lty = 1, col = "blue",
+matplot(x, F_se, type = "l", lty = 1, col = 1,
         xlab = "x", ylab = "f(x)", ylim = range(F_se, F_m))
-matlines(x, F_m, lty = 1, col = "red")
-legend("topright", c("Squared exponential", "Matern-5/2"), col = c("blue", "red"), lty = 1)
+matplot(x, F_m, type = "l", lty = 1, col = 1,
+        xlab = "x", ylab = "f(x)", ylim = range(F_se, F_m))
 ```
 
 ```{r}
@@ -514,7 +523,7 @@ cat("Mean # local extrema, Matern:", extrema(F_m), "\n")
 
 Running this gives an average roughness of $0.735$ for the squared-exponential paths versus $1.163$ for the Matern-5/2 paths (about 58% higher), and an average of $5.4$ local extrema per squared-exponential path versus $11.2$ for Matern-5/2 (about twice as many).
 
-d) The Matern-5/2 kernel produces rougher paths: both the sum-of-squared-increments statistic and the extrema count are substantially larger for Matern-5/2 than for the squared exponential kernel. On a fixed grid, the increment statistic is governed by the curvature of the kernel at zero: the Matern-5/2 kernel has $-k''(0)=5/(3\ell^2)$ against $1/\ell^2$ for the squared exponential kernel, a ratio of $5/3$, so its increments are larger at the same length scale and signal variance. The difference is not one of differentiability, since both statistics go to zero as the grid is refined. The extrema count is larger for the same reason.
+d) The Matern-5/2 kernel produces rougher paths: both the sum-of-squared-increments statistic and the extrema count are substantially larger for Matern-5/2 than for the squared exponential kernel. On a fixed grid, the increment statistic is governed by the curvature of the kernel at zero: the Matern-5/2 kernel has $-k''(0)=5/(3\ell^2)$ against $1/\ell^2$ for the squared exponential kernel, a ratio of $5/3$, so its increments are larger at the same length scale and signal variance. This statistic goes to zero for both kernels as the grid is refined, while the ratio of its expected values stays near $5/3$. The number of extrema does not go to zero. By Rice's formula, its expected value on $[0,10]$ tends to $\frac{10}{\pi}\sqrt{k''''(0)/(-k''(0))}$, which for $\ell=1$ is $10\sqrt{3}/\pi\approx 5.5$ for the squared exponential kernel and $10\sqrt{15}/\pi\approx 12.3$ for Matern-5/2. The direction matches what differentiability predicts: at the same length scale, the Matern-5/2 kernel, whose paths have only two derivatives, puts more variance at high frequencies.
 
 :::
 :::
@@ -569,13 +578,13 @@ sd_gp <- sqrt(pmax(diag(Kss - t(Ks) %*% Ki %*% Ks), 0) + sigma_n2) * ys
 ```
 
 ```{r}
-#| fig-cap: GP fit on the motorcycle data with a held-out gap. Gray points are training data, red points are the held-out test data, and the blue band is the GP mean $\pm$ 2 predictive standard deviations, including the observation noise.
-plot(train$times, train$accel, pch = 20, col = "gray40",
+#| fig-cap: GP fit on the motorcycle data with a held-out gap. Open circles are training data, filled dots are the held-out test data, the line is the GP mean and the shaded band is the GP mean $\pm$ 2 predictive standard deviations, including the observation noise.
+plot(train$times, train$accel, pch = 1, col = "gray50",
      xlab = "time (ms)", ylab = "acceleration (g)", xlim = range(mcycle$times))
 polygon(c(test$times, rev(test$times)), c(mu + 2 * sd_gp, rev(mu - 2 * sd_gp)),
-        col = rgb(0, 0, 1, 0.2), border = NA)
-lines(test$times, mu, col = "blue", lwd = 2)
-points(test$times, test$accel, pch = 20, col = "red")
+        col = adjustcolor(4, 0.2), border = NA)
+lines(test$times, mu, col = 4, lwd = 2)
+points(test$times, test$accel, pch = 19)
 ```
 
 ```{r}

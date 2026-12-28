@@ -38,6 +38,3 @@ requests
 nltk
 gensim
 
-# Temporal fusion transformer of chapter 15 (code/15-forecasting-tft.py only)
-lightning
-pytorch-forecasting

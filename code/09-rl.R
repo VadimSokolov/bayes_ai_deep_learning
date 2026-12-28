@@ -36,7 +36,7 @@ set.seed(17)
 prob <- bandit(x, n, ndraws = 10000)
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
 hist(regret, breaks = 10, xlab = "Regret", main = "")
-abline(v = quantile(regret, 0.95), col = "red")
+abline(v = quantile(regret, 0.95), lwd = 2, lty = 2)
 
 wat <- table(factor(max.col(prob), levels = 1:3)) / 10000
 knitr::kable(t(wat), digits = 2)
@@ -46,7 +46,8 @@ quantile(regret, 0.95)
 # ---- Secretary Problem -----------------------------------------------------
 
 # (the book does not run this chunk when it builds; it has no output in the book, and it is commented out here: remove the comment marks to run it)
-# # one trial: screen the first r - 1 candidates, then take the first one better than all of them
+# # one trial: screen the first r - 1 candidates,
+# # then take the first one better than all of them
 # secretary <- function(n, r) {
 #   x <- sample(1:n, n)
 #   best_screen <- max(x[1:(r - 1)])
@@ -72,12 +73,13 @@ d <- read.csv("data/secretary.csv")
 # so the number screened (rejected) is rules - 1.
 par(mar = c(2.5, 3.2, 0.7, 0.5))
 plot(d$rules - 1, d$cnt / d$nmc,
-  type = "l", col = 3, lwd = 3, xlab = "Number of Candidates Screened",
-  ylab = "Probability of\nPicking the Best"
+  type = "l", lwd = 1.5, xlab = "Candidates screened",
+  ylab = "Probability of\npicking the best"
 )
+abline(v = 1000 / exp(1), lty = 2)
 plot(d$rules - 1, d$quality / 1000,
-  type = "l", col = 3, lwd = 3, xlab = "Number of Candidates Screened",
-  ylab = "Average Quality\nof Candidate"
+  type = "l", lwd = 1.5, xlab = "Candidates screened",
+  ylab = "Average quality\nof candidate"
 )
 
 # ---- Student Example -------------------------------------------------------
@@ -116,13 +118,13 @@ tr <- function(s, m) {
 }
 
 traj <- t(replicate(6, tr("Pub", 5)))
-knitr::kable(traj)
+knitr::kable(traj, col.names = paste("Step", 0:5))
 
 trajR <- apply(traj, 1:2, getR)
 disc <- 0.5^(0:5)
 trajR %*% disc %>%
   t() %>%
-  knitr::kable()
+  knitr::kable(col.names = paste("Run", 1:6))
 
 # Value function of a trajectory
 value <- function(s, m, gamma = 0.5) {
@@ -143,8 +145,10 @@ knitr::kable(t(V), digits = 2)
 
 fire <- 0.01
 P_forest <- array(0, c(4, 4, 2))
-P_forest[cbind(1:4, c(2, 3, 4, 4), 1)] <- 1 - fire  # Wait: the forest grows a year older
-P_forest[, 1, 1] <- P_forest[, 1, 1] + fire         # a fire sends it back to state 1
+# Wait: the forest grows a year older
+P_forest[cbind(1:4, c(2, 3, 4, 4), 1)] <- 1 - fire
+# a fire sends it back to state 1
+P_forest[, 1, 1] <- P_forest[, 1, 1] + fire
 P_forest[, 1, 2] <- 1
 R_forest <- cbind(Wait = c(0, 0, 0, 10), Cut = c(0, 1, 1, 1))
 
@@ -161,6 +165,85 @@ value_iteration <- function(P, R, gamma, tol = 1e-10) {
 vi <- value_iteration(P_forest, R_forest, gamma = 0.9)
 cat("Optimal policy:", vi$policy, "\nValues:", sprintf("%.1f", vi$V), "\n")
 
+# ---- The Forest Without Its Transition Matrix ------------------------------
+
+# [forest-gradient]
+reinforce <- function(episodes, baseline = TRUE, rate = 0.1, gamma = 0.9) {
+  theta <- V <- rep(0, 4)
+  path <- matrix(0.5, episodes + 1, 4)
+  dimnames(path) <- list(episodes = 0:episodes, state = 1:4)
+  s <- a <- r <- numeric(50)
+  for (k in 1:episodes) {
+    wait <- path[k, ]
+    now <- 1
+    for (t in 1:50) {
+      s[t] <- now
+      a[t] <- rbinom(1, 1, wait[now])  # 1 is Wait, 0 is Cut
+      r[t] <- R_forest[now, 2 - a[t]]
+      now <- sample(4, 1, prob = P_forest[now, , 2 - a[t]])
+    }
+    G <- r
+    for (t in 49:1) G[t] <- r[t] + gamma * G[t + 1]
+    step <- rate * gamma^(0:49) * (G - baseline * V[s]) * (a - wait[s])
+    for (t in 1:50) theta[s[t]] <- theta[s[t]] + step[t]
+    for (t in 50:1) V[s[t]] <- V[s[t]] + 0.1 * (G[t] - V[s[t]])
+    path[k + 1, ] <- plogis(theta)
+  }
+  path
+}
+
+# [forest-gradient-run]
+set.seed(1)
+round(reinforce(100)[c("0", "5", "10", "20", "100"), ], 2)
+
+# [forest-gradient-figure-code]
+# (the book does not run this chunk when it builds; its output is kept in results/09-rl/fig-forest-gradient-*)
+policy_values <- function(wait) {
+  P <- wait * P_forest[, , 1] + (1 - wait) * P_forest[, , 2]
+  r <- wait * R_forest[, 1] + (1 - wait) * R_forest[, 2]
+  solve(diag(4) - 0.9 * P, r)
+}
+young <- function(path) apply(path, 1, function(wait) policy_values(wait)[1])
+set.seed(2)
+with_V <- replicate(100, young(reinforce(100)))
+without_V <- replicate(100, young(reinforce(100, baseline = FALSE)))
+band <- function(x, col) {
+  q <- apply(x, 1, quantile, c(0.1, 0.9))
+  polygon(c(0:100, 100:0), c(q[1, ], rev(q[2, ])), col = adjustcolor(col, 0.25), border = NA)
+}
+plot(c(0, 100), c(0, 75), type = "n", xlab = "Episodes", ylab = "Value in state 1")
+band(without_V, 2)
+band(with_V, 1)
+lines(0:100, rowMeans(without_V), col = 2, lty = 2, lwd = 1.5)
+lines(0:100, rowMeans(with_V), lwd = 1.5)
+abline(h = vi$V[1], lty = 3)
+legend("bottomright", c("with baseline", "without baseline", "value iteration"),
+  col = c(1, 2, 1), lty = 1:3, lwd = c(1.5, 1.5, 1)
+)
+
+# [forest-gradient-variance-code]
+# (the book does not run this chunk when it builds; it has no output in the book, and it is commented out here: remove the comment marks to run it)
+# # Variance of the gradient estimate with and without the baseline, for a policy that waits with probability 0.9
+# estimates <- function(wait, V) {
+#   s <- a <- r <- numeric(50)
+#   now <- 1
+#   for (t in 1:50) {
+#     s[t] <- now
+#     a[t] <- rbinom(1, 1, wait[now])
+#     r[t] <- R_forest[now, 2 - a[t]]
+#     now <- sample(4, 1, prob = P_forest[now, , 2 - a[t]])
+#   }
+#   G <- r
+#   for (t in 49:1) G[t] <- r[t] + 0.9 * G[t + 1]
+#   gradient <- function(b) sapply(1:4, function(j) sum((0.9^(0:49) * (G - b) * (a - wait[s]))[s == j]))
+#   c(gradient(0), gradient(V[s]))
+# }
+# wait <- rep(0.9, 4)
+# set.seed(3)
+# g <- replicate(20000, estimates(wait, policy_values(wait)))
+# rowMeans(g)  # the first four without, the last four with the baseline: the same means
+# sum(apply(g[1:4, ], 1, var)) / sum(apply(g[5:8, ], 1, var))
+
 # ---- Bayesian Optimization -------------------------------------------------
 
 # p must be the predGP output on the grid the caller will index into.
@@ -174,13 +257,16 @@ acq <- function(p, fstar) {
 
 # [plotgp]
 plotgp <- function(x, y, XX, p) {
-  q1 <- qnorm(0.05, mean = p$mean, sd = sqrt(diag(p$Sigma)))
-  q2 <- qnorm(0.95, mean = p$mean, sd = sqrt(diag(p$Sigma)))
-  q3 <- qnorm(0.5, mean = p$mean, sd = sqrt(diag(p$Sigma)))
+  q1 <- p$mean + qt(0.05, p$df) * sqrt(diag(p$Sigma))
+  q2 <- p$mean + qt(0.95, p$df) * sqrt(diag(p$Sigma))
+  q3 <- p$mean
   ggplot() +
-    geom_line(aes(x = XX, y = q3), col = 2, lwd = 2) +
-    geom_ribbon(aes(x = XX, ymin = q1, ymax = q2), fill = "blue", alpha = 0.2) +
-    geom_point(aes(x = x, y = y), shape = 21, fill = "white", size = 2.5) +
+    geom_ribbon(aes(x = XX, ymin = q1, ymax = q2), fill = "grey80") +
+    geom_line(aes(x = XX, y = q3), linewidth = 0.7) +
+    geom_point(aes(x = x, y = y), shape = 21, size = 2,
+               fill = ifelse(length(y) > 3 & seq_along(y) == length(y), "black", "white")) +
+    scale_x_continuous(breaks = seq(0, 100, 20)) +
+    coord_cartesian(ylim = c(-14, 5)) +
     labs(x = "Number of taxis", y = "Negative profit")
 }
 
@@ -197,7 +283,8 @@ plotgp(x, profit, XX, p)
 # [fig-bo-steps]
 nextsample <- function() {
   ei <- acq(p, min(profit))
-  plot(xx, ei, type = "l", col = 2, lwd = 2, xlab = "Number of taxis", ylab = "Expected improvement")
+  plot(xx, ei, type = "l", lwd = 2, xlab = "Number of taxis", ylab = "EI")
+  abline(v = xx[which.max(ei)], lty = 2)
   xnext <- as.integer(xx[which.max(ei)])
   return(xnext)
 }
@@ -206,7 +293,7 @@ updgp <- function(xnext, f) {
   x <<- rbind(x, xnext)
   gp <<- newGP(x, profit, 1000, 1e-6, dK = TRUE)
   p <<- predGP(gp, XX)
-  plotgp(x, profit, XX, p) + theme_gray(base_size = 8)
+  plotgp(x, profit, XX, p)
 }
 invisible(nextsample()) # suggests 48; simulator was run at 44
 updgp(44, -8.4)

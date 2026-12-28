@@ -6,7 +6,7 @@ The preceding chapters developed models for cross-sectional data, where observat
 
 In 1766, Daniel Bernoulli developed the first mathematical model of disease transmission for smallpox, writing: *"I wish simply that, in matters which so closely concern the well being of the human race, no decision shall be made without all knowledge which a little analysis and calculation can provide."*
 
-One of the most famous early applications involved the plague of 1665--1666 in the village of Eyam in Derbyshire. The data, shown below, tracked susceptible individuals ($S$) and infected individuals ($I$) over time:
+A famous data set comes from the plague of 1665--1666 in the village of Eyam in Derbyshire [@raggett1982modelling]. The data, shown below, tracked susceptible individuals ($S$) and infected individuals ($I$) over time:
 
 | Date (1666) | Susceptibles | Infectives |
 |-------------|--------------|------------|
@@ -44,11 +44,7 @@ Modern epidemic forecasting combines compartmental models with Bayesian methods 
 The `bsts` package for R fits Bayesian structural time series models (also called state space models, Kalman filter models, or dynamic linear models). Available on CRAN via `install.packages("bsts")`, it is similar to Prophet but more customizable.
 
 
-
-
 The chapter covers three examples: *Nowcasting* (local linear trend, seasonal models, spike-and-slab priors), *Long-term forecasting* (semilocal linear trend), and *Recession modeling* (non-Gaussian responses, serial dependence).
-
-
 
 
 ## Structural Time Series Models
@@ -92,8 +88,8 @@ rw <- rep(p[1], n)
 for (i in 2:n) {
   rw[i] <- max(min(p), rw[i - 1] + rnorm(1, mu, s))
 }
-plot(p, xlab = "Trading day", ylab = "AAPL Price", type = "l", lwd = 2, col = "blue")
-plot(rw, type = "l", xlab = "Trading day", ylab = "AAPL Price", lwd = 2, col = "red")
+plot(p, xlab = "Trading day", ylab = "AAPL Price", type = "l", lwd = 2, col = 4)
+plot(rw, type = "l", xlab = "Trading day", ylab = "AAPL Price", lwd = 2, col = 2)
 ```
 
 In the example above, one of the plots shows the price of Apple stock from 2021-01-01 to 2022-12-31. The other plot is a sequence generated from a random walk with the drift of the Apple price, one tenth of its daily volatility and a floor at its lowest price. Can you spot which one is which?
@@ -104,14 +100,14 @@ Structural time series models are useful because they are flexible and modular. 
 ::: {#exm-Nowcasting}
 ## Nowcasting
 
-@scott2014predicting and @scott2015bayesian used structural time series models to show how Google search data can be used to improve short-term forecasts ("nowcasts") of economic time series. The figure below shows the motivating dataset from @scott2014predicting, which is also included with the `bsts` package. The data consist of the weekly initial claims for unemployment insurance in the US, as reported by the US Federal Reserve. Like many official statistics, they are released with delay and subject to revision. At the end of the week, the economic activity determining these numbers has taken place, but the official numbers are not published until several days later. For economic decisions based on these and similar numbers, it would help to have an early forecast of the current week's number as of the close of the week. Thus the output of this analysis is truly a "nowcast" of data that has already happened rather than a "forecast" of data that will happen in the future.
+@scott2014predicting and @scott2015bayesian used structural time series models to show how Google search data can be used to improve short-term forecasts ("nowcasts") of economic time series. The figure below shows the motivating dataset from @scott2014predicting, which is also included with the `bsts` package. The data consist of the weekly initial claims for unemployment insurance in the US, as reported by the US Department of Labor. Like many official statistics, they are released with delay and subject to revision. At the end of the week, the economic activity determining these numbers has taken place, but the official numbers are not published until several days later. For economic decisions based on these and similar numbers, it would help to have an early forecast of the current week's number as of the close of the week. Thus the output of this analysis is truly a "nowcast" of data that has already happened rather than a "forecast" of data that will happen in the future.
 
 ```{r, warning=F,message=F, fig.height=2.5}
 #| label: fig-bsts
 #| fig-cap: "Weekly initial claims for unemployment in the US."
 library(bsts) # load the bsts package
 data(iclaims) # bring the initial.claims data into scope
-plot(initial.claims$iclaimsNSA, lwd = 2, xlab = "Year", ylab = "Initial claims (standardized)", col = "blue")
+plot(initial.claims$iclaimsNSA, lwd = 2, xlab = "Year", ylab = "Initial claims (standardized)", col = 4)
 ```
 
 There are two sources of information about the current value $y_t$ in the initial claims series: past values $y_{t-\tau}$ describing the time series behavior of the series, and contemporaneous predictors $x_t$ from a data source which is correlated with $y_t$, but which is available without the delay exhibited by $y_t$. The time series structure shows an obvious trend (in which the financial and housing crises in 2008--2009 are apparent) as well as a strong annual seasonal pattern. The external data source explored by Scott and Varian was search data from Google trends with search queries such as "how to file for unemployment" having obvious relevance.
@@ -119,7 +115,7 @@ There are two sources of information about the current value $y_t$ in the initia
 Scott and Varian modeled the data using a structural time series with three state components: 
 
 - trend $\mu_t$
-- seasonal pattern $\tau_t$  
+- seasonal pattern $\tau_t$
 - regression component $\beta^\top x_t$. 
 
 The model is
@@ -146,45 +142,38 @@ model1 <- bsts(initial.claims$iclaimsNSA, state.specification = ss, niter = 1000
 load("data/timeseries/model123.RData")
 ```
 
-The first thing to do when fitting a `bsts` model is to specify the contents of the latent state vector $\alpha_t$. The `bsts` package offers a library of state models, which are included by adding them to a state specification (which is just a list with a particular format). The call to `AddLocalLinearTrend` above adds a local linear trend state component to an empty state specification (the `list()` in its first argument). The call to `AddSeasonal` adds a seasonal state component with 52 seasons to the state specification created on the previous line. The state vector $\alpha_t$ is formed by concatenating the state from each state model. Similarly, the vector $Z_t$ is formed by concatenating the $Z$ vectors from the two state models, while the matrices $T_t$ and $R_t$ are combined in block-diagonal fashion.
+The state vector $\alpha_t$ is formed by concatenating the state from each state model. Similarly, the vector $Z_t$ is formed by concatenating the $Z$ vectors from the two state models, while the matrices $T_t$ and $R_t$ are combined in block-diagonal fashion. The model is fit using an MCMC algorithm (@fig-claims).
 
-The state specification is passed as an argument to `bsts`, along with the data and the desired number of MCMC iterations. The model is fit using an MCMC algorithm, which in this example takes about 20 seconds to produce 1000 MCMC iterations. The returned object is a list (with class attribute `bsts`). You can see its contents by typing
-```{r}
-#| echo: true
-names(model1)
-```
-The first few elements contain the MCMC draws of the model parameters. Most of the other elements are data structures needed by various S3 methods (`plot, print, predict`, etc.) that can be used with the returned object. MCMC output is stored in vectors (for scalar parameters) or arrays (for vector or matrix parameters), where the first index in the array corresponds to MCMC iteration number, and the remaining indices correspond to dimension of the deviate being drawn.
-
-Most users won't need to look inside the returned `bsts` object because standard tasks like plotting and prediction are available through familiar S3 methods. For example, there are several plot methods available.
-```{r, echo=-(1:3)}
+```{r, echo=-c(1, 2, 5)}
 #| label: fig-claims
 #| fig-cap: "Structural time series model for unemployment claims."
 #| fig-subcap:
-#|   - "Prediction"
+#|   - "Posterior of the state"
 #|   - "Components"
 #| layout-nrow: 2
 #| fig-height: 2.5
-par(mar = c(4, 4, 2, 0))
 model1$state.specification[[1]]$name <- dimnames(model1$state.contributions)[[2]][1] <- "Trend"
 model1$state.specification[[2]]$name <- dimnames(model1$state.contributions)[[2]][2] <- "Seasonal"
-plot(model1, ylab = "Claims (standardized)")
-plot(model1, "components", ylab = "Contribution")
+plot(model1, ylab = "Claims (standardized)", xlab = "Year", show.actuals = FALSE,
+  burn = 200)
+points(model1$timestamp.info$timestamps, model1$original.series, pch = 1,
+  cex = 0.25, col = "grey50")
+par(mar = c(2.5, 2.5, 1.5, 0.5), cex.axis = 0.6, cex.lab = 0.7, cex.main = 0.7)
+plot(model1, "components", ylab = "Contribution", xlab = "Year", burn = 200)
 ```
-@fig-claims-1 above shows the posterior distribution of the model state. Circles are actual data points. @fig-claims-2 shows the individual state components. The plot looks fuzzy because it is showing the marginal posterior distribution at each time point.
+@fig-claims-1 shows the posterior distribution of the conditional mean $Z_t^\top\alpha_t$ given the full data $y=y_1,\ldots,y_T$. Circles are actual data points. @fig-claims-2 shows the individual state components. The plot looks fuzzy because it is showing the marginal posterior distribution at each time point.
 
-
-The default plot method plots the posterior distribution of the conditional mean $Z_t^\top\alpha_t$ given the full data $y=y_1,\ldots,y_T$. Other plot methods can be accessed by passing a string to the plot function. For example, to see the contributions of the individual state components, pass the string "components" as a second argument, as shown above. You can get a list of all available plots by passing the string `help` as the second argument.
-
-To predict future values, there is a `predict` method. For example, to predict the next 12 time points, you would use the following commands.
-```{r predict1, echo=-1}
+To predict the next 12 time points and plot them along with the last 104 time points (2 years) of the original series (@fig-predict1), you would use the following commands. The argument `burn = 200` discards the first 200 MCMC draws.
+```{r}
+#| label: fig-predict1
+#| fig-cap: "Forecast of the next 12 weeks of claims: posterior median (solid) and 95% prediction interval (dashed), after the last two years of data."
+#| echo: true
 #| fig-align: "center"
 #| fig-height: 2.5
-par(mar = c(4, 4, 0.5, 0))
-pred1 <- predict(model1, horizon = 12)
-plot(pred1, plot.original = 156, ylab = "Claims (standardized)", xlab = "Year")
+pred1 <- predict(model1, horizon = 12, burn = 200)
+plot(pred1, plot.original = 104, ylab = "Claims (standardized)", xlab = "Year",
+  median.color = 1, interval.color = "grey30")
 ```
-
-The output of predict is an object of class `bsts.prediction`, which has its own `plot` method. The `plot.original = 156` argument says to plot the prediction along with the last 156 time points (3 years) of the original series. 
 :::
 
 ## Regression with Spike and Slab Priors
@@ -198,23 +187,28 @@ When fitting `bsts` models that contain a regression component, extra arguments 
 ```{r,eval=FALSE}
 #| echo: true
 # Fit a bsts model with expected model size 1, the default.
-model2 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000, data = initial.claims)
+model2 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000,
+  data = initial.claims)
 # Fit a bsts model with expected model size 5, to include more coefficients.
-model3 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000, data = initial.claims, expected.model.size = 5) # Passed to SpikeSlabPrior.
+# expected.model.size is passed to SpikeSlabPrior.
+model3 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000,
+  data = initial.claims, expected.model.size = 5)
 ```
 
-To examine the output you can use the same plotting functions as before. For example, to see the contribution of each state component, you can type
-```{r plotmodel2, echo=-(1:3)}
+To examine the output you can use the same plotting functions as before. For example, to see the contribution of each state component (@fig-plotmodel2), you can type
+```{r, echo=-(1:3)}
+#| label: fig-plotmodel2
+#| fig-cap: "Contribution of each state component when the search terms enter as regressors."
 #| fig-height: 2.6
-par(mar = c(4, 4, 3, 0), cex.axis = 0.75, cex.lab = 1.05, cex.main = 0.75)
+par(mar = c(2.5, 2.5, 1.5, 0.5), cex.axis = 0.9, cex.lab = 1.05, cex.main = 1.05)
 model2$state.specification[[1]]$name <- dimnames(model2$state.contributions)[[2]][1] <- "Trend"
 model2$state.specification[[2]]$name <- dimnames(model2$state.contributions)[[2]][2] <- "Seasonal"
-plot(model2, "comp", ylab = "Contribution")
+plot(model2, "comp", ylab = "Contribution", xlab = "Year")
 ```
 
 It produces the  contribution of each state component to the initial claims data, assuming a regression component with default prior. Compare to the previous model. The regression component is explaining a substantial amount of variation in the initial claims series.
 
-There are also plotting functions that you can use to visualize the regression coefficients. The following commands plot posterior inclusion probabilities for predictors in the "initial claims" nowcasting example assuming an expected model size of  1 and  5.
+There are also plotting functions that you can use to visualize the regression coefficients. The following commands plot posterior inclusion probabilities for predictors in the "initial claims" nowcasting example assuming an expected model size of  1 and  5 (@fig-model23).
 ```{r, echo=-c(1, 4)}
 #| label: fig-model23
 #| fig-cap: "Variable Importance"
@@ -234,7 +228,7 @@ Each bar is the posterior inclusion probability of a predictor, and its shade is
 
 The search terms "unemployment office" and "Idaho unemployment" show up with probability close to one in both models. Increasing the expected model size from 1 (the default) to 5 gives noticeable probability to other terms, such as "New Jersey unemployment" and "filing unemployment" (about 0.4 and 0.3), but none of them is included with high probability.
 
-Those probabilities are the share of MCMC draws in which each $\beta$ is nonzero.
+Those probabilities are the share of MCMC draws in which each $\beta$ is nonzero. @fig-bstshist shows the draws of two coefficients. The coefficient of "unemployment office" has two modes in the larger model: it is lower in the draws that also include "New Jersey unemployment" or "filing unemployment".
 
 ```{r}
 #| label: fig-bstshist
@@ -260,7 +254,7 @@ As part of the model fitting process, the algorithm generates the one-step-ahead
 
 The one-step prediction errors are a useful diagnostic for comparing several `bsts` models that have been fit to the same data. They are used to implement the function `CompareBstsModels`, which is called as shown below.
 
-```{r compareRUE, echo=-(1:2)}
+```{r fig-compare-models, echo=-(1:2)}
 #| fig-height: 3.5
 #| fig-cap: "Comparison of Errors for the three models."
 # bsts::CompareBstsModels with shorter axis titles, a gap between the two panels and an unboxed legend in the lower right
@@ -286,11 +280,13 @@ CompareBstsModels(
     "Model 2" = model2,
     "Model 3" = model3
   ),
-  colors = c("black", "red", "blue")
+  colors = c(1, 2, 4)
 )
 ```
 
-The bottom panel shows the original series. The top panel shows the cumulative total of the mean absolute one-step prediction errors for each model. The final time point in the top plot is proportional to the mean absolute prediction error for each model, but plotting the errors as a cumulative total lets you see particular spots where each model encountered trouble, rather than just giving a single number describing each model's predictive accuracy. This figure shows that the Google data help explain the large spike near 2009, where model 1 accumulates errors at an accelerated rate, but models 2 and 3 continue accumulating errors at about the same rate they had been before. The fact that the lines for models 2 and 3 overlap in this figure means that the additional predictors allowed by the relaxed prior used to fit model 3 do not yield additional predictive accuracy.
+The bottom panel of @fig-compare-models shows the original series. The top panel shows the cumulative total of the mean absolute one-step prediction errors for each model. The final time point in the top plot is proportional to the mean absolute prediction error for each model, but plotting the errors as a cumulative total lets you see particular spots where each model encountered trouble, rather than just giving a single number describing each model's predictive accuracy. This figure shows that the Google data help explain the large spike near 2009, where model 1 accumulates errors at an accelerated rate, but models 2 and 3 continue accumulating errors at about the same rate they had been before. The fact that the lines for models 2 and 3 overlap in this figure means that the additional predictors allowed by the relaxed prior used to fit model 3 do not yield additional predictive accuracy.
+
+## Choosing a Trend Model
 
 ::: {#exm-LongTermForecasting}
 ## Long-term Forecasting
@@ -312,7 +308,7 @@ $$
 $$
 which means that uncertainty grows to a finite asymptote, rather than infinity, in the distant future. The `bsts` package offers autoregressive state models through the functions `AddAr`, when you want to specify a certain number of lags, and `AddAutoAr` when you want the software to choose the important lags for you.
 
-A hybrid model modifies the local linear trend model by replacing the random walk on the slope with a stationary AR(1) process, while keeping the random walk for the level of the process. The `bsts` package refers to this is the "semilocal linear trend" model.
+A hybrid model modifies the local linear trend model by replacing the random walk on the slope with a stationary AR(1) process, while keeping the random walk for the level of the process. The `bsts` package refers to this as the "semilocal linear trend" model.
 \begin{align*}
 \mu_{t+1}=&    \mu_t+\delta_t+\eta_{0t}\\
 \delta_{t+1}=& D+\rho(\delta_t-D)+\eta_{1t}
@@ -321,10 +317,10 @@ The $D$ parameter is the long-run slope of the trend component, to which $\delta
 ```{r, message=F,results='hide'}
 #| label: sp500
 #| fig-cap: "Daily closing values for the S&P 500 stock market index."
-#| fig-height: 3
+#| fig-height: 2
 GSPC <- read.csv("data/GSPC.csv")
 GSPC <- xts(GSPC, order.by = as.Date(rownames(GSPC), "%Y-%m-%d"))
-plot(GSPC$GSPC.Adjusted, main = "")
+plot(as.Date(index(GSPC)), as.numeric(GSPC$GSPC.Adjusted), type = "l", xlab = "Year", ylab = "S&P 500 closing value")
 ```
 
 Consider two forecasts of the daily values of this series, the column `GSPC.Adjusted` of the `xts` object `GSPC`, for the next 360 days. The first assumes the local linear trend model. The second assumes the semilocal linear trend.
@@ -351,16 +347,18 @@ The figure below shows long-term forecasts of the S&P 500 closing values under t
 load("data/timeseries/model12-sp500.RData")
 pred1 <- predict(model1, horizon = 360)
 pred2 <- predict(model2, horizon = 360)
-plot(pred2, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year")
-plot(pred1, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year")
+plot(pred2, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year", median.color = 1, interval.color = "grey40")
+plot(pred1, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year", median.color = 1, interval.color = "grey40")
 ```
 
-Not only are the forecast expectations from the two models different, but the forecast errors from the local linear trend model are implausibly wide, including a small but nonzero probability that the S&P 500 index could close near zero in the next 360 days. The error bars from the semilocal linear trend model are far more plausible, and more closely match the uncertainty observed over the life of the series thus far.
+Not only are the forecast expectations from the two models different, but the forecast errors from the local linear trend model are implausibly wide, with a 95% interval that reaches zero and below, values that the S&P 500 index cannot take. The error bars from the semilocal linear trend model are far more plausible, and more closely match the uncertainty observed over the life of the series thus far.
 :::
+
+## Forecasting Recessions
 
 ::: {#exm-Recession}
 ## Recession Modeling Using Non-Gaussian Data
-Although we have largely skipped details about how the `bsts` software fits models, the Gaussian error assumptions in the observation and transition equations are important for the model fitting process. Part of that process involves running data through the Kalman filter, which assumes Gaussian errors in both the observation and transition equations. In many settings where Gaussian errors are obviously inappropriate, such as for binary or small count data, one can introduce latent variables that give the model a conditionally Gaussian representation. Well known "data augmentation" methods exist for probit regression (@albert1993bayesian) and models with student-T errors (@geweke1993bayesian). Somewhat more complex methods exist for logistic regression (@fruhwirth-schnatter2007auxiliary, @held2006bayesian, @gramacy2012simulationbased) and Poisson regression (@fruhwirth-schnatter2008improved). Additional methods exist for quantile regression (@benoit2012binary), support vector machines (@polson2011data), and multinomial logit regression (@fruhwirth-schnatter2010data). These are not currently provided by the `bsts` package, but they might be added in the future.
+Although we have largely skipped details about how the `bsts` software fits models, the Gaussian error assumptions in the observation and transition equations are important for the model fitting process. Part of that process involves running data through the Kalman filter, which assumes Gaussian errors in both the observation and transition equations. In many settings where Gaussian errors are obviously inappropriate, such as for binary or small count data, one can introduce latent variables that give the model a conditionally Gaussian representation. Well known "data augmentation" methods exist for probit regression (@albert1993bayesian) and models with student-T errors (@geweke1993bayesian). Somewhat more complex methods exist for logistic regression (@fruhwirth-schnatter2007auxiliary, @held2006bayesian, @gramacy2012simulationbased) and Poisson regression (@fruhwirth-schnatter2008improved). Additional methods exist for quantile regression (@benoit2012binary), support vector machines (@polson2011data), and multinomial logit regression (@fruhwirth-schnatter2010data). The `bsts` package does not provide these.
 
 To see how non-Gaussian errors can be useful, consider the analysis done by @berge2016which, who used Bayesian model averaging (BMA) to investigate which of several economic indicators would best predict the presence or absence of a recession. We will focus on their nowcasting example, which models the probability of a recession at the same time point as the predictor variables. @berge2016which also analyzed the data with the predictors at several lags.
 
@@ -370,11 +368,12 @@ The model used in @berge2016which was a probit regression, with Bayesian model a
 #| fig-cap: "Recession periods identified by NBER."
 #| fig-height: 2
 dat <- read.csv("data/timeseries/rec_data_20160613.csv")
-rec <- ts(dat$nber, start = c(1973, 1), end = c(2016, 5), frequency = 12)
-plot(rec, type = "l", col = "blue", ylab = "Recession")
+rec <- ts(dat$nber, start = c(1973, 4), end = c(2016, 5), frequency = 12)
+plot(rec, type = "s", xlab = "Year", ylab = "Recession (1 = yes)", yaxt = "n")
+axis(2, at = 0:1)
 ```
 
-The BMA done by @berge2016which is essentially the same as fitting a logistic regression under a spike-and-slab prior with the prior inclusion probability of each predictor set to 1/2. That analysis can be run using the BoomSpikeSlab R package (@scott2022boomspikeslab), which is similar to `bsts`, but with only a regression component and no time series.
+The BMA done by @berge2016which is close to fitting a logistic regression (the two differ only in the link function) under a spike-and-slab prior with the prior inclusion probability of each predictor set to 1/2. That analysis can be run using the BoomSpikeSlab R package (@scott2022boomspikeslab), which is similar to `bsts`, but with only a regression component and no time series.
 
 The logistic regression model ignores serial dependence in the data. To capture serial dependence, consider the following dynamic logistic regression model with a local level trend model.
 \begin{align*}
@@ -385,12 +384,12 @@ Here  $p_t$  is the probability of a recession at time $t$, and $x_t$ is the set
 
 
 | Variable                          | Definition/notes                       | Transformation    |
-|-----------------------------------|----------------------------------------|-------------------|
+|--------------------------------------|------------------------------------------|---------------------|
 | *Financial Variables*             |                                        |                   |
 | Slope of yield curve              | 10-year Treasury less 3-month yield    |                   |
 | Level of yield curve              |                                        |                   |
 | Curvature of yield curve          | 2 x 2-year minus 3-month and 10-year   |                   |
-| GZ index                          | Gilchrist and Zakrajsek (AER, 2012)    |                   |
+| GZ credit spread                  | Gilchrist and Zakrajsek (AER, 2012)    |                   |
 | TED spread                        | 3-month ED less 3-month Treasury yield |                   |
 | Aaa corporate spread              | Aaa less 10-year Treasury yield        |                   |
 | BBB corporate spread              | BBB less 10-year Treasury yield        |                   |
@@ -407,7 +406,6 @@ Here  $p_t$  is the probability of a recession at time $t$, and $x_t$ is the set
 | Initial claims                    | 4-week moving average                  | 3-month log diff. |
 | Weekly hours, manufacturing       |                                        | 3-month log diff. |
 | Purchasing managers index         |                                        | 3-month log diff. |
-
 
 
 First, we prepare the data by shifting it by $h$, which is the forecast horizon ($h=0$ is the nowcast): `y.h` is the recession indicator and `dat.h` the table of predictors.
@@ -443,50 +441,58 @@ ss <- AddLocalLevel(list(), y.h,
 )
 # Tell bsts that the observation equation should be a logistic regression by
 # passing the 'family = "logit"' argument.
-ts.model <- bsts(y.h ~ ., ss, data = dat.h, niter = 20000, family = "logit", expected.model.size = 10)
+ts.model <- bsts(y.h ~ ., ss, data = dat.h, niter = 20000, family = "logit",
+  expected.model.size = 10)
 ```
 ```{r load-nber-model, include=F}
 load("data/timeseries/tsmodel-nber.RData")
 ```
 
-Now let's plot the results. The shaded bands in the right panel mark the recessions.
+Now let's plot the results. The shaded bands in the lower panel of @fig-nber-plot mark the recessions.
 
-```{r nber-plot}
-#| layout-ncol: 2
-#| fig-width: 2.6
-#| fig-height: 3
-op <- par(ps = 6, cex.axis = 1, cex.lab = 1.4, mar = c(2.5, 2.5, 0.5, 1))
-plot(ts.model, "coef")
-plot(ts.model, ylab = expression(logit(p[t])), xlab = "Month")
+```{r}
+#| label: fig-nber-plot
+#| fig-cap: "Dynamic logistic regression for the probability of a recession."
+#| fig-subcap:
+#|   - "The eight indicators with the highest posterior inclusion probability."
+#|   - "Posterior distribution of $\\mathrm{logit}(p_t)$; the shaded bands are recessions."
+#| layout-nrow: 2
+#| fig-width: 5.5
+#| fig-height: 2.4
+# plain names of the indicators in place of the column codes
+nm <- c(level = "Yield curve level", slope = "Yield curve slope", curve = "Yield curve curvature", ted = "TED spread", aaa10y = "Aaa spread", baa10y = "BBB spread", sp500ret1 = "S&P 500, 1 month", sp500ret3 = "S&P 500, 3 months", twd = "Trade-weighted dollar", vix = "VIX", rpce = "Consumption", rdpi = "Disposable income", ip = "Industrial production", house = "Housing permits", emp = "Payroll employment", ic = "Initial claims", wkhr = "Weekly hours", pmi = "PMI", gz = "GZ credit spread")
+plain <- function(x) ifelse(x %in% names(nm), nm[x], x)
+colnames(ts.model$coefficients) <- plain(colnames(ts.model$coefficients))
+colnames(ts.model$predictors) <- plain(colnames(ts.model$predictors))
+op <- par(ps = 8, cex.axis = 1, cex.lab = 1, mar = c(2.5, 2.5, 0.5, 1))
+plot(ts.model, "coef", number.of.variables = 8)
+par(mar = c(2.5, 2.5, 0.5, 1))
+month <- seq(as.Date("1973-04-01"), by = "month", length.out = length(y.h))
+plot(ts.model, time = month, ylab = expression(logit(p[t])), xlab = "Year")
 r <- rle(y.h == 1)
 e <- cumsum(r$lengths)
-for (i in which(r$values)) rect(e[i] - r$lengths[i] + 1, par("usr")[3], e[i], par("usr")[4], col = adjustcolor("blue", 0.2), border = NA)
+for (i in which(r$values)) rect(month[e[i] - r$lengths[i] + 1], par("usr")[3], month[e[i]], par("usr")[4], col = adjustcolor("black", 0.15), border = NA)
 par(op)
 ```
 
-```{r ts.model}
+Notice that the distribution of $\mathrm{logit}(p_t)$ is moving to very large values during a recession, and to very small values outside of a recession. This effect captures the strong serial dependence in the recession data. Recessions are rare, but once they occur they tend to persist (@fig-nber-predictors). Assuming independent time points is therefore unrealistic, and it substantially overstates the amount of information available to identify logistic regression coefficients.
+
+```{r}
+#| label: fig-nber-predictors
+#| fig-cap: "The recession indicator (thick line) and the indicators with inclusion probability above 0.1, all standardized, and with the sign reversed for an indicator whose coefficient is negative, such as payroll employment; a darker line has a higher probability. Month 1 is April 1973."
 #| fig-width: 5.5
 #| fig-height: 4.1
 incl <- colMeans(ts.model$coefficients[-(1:SuggestBurn(0.1, ts.model)), ] != 0)
 incl <- sort(incl[incl > 0.1], decreasing = TRUE)
 plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 13.5))
-legend("top", c("recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c("blue", gray(1 - incl)), ncol = 3, bty = "n", cex = 0.7)
+lines(ts.model$timestamp.info$timestamps, scale(ts.model$original.series), col = 4, lwd = 3)
+legend("top", c("Recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c(palette()[4], gray(1 - incl)), ncol = 3)
 title(xlab = "Month")
 ```
-Notice that the distribution of $\mathrm{logit}(p_t)$ is moving to very large values during a recession, and to very small values outside of a recession. This effect captures the strong serial dependence in the recession data. Recessions are rare, but once they occur they tend to persist. Assuming independent time points is therefore unrealistic, and it substantially overstates the amount of information available to identify logistic regression coefficients. 
 ::: 
 
 ## Final Remarks on Structural Models
-The preceding examples have shown that the `bsts` software package can handle several nonstandard, but useful, time series applications. These include the ability to handle large numbers of contemporaneous predictors with spike and slab priors, the presence of trend models suitable for long-term forecasting, and the ability to handle non-Gaussian data.  Further, `bsts` offers support for multiple seasonalities. For example, if you have several weeks of hourly data, then you will have an hour-of-day effect as well as a day-of-week effect. You can model these using a single seasonal effect with 168 seasons (which would allow for different hourly effects on weekends and weekdays), or you can assume additive seasonal patterns using the season.duration argument to `AddSeasonal`.
-```
-ss <- AddSeasonal(ss, y, nseasons = 24)
-ss <- AddSeasonal(ss, y, nseasons = 7, season.duration = 24)
-```
-The latter specifies that each daily effect should remain constant for 24 hours. For modeling physical phenomena, `bsts` also offers trigonometric seasonal effects, which are sine and cosine waves with time-varying coefficients. You obtain these by calling AddTrig. Time varying effects are available for arbitrary regressions with small numbers of predictor variables through a call to `AddDynamicRegression`.
-
-In addition to the trend models discussed so far, the function `AddStudentLocalLinearTrend` gives a version of the local linear trend model that assumes student-t  errors instead of Gaussian errors. This is a useful state model for short-term predictions when the mean of the time series exhibits occasional dramatic jumps. Student-t  errors can be introduced into the observation equation by passing the `family = "student"` argument to the `bsts` function call. Allowing for heavy-tailed errors in the observation equation makes the model robust against individual outliers, while heavy tails in the state model provides robustness against sudden persistent shifts in level or slope. This can lead to tighter prediction limits than Gaussian models when modeling data that have been polluted by outliers. The observation equation can also be set to a Poisson model for small count data if desired.
-
-Finally, the most recent update to `bsts` supports data with multiple observations at each time stamp. The Gaussian version of the model is
+Structural models extend in several directions. If you have several weeks of hourly data, then you will have an hour-of-day effect as well as a day-of-week effect. You can model these using a single seasonal effect with 168 seasons (which would allow for different hourly effects on weekends and weekdays), or you can assume additive seasonal patterns. Allowing for heavy-tailed errors in the observation equation makes the model robust against individual outliers, while heavy tails in the state model provides robustness against sudden persistent shifts in level or slope. With multiple observations at each time stamp, the Gaussian version of the model is
 \begin{align*}
 y_{it} = &\beta^\top x_{it} + Z_t^\top\alpha_t + \epsilon_{it}\\
 \alpha_{t+1} = & T_t \alpha_t + R_t \eta_t,
@@ -497,14 +503,12 @@ which is best understood as a regression model with a time varying intercept.
 
 Structural time series models and `bsts` provide interpretable, probabilistic forecasts, but the field has evolved rapidly in response to the scale of commercial applications. *A fundamental trade-off runs through this evolution: state-space models offer transparency and uncertainty quantification, while modern machine learning approaches prioritize raw predictive performance.*
 
-### Modern Era Forecasting
-A recent post by the Amazon Science group @amazon2021history describes the evolution of the time series algorithms used for forecasting from 2007 to 2021.
+### Stationary Series
+Traditional time series models work best for stationary series, or for series made stationary once trend and seasonality are removed. A stationary time series is one whose properties do not depend on the time at which the series is observed. For example, a white noise series is stationary - it does not matter when you observe it; it should look much the same at any point in time.
 
-![The evolution of Amazon's forecasting algorithms, after @amazon2021history.](fig/amazon.jpeg){width=60% fig-align="center"}
-
-They went from standard textbook time series forecasting methods to make predictions to the quantile-based transformer models. Traditional TS models work best for stationary series, or for series made stationary once trend and seasonality are removed. A stationary time series is one whose properties do not depend on the time at which the series is observed. For example, a white noise series is stationary - it does not matter when you observe it; it should look much the same at any point in time.
-
-```{r whitenoise}
+```{r}
+#| label: fig-whitenoise
+#| fig-cap: "One hundred simulated values of Gaussian white noise."
 #| fig-width: 3.3
 #| fig-height: 1.6
 #| fig-align: "center"
@@ -513,31 +517,35 @@ set.seed(97) # McDavid
 yt <- rnorm(100)
 plot(yt, type = "l", xlab = "Time", ylab = expression(y[t]))
 ```
-We know how to deal with trends and seasonality quite well. Thus, those types of non-stationarity are not an issue. Below are some examples of time series data. Although most of those are not stationary, we can model them using traditional techniques (@hyndman2021forecasting).
+We know how to deal with trends and seasonality quite well. Thus, those types of non-stationarity are not an issue. @fig-stationary shows some examples of time series data. Although most of those are not stationary, we can model them using traditional techniques (@hyndman2021forecasting).
 
 ```{r, echo=FALSE, warning=FALSE,message=F,echo=F}
 #| label: fig-stationary
-#| fig-cap: "Which of these series are stationary? (a) Dow Jones index on 292 consecutive days; (b) Daily change in the Dow Jones index on 292 consecutive days; (c) Annual number of strikes in the US; (d) Monthly sales of new one-family houses sold in the US; (e) Annual price of a dozen eggs in the US (constant dollars); (f) Monthly total of pigs slaughtered in Victoria, Australia; (g) Annual total of lynx trapped in the McKenzie River district of north-west Canada; (h) Monthly Australian beer production; (i) Monthly Australian electricity production."
+#| fig-cap: "Which of these series are stationary? (a) Dow Jones index on 292 consecutive days; (b) Daily change in the Dow Jones index on 292 consecutive days; (c) Annual number of strikes in the US; (d) Monthly sales of new one-family houses sold in the US; (e) Annual price of a dozen eggs in the US (constant dollars); (f) Monthly total of pigs slaughtered in Victoria, Australia; (g) Annual total of lynx trapped in the Mackenzie River district of north-west Canada; (h) Monthly Australian beer production; (i) Monthly Australian electricity production."
 #| fig-height: 5.4
 library(fma)
 library(fpp2)
 library(gridExtra)
 pl <- list()
-pl[[1]] <- autoplot(dj, main = "(a)", xlab = "Day", ylab = "Dow Jones index") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[2]] <- autoplot(diff(dj), main = "(b)", xlab = "Day", ylab = "Daily change") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[3]] <- autoplot(strikes, main = "(c)", xlab = "Year", ylab = "Strikes") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[4]] <- autoplot(fma::hsales, main = "(d)", xlab = "Year", ylab = "House sales") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[5]] <- autoplot(eggs, main = "(e)", xlab = "Year", ylab = "Egg price") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[6]] <- autoplot(pigs, main = "(f)", xlab = "Year", ylab = "Pigs slaughtered") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[7]] <- autoplot(lynx, main = "(g)", xlab = "Year", ylab = "Lynx trapped") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[8]] <- autoplot(beer, main = "(h)", xlab = "Year", ylab = "Beer production") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[9]] <- autoplot(elec, main = "(i)", xlab = "Year", ylab = "Electricity") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-gridExtra::marrangeGrob(pl, nrow = 3, ncol = 3, top = "")
+pl[[1]] <- autoplot(dj, main = "(a)", xlab = "Day", ylab = "Dow Jones index")
+pl[[2]] <- autoplot(diff(dj), main = "(b)", xlab = "Day", ylab = "Daily change")
+pl[[3]] <- autoplot(strikes, main = "(c)", xlab = "Year", ylab = "Strikes")
+pl[[4]] <- autoplot(fma::hsales, main = "(d)", xlab = "Year", ylab = "House sales")
+pl[[5]] <- autoplot(eggs, main = "(e)", xlab = "Year", ylab = "Egg price")
+pl[[6]] <- autoplot(pigs, main = "(f)", xlab = "Year", ylab = "Pigs slaughtered")
+pl[[7]] <- autoplot(lynx, main = "(g)", xlab = "Year", ylab = "Lynx trapped")
+pl[[8]] <- autoplot(beer, main = "(h)", xlab = "Year", ylab = "Beer production")
+pl[[9]] <- autoplot(elec, main = "(i)", xlab = "Year", ylab = "Electricity")
+pl <- lapply(pl, function(p) {
+  p$layers[[1]]$aes_params$linewidth <- 0.3
+  p + scale_x_continuous(breaks = scales::breaks_pretty(3))
+})
+gridExtra::marrangeGrob(pl, nrow = 3, ncol = 3, top = "", layout_matrix = matrix(1:9, 3, byrow = TRUE))
 ```
 
 However, when you try to forecast for a time series with no prior history or non-recurrent "jumps", like recessions, traditional models are unlikely to work well.
 
-Amazon used a sequence of "patches" to hack the model and to make it produce useful results. All of those required manual feature engineering and led to less transparent and fragile models. One solution is to use random forests.
+Patching such models by manual feature engineering can make them less transparent and more fragile. One alternative is to use random forests.
 
 ## Quantile Regression Forests
 Most estimators during prediction return $\E{Y \mid X}$, which can be interpreted as the answer to the question, what is the expected value of your output given the input?
@@ -554,7 +562,7 @@ $$
 $$
 where $L_t(x)$ denotes the leaf of tree $t$ that $x$ falls into.
 
-Informally, what it means that for a new unknown sample, we first find the leaf that it falls into at each tree. Then for each $(X, y)$ in the training data, a weight is given to $y$ at each tree in the following manner.
+Informally, it means that for a new unknown sample we first find the leaf that it falls into at each tree. Then for each $(X, y)$ in the training data, a weight is given to $y$ at each tree in the following manner.
 
 1. If it is in the same leaf as the new sample, then the weight is one over the number of training samples in that leaf.
 1. If not, then the weight is zero.
@@ -564,86 +572,17 @@ These weights for each y are summed up across all trees and averaged. Now, since
 
 Motivated by the success of gradient boosting models for predicting Walmart sales (@kaggle2020m5), @januschowski2022forecasting tries to explain why tree-based methods were so widely used for forecasting.  
 
-![Predictive distribution of a quantile forest, from the training values in the leaves that $x$ reaches in each tree. Reproduced from @januschowski2022forecasting.](fig/tree.jpg){#fig-tree fig-align="center"}
+![Predictive distribution of a quantile forest, from the training values in the leaves that $x$ reaches in each tree. Reproduced from @januschowski2022forecasting.](fig/tree.jpg){#fig-tree fig-align="center" width=75% fig-alt="Schematic of a quantile regression forest: the input x runs down trees 1 to T, the training values in the leaves it reaches are pooled, and they form the predictive density of y given x."}
 
 @fig-tree illustrates the mechanics of Quantile Regression Forests. For a given input $x$, the forest identifies the leaf node it falls into across all trees in the ensemble (Roots 1 to $T$). Each leaf contains a subset of target values from the training data. By aggregating these observations across the entire forest, the model constructs a full empirical distribution $\hat{p}(y \mid x)$, enabling the calculation of quantiles and capturing the uncertainty of the prediction.
 
-
-## Deep Learning for Time Series: Temporal Fusion Transformers
-
-While Random Forests and Gradient Boosting Machines are powerful for tabular regression, deep learning architectures designed specifically for time series have gained significant traction. A prominent example, introduced by @lim2021temporal, is the *Temporal Fusion Transformer (TFT)*.
-
-TFT combines the strengths of several model components:
-
-1.  *Gating mechanisms* (GRN) to skip over unused components, allowing the model to adapt its depth.
-2.  *Variable selection networks* to select relevant input variables at each time step.
-3.  *Static covariate encoders* to integrate context (like location or store ID) that doesn't change over time.
-4.  *Temporal self-attention* (multi-head attention) to learn long-term dependencies across time steps.
-5.  *Quantile output* to generate probabilistic forecasts (intervals) rather than just point estimates.
-
-This architecture addresses a key critique of black-box models by offering *interpretability*: the attention weights can be visualized to show which past time points were most influential in making the current prediction.
-
-### Benchmark: BSTS vs. TFT on Initial Claims
-
-To illustrate the trade-off between traditional probabilistic models and modern deep learning, we compare a `bsts` model against a TFT model on the `iclaims` dataset.
-
-*BSTS Implementation:*
-We fit a standard local linear trend plus seasonal model using `bsts`.
-
-```r
-# R: Fit BSTS
-ss <- AddLocalLinearTrend(list(), y_train)
-ss <- AddSeasonal(ss, y_train, nseasons = 52)
-model1 <- bsts(y_train, state.specification = ss, niter = 1000)
-pred <- predict(model1, horizon = length(y_test))
-```
-
-*TFT Implementation and The Reality of Tuning:*
-We use the `pytorch-forecasting` library to train a *Temporal Fusion Transformer*. While Deep Learning models are often praised for their "auto-regressive" capabilities, achieving a sensible forecast on this dataset required a significant, iterative tuning process that highlights the practical challenges of these methods compared to `bsts`.
-
-1.  *Iterative Tuning*: Initially, the model produced flat lines or massive biases. Correcting this required:
-    *   *Feature Engineering*: Explicitly adding a "week of year" feature to help the model latch onto seasonality.
-    *   *Normalization Battles*: We had to revert from trend-aware scalers to standard scaling (`GroupNormalizer`) to ensure the model didn't learn artificial offsets.
-    *   *Translation Invariance*: The most critical step was *removing* the global time index (`time_idx`) from the inputs. Without this, the model memorized the global trend of the training set and extrapolated it erroneously into the future.
-2.  *Ensembling*: To reduce the inherent variance of the neural network weights, we had to train an ensemble of 3 independent models and average their predictions.
-
-Despite this "tedious" process, the TFT demonstrated *flexibility*. Unlike `bsts`, where we explicitly defined "Local Linear Trend" and "Seasonal" components, the TFT eventually learned the trend without us specifying its mathematical form, with the seasonal pattern resting on the week-of-year feature.
-
-```python
-# Python: Fit TFT (Ensemble of 3 models)
-# Note: Global time index is excluded to enforce translation invariance
-tft = TemporalFusionTransformer.from_dataset(
-    training_dataset,
-    learning_rate=0.015,
-    hidden_size=64,
-    attention_head_size=4,
-    loss=QuantileLoss([0.05, 0.5, 0.95])
-)
-trainer.fit(tft, train_dataloaders=train_dataloader)
-```
-
-*Comparison Code*:
-The full code for this case study, including the R script for BSTS and the Python script for TFT, along with the data files, is available in the `code/` folder of the book's repository (`15-forecasting-bsts-claims.R` and `15-forecasting-tft.py`), and the data files in `data/tft/`.
-
-*Results Comparison:*
-The figure below compares the out-of-sample forecasts.
-
-![Benchmark: BSTS (wide band) vs. TFT (narrow band) Forecasts. Note the difference in Uncertainty Quantification.](fig/bsts-tft.png){#fig-bsts-tft}
-
-*Critical Assessment*:
-Comparing the two forecasts reveals a fundamental difference in "honesty":
-
-*   *BSTS (The Sensible Benchmark)*: The BSTS forecast (the wide band) is highly sensible. The predictive mean tracks the actual data closely throughout the horizon. More importantly, the *95% Credible Interval naturally expands* as the forecast moves further into the future. This is a desirable, "honest" feature of the structural model: it admits that uncertainty accumulates over time.
-*   *TFT (The Overconfident Learner)*: The TFT forecast (the narrow band), while capturing the rhythm of the seasonality, exhibits *undesirable overconfidence*. Its prediction intervals are surprisingly narrow and do not expand over time, implying it is equally confident about next week as it is about next year. Furthermore, for many periods, the actual observed data fall outside the TFT's 90% interval, suggesting the model is underestimating the true noise in the system.
-
-This comparison serves as a reminder: while Deep Learning offers immense flexibility and power for complex patterns, structural Bayesian models can provide more reliable and "sane" defaults for decision-making in standard business forecasting contexts.
 
 ## Conclusion
 
 This chapter focused on *Structural Time Series* models via `bsts` because they offer a practical balance for scientific and business applications:
 
 1.  *Interpretability*: BSTS decomposes time series into understandable components (trends, seasonality, and regressor effects), allowing analysts to explain *why* a forecast takes a particular value.
-2.  *Uncertainty Quantification*: The Bayesian framework provides credible intervals, not just point forecasts.
+2.  *Uncertainty Quantification*: The Bayesian framework provides credible intervals, not just point forecasts. The intervals expand as the forecast moves further into the future: the model admits that uncertainty accumulates over time.
 3.  *Flexibility*: Priors like spike-and-slab enable robust variable selection even with noisy data or many predictors.
 
 When pure predictive accuracy on massive datasets with complex non-linear interactions is the goal, gradient boosted trees and deep learning (Transformers) can outperform state-space models. Use `bsts` when you need mechanistic understanding and uncertainty quantification; consider deep learning when marginal accuracy gains justify the interpretability cost.
@@ -668,7 +607,7 @@ The core algorithm for exact inference in linear Gaussian systems is the *Kalman
 
 
 The classic filtering and prediction algorithms for linear and Gaussian systems are described in @kalman1960new and @kalman1961new.
-Early work on discrete recursions for hidden Markov models is in @baum1970maximization, who use an EM-type algorithm; @viterbi1967error, who provides a modal state filter estimate; and recursions developed in @lindgren1978markov. While these can be used to evaluate the marginal likelihood for the parameters, they are computationally too intensive to solve the filtering and learning problems. @scott2002bayesian provides a review of FFBS algorithms for discrete HMMs.
+Early work on discrete recursions for hidden Markov models is in @baum1970maximization, who use an EM-type algorithm; @viterbi1967error, who provides a modal state filter estimate; and recursions developed in @lindgren1978markov. For a finite number of states, these recursions solve the filtering problem and evaluate the marginal likelihood for the parameters at a cost that is linear in the length of the series. EM gives a point estimate of the parameters; their posterior distribution needs simulation. @scott2002bayesian provides a review of FFBS algorithms for discrete HMMs.
 
 Markov chain Monte Carlo (MCMC) algorithms for parameter learning in nonlinear non-Gaussian state space models were developed by @carlin1992monte. For linear and Gaussian systems, @carter1994gibbs and @fruhwirth-schnatter1994data introduced the forward filtering, backward sampling (FFBS) algorithm, which efficiently draws the entire block of hidden states. For handling multinomial logit models, @fruhwirth-schnatter2010data and @fruhwirth-schnatter2008improved developed mixture of normals approximation methods. Additionally, @west1997bayesian proposed conditionally conjugate priors that allow parameters to be marginalized out of the updating equations, leading to more efficient inference procedures.
 
@@ -680,7 +619,7 @@ $$
 y_{t}=x_{t}+\sigma\varepsilon_{t}^{y}\text{ and }x_{t}=x_{t-1}+\sigma
 _{x}\varepsilon_{t}^{x},
 $$
-where $\varepsilon_{t}^{y}$ and $\varepsilon_{t}^{x}$ are i.i.d. standard normal and $\sigma$ and $\sigma_{x}$ are known. The observation equation posits that the observed data, $y_{t}$, consists of the random-walk latent state, $x_{t}$, that is polluted by noise, $\sigma\varepsilon_{t}^{y}$. Further, $\sigma_{x}/\sigma$ is the "signal-to-noise" ratio, measures the information content of the signal. As $\sigma$ increases relatively to $\sigma_{x}$, the observations become noisier and less informative. The model is initialized via a prior distribution over $x_{0}$, which simply for analytical tractability must be normally distributed, $x_{0}\sim\mathcal{N}\left( \mu_{0},\sigma_{0}^{2}\right)$.
+where $\varepsilon_{t}^{y}$ and $\varepsilon_{t}^{x}$ are i.i.d. standard normal and $\sigma$ and $\sigma_{x}$ are known. The observation equation posits that the observed data, $y_{t}$, consists of the random-walk latent state, $x_{t}$, that is polluted by noise, $\sigma\varepsilon_{t}^{y}$. Further, $\sigma_{x}/\sigma$ is the "signal-to-noise" ratio, which measures the information content of the signal. As $\sigma$ increases relatively to $\sigma_{x}$, the observations become noisier and less informative. The model is initialized via a prior distribution over $x_{0}$, which simply for analytical tractability must be normally distributed, $x_{0}\sim\mathcal{N}\left( \mu_{0},\sigma_{0}^{2}\right)$.
 
 The posterior distribution solves the filtering problem and is defined recursively via Bayes' rule:
 $$
@@ -704,9 +643,9 @@ where $\mu_{t+1}$ and $\sigma_{t+1}^{2}$ are computed by completing the square:
 }{\sigma_{t}^{2}+\sigma_{x}^{2}}\text{ and }\frac{1}{\sigma_{t+1}^{2}}%
 =\frac{1}{\sigma^{2}}+\frac{1}{\sigma_{t}^{2}+\sigma_{x}^{2}}\text{.}\nonumber
 \end{equation} 
-Here, inference on $x_{t}$ is merely running the Kalman filter, that is, sequential computing $\mu_{t}$ and $\sigma_{t}^{2}$, which are state-sufficient statistics.
+Here, inference on $x_{t}$ is merely running the Kalman filter, that is, sequentially computing $\mu_{t}$ and $\sigma_{t}^{2}$, which are state-sufficient statistics.
 
-The Kalman filter provides an excellent example of the mechanics of Bayesian inference: given a prior and likelihood, compute the posterior distribution. The same approach applied to learning fixed static parameters. In this case, $y_{t}=\mu+\sigma\varepsilon_{t},$ where $\mu\sim\mathcal{N}\left( \mu_{0},\sigma_{0}^{2}\right)$ is the initial distribution. Using the same arguments as above, it is easy to show that $p\left(\mu \mid y^{t+1}\right) \sim\mathcal{N}\left( \mu_{t+1},\sigma_{t+1}^{2}\right)$, where 
+The Kalman filter provides an excellent example of the mechanics of Bayesian inference: given a prior and likelihood, compute the posterior distribution. The same approach applies to learning fixed static parameters. In this case, $y_{t}=\mu+\sigma\varepsilon_{t},$ where $\mu\sim\mathcal{N}\left( \mu_{0},\sigma_{0}^{2}\right)$ is the initial distribution. Using the same arguments as above, it is easy to show that $p\left(\mu \mid y^{t+1}\right) \sim\mathcal{N}\left( \mu_{t+1},\sigma_{t+1}^{2}\right)$, where 
 \begin{align*} 
 \frac{\mu_{t+1}}{\sigma_{t+1}^{2}}  &  =\left(  \frac{y_{t+1}}{\sigma^{2}}+\frac{\mu_{t}}{\sigma_{t}^{2}}\right)  =\frac{\left(  t+1\right) \overline{y}_{t+1}}{\sigma^{2}}+\frac{\mu_{0}}{\sigma_{0}^{2}}\text{,}\\ 
 \frac{1}{\sigma_{t+1}^{2}}  &  =\frac{1}{\sigma^{2}}+\frac{1}{\sigma_{t}^{2}}=\frac{\left(  t+1\right)  }{\sigma^{2}}+\frac{1}{\sigma_{0}^{2}}\text{,}
@@ -731,7 +670,7 @@ There are a number of distributions of interest
 \text{Prediction}  &  :p\left(  y_{t+1} \mid y^{t}\right)  \text{ }t=1,...,T
 \end{align*}
 For known parameters with linearity and Gaussianity, we have the following
-Kalman filter recursions for calculation these distributions. 
+Kalman filter recursions for calculating these distributions. 
 
 The fundamental filtering relationship is based on the fact that the filtering distribution is of the form
 $$
@@ -827,7 +766,7 @@ $$
 \Sigma_{t+1\mid t}^{-1} \right)  ^{-1}
 $$
 respectively.^[For computational purposes, we can further re-express these moments by using a
-matrix identity from Lindley and Smith (1972):
+matrix identity from @lindley1972bayes:
 for any matrices $A_{1} , A_{2} , B_{1} , B_{2}$ of appropriate dimensions
 and inverses we have the identity
 $( B_{1} + A_{1} B_{2} A_{1}^\top)^{-1} = \left(  I - B_{1}^{-1} A_{1}
@@ -842,7 +781,7 @@ $$
 $$
 where $K_{t+1} = \Sigma_{t+1\mid t} F_{t+1}^\top\left(  F_{t+1} \Sigma_{t+1\mid t} F_{t+1}^\top+ \Sigma_{t+1}^{y} \right)^{-1}$ is the Kalman gain matrix.
 
-The mean of the $\tilde{x}_{t+1} = x_{t+1} - \mu_{t+1\mid t}$ distribution is then $K_{t+1}e_{t+1}$. Restoring the mean, we have $x_{t+1} = \mu_{t+1\mid t} + K_{t+1}e_{t+1}$, which leads to the following distributional result
+The mean of the $\tilde{x}_{t+1} = x_{t+1} - \mu_{t+1\mid t}$ distribution is then $K_{t+1}e_{t+1}$. Restoring the mean, $x_{t+1}$ has the mean $\mu_{t+1\mid t} + K_{t+1}e_{t+1}$, which leads to the following distributional result
 $$
 p( x_{t+1} \mid y^{t+1}) \sim\mathcal{N}\left(  \mu_{t+1\mid t+1},\Sigma_{t+1\mid t+1}%
 \right)  ,
@@ -912,7 +851,7 @@ The Kalman filter recursions then follow by induction.
 ## Kalman Filter for Robot Localization
 The Kalman filter estimates the state of a dynamical system from noisy observations. Applications range from robot localization to financial market state estimation. It is especially suited to settings where the state is latent and must be inferred from indirect measurements.
 
-Often KF is used for localization problem: given noisy measurements about the position of a robot and the motion model of the robot, the Kalman filter can estimate the true position of the robot. The Kalman filter is a recursive algorithm that estimates the state of a system at each time step, based on the state estimate from the previous time step and a new observation. We will use the language of state-space models in this example and will use the notation $x_t$ to denote the state of the system at time $t$ (parameter we are trying to estimate), and $y_t$ to denote the observation at time $t$ (observed data). The state-space model is given by
+Often the Kalman filter is used for the localization problem: given noisy measurements about the position of a robot and the motion model of the robot, the Kalman filter can estimate the true position of the robot. The Kalman filter is a recursive algorithm that estimates the state of a system at each time step, based on the state estimate from the previous time step and a new observation. We will use the language of state-space models in this example and will use the notation $x_t$ to denote the state of the system at time $t$ (parameter we are trying to estimate), and $y_t$ to denote the observation at time $t$ (observed data). The state-space model is given by
 $$
 \begin{aligned}
 x_{t+1} & = A x_t + w,\quad w \sim N(0,Q)\\
@@ -928,14 +867,16 @@ K_{t} &= A \Sigma_t G^\top(G \Sigma_t G^\top+ R)^{-1}\\
 \Sigma_{t+1} &= A \Sigma_t A^\top - K_{t} G \Sigma_t A^\top + Q
 \end{aligned}
 $$
-The Kalman filter performs a multivariate normal-normal update with prior $N(\hat{x}_t,\Sigma_t)$ and likelihood $y_t \mid x_t \sim N(G x_t, R)$, then propagates the posterior through the transition equation. The resulting predictive distribution of $x_{t+1}$ is $N(\hat{x}_{t+1}, \Sigma_{t+1})$. Matrix $K_{t}$ is called the Kalman gain and provides a weight on the residual between observed and prior $y_t - G \hat{x}_t$ in the update. 
+The Kalman filter performs a multivariate normal-normal update with prior $N(\hat{x}_t,\Sigma_t)$ and likelihood $y_t \mid x_t \sim N(G x_t, R)$, then propagates the posterior through the transition equation. The resulting predictive distribution of $x_{t+1}$ is $N(\hat{x}_{t+1}, \Sigma_{t+1})$. Matrix $K_{t}$ is called the Kalman gain (here it includes the transition matrix $A$, unlike the gain $K_{t+1}$ of the derivation above) and provides a weight on the residual between observed and prior $y_t - G \hat{x}_t$ in the update. 
 
 Assume our robot starts at $\hat x_0 = (0.2,-0.2)$ (x-y Cartesian coordinates) and initial covariance is 
 $$
 \Sigma_0 = \begin{bmatrix} 0.4 & 0.3 \\ 0.3 & 0.45 \end{bmatrix}.
 $$
 The prior distribution of the robot's position can be visualized in R with a contour plot.
-```{r kf-prior}
+```{r}
+#| label: fig-kf-prior
+#| fig-cap: "Prior density of the robot's position, centred at $\\hat x$."
 #| fig-width: 3.2
 #| fig-height: 2.8
 xhat <- c(0.2, -0.2)
@@ -951,37 +892,30 @@ f <- function(x1, x2, mean = xhat, varcov = Sigma) {
   exp(-rowSums(d %*% solve(varcov) * d) / 2) / (2 * pi * sqrt(det(varcov)))
 }
 z <- outer(x1, x2, f)
-mycols <- topo.colors(100, 0.5)
-image(x1, x2, z,
-  col = mycols, main = "Prior density",
-  xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1
-)
-contour(x1, x2, z, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19)
 text(-0.65, 0.65, labels = expression(hat(x)), cex = 0.8)
 ``` 
-Now we get readings from GPS $y_0 = (2.4, -1.9)$ and we know from the manufacturer that the GPS has a covariance matrix of $R = 0.5\Sigma_0$. We assume the measurement matrix $G$ to be the identity matrix, thus
+Now we get readings from GPS $y_0 = (2.4, -1.9)$ and we know from the manufacturer that the GPS has a covariance matrix of $R = 0.5\Sigma_0$ (@fig-kf-measure). We assume the measurement matrix $G$ to be the identity matrix, thus
 $$
 y_t = Gx_t + \nu_t = x_t + \nu, \quad \nu \sim N(0, R).
 $$
-```{r kf-measure}
+```{r}
+#| label: fig-kf-measure
+#| fig-cap: "Density of the sensor reading $y$ (dashed) and the prior (grey)."
 #| fig-width: 3.2
 #| fig-height: 2.8
 R <- 0.5 * Sigma
 z2 <- outer(x1, x2, f, mean = c(2.4, -1.9), varcov = R)
-image(x1, x2, z2,
-  col = mycols, main = "Sensor density",
-  xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1
-)
-contour(x1, x2, z2, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z2, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19)
 text(3.1, -2.6, labels = "y", cex = 0.8)
-contour(x1, x2, z, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z, add = TRUE, drawlabels = FALSE, col = "grey50")
 points(0.2, -0.2, pch = 19)
 text(-0.65, 0.65, labels = expression(hat(x)), cex = 0.8)
 ```
 
-Now we combine our initial guess about the location $x_0$ with the measured noisy location data $y_0$ to obtain posterior distribution of the location of the robot $p(x\mid \hat x_0, \Sigma,R) = N(x\mid \hat x_f, \Sigma_f)$
+Now we combine our initial guess about the location $x_0$ with the measured noisy location data $y_0$ to obtain posterior distribution of the location of the robot $p(x\mid y_0, \hat x_0, \Sigma,R) = N(x\mid \hat x_f, \Sigma_f)$
 $$
 \begin{aligned}
 \hat{x}_f & = (\Sigma^{-1} + R^{-1})^{-1} (\Sigma^{-1} \hat{x} + R^{-1} y) \\
@@ -1023,26 +957,25 @@ In the code, `xhat`, `Sigma` and `R` hold $\hat x_0$, $\Sigma_0$ and $R = 0.5\Si
 #| echo: true
 G <- diag(2)
 y <- c(2.4, -1.9)
-xhatf <- xhat + Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*% (y - G %*% xhat)
-Sigmaf <- Sigma - Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*% G %*% Sigma
+xhatf <- xhat + Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*%
+  (y - G %*% xhat)
+Sigmaf <- Sigma - Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*%
+  G %*% Sigma
 ```
-```{r kf-post}
+```{r}
+#| label: fig-kf-post
+#| fig-cap: "Filtered density (black), with the prior (grey) and the sensor density (dashed)."
 #| fig-width: 3.2
 #| fig-height: 2.8
 z3 <- outer(x1, x2, f, mean = c(xhatf), varcov = Sigmaf)
-image(x1, x2, z3,
-  col = mycols,
-  xlab = expression("x"[1]), ylab = expression("x"[2]),
-  main = "Filtered density", asp = 1
-)
-contour(x1, x2, z3, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z3, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lwd = 1.5)
 points(xhatf[1], xhatf[2], pch = 19)
 text(0.97, -2.55, labels = expression(hat(x)[f]), cex = 0.8)
-lb <- adjustcolor("black", alpha = 0.5)
+lb <- "grey45"
 contour(x1, x2, z, add = TRUE, col = lb, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19, col = lb)
 text(-0.65, 0.65, labels = expression(hat(x)), col = lb, cex = 0.8)
-contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19, col = lb)
 text(3.1, -2.6, labels = "y", col = lb, cex = 0.8)
 ```
@@ -1066,7 +999,7 @@ Then the next location is normally distributed with the parameters
 $$
 N(A\hat{x}_f, A \Sigma_f A^\top + Q)
 $$
-Here $K = A \Sigma G^\top(G \Sigma G^\top+ R)^{-1}$ is so-called Kalman gain matrix. 
+Here $K = A \Sigma G^\top(G \Sigma G^\top+ R)^{-1}$ is the so-called Kalman gain matrix. 
 ```{r}
 #| echo: true
 A <- matrix(c(
@@ -1078,25 +1011,22 @@ K <- A %*% Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R)
 xhatnew <- A %*% xhat + K %*% (y - G %*% xhat)
 Sigmanew <- A %*% Sigma %*% t(A) - K %*% G %*% Sigma %*% t(A) + Q
 ```
-```{r kf-predict}
+```{r}
+#| label: fig-kf-predict
+#| fig-cap: "Predictive density (black), with the filtered (dotted), prior (grey) and sensor (dashed) densities."
 #| fig-width: 3.2
 #| fig-height: 2.8
 z4 <- outer(x1, x2, f, mean = c(xhatnew), varcov = Sigmanew)
-image(x1, x2, z4,
-  col = mycols,
-  xlab = expression("x"[1]), ylab = expression("x"[2]),
-  main = "Predictive density", asp = 1
-)
-contour(x1, x2, z4, add = TRUE)
+contour(x1, x2, z4, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lwd = 1.5)
 points(xhatnew[1], xhatnew[2], pch = 19)
 text(2, 1.57, labels = expression(hat(x)[new]), cex = 0.8)
-contour(x1, x2, z3, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z3, add = TRUE, col = lb, drawlabels = FALSE, lty = 3)
 points(xhatf[1], xhatf[2], pch = 19, col = lb)
 text(0.97, -2.55, labels = expression(hat(x)[f]), col = lb, cex = 0.8)
 contour(x1, x2, z, add = TRUE, col = lb, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19, col = lb)
 text(-0.65, 0.65, labels = expression(hat(x)), col = lb, cex = 0.8)
-contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19, col = lb)
 text(3.1, -2.6, labels = "y", col = lb, cex = 0.8)
 ```
@@ -1145,7 +1075,7 @@ as computed above. Then we can sequentially sample from this distribution.
 
 
 ### HMM: Hidden Markov Models
-The forward and backward recursions of this section go back to @baum1970maximization, and the related decoding algorithm to @viterbi1967error. Baum developed original trading algorithms for Renaissance Technologies which later became a multi-billion-dollar hedge fund. The algorithms are also known as the Baum-Welch and Viterbi algorithms, respectively. Baum-Welch estimates the parameters of a Hidden Markov Model (HMM) from a sequence of observations. The HMM is a statistical model that describes a system that is assumed to be a Markov process with unobserved (hidden) states. These algorithms are now widely used in many applications, including speech recognition, bioinformatics, and finance.
+The forward and backward recursions of this section go back to @baum1970maximization, and the related decoding algorithm to @viterbi1967error. The algorithms are also known as the Baum-Welch and Viterbi algorithms, respectively. Baum also worked on the early trading models of the firm that became Renaissance Technologies. Baum-Welch estimates the parameters of a Hidden Markov Model (HMM) from a sequence of observations. The HMM is a statistical model that describes a system that is assumed to be a Markov process with unobserved (hidden) states. These algorithms are now widely used in many applications, including speech recognition, bioinformatics, and finance.
 
 Viterbi, on the other hand, was one of the founders of what is now known as Qualcomm, a multi-billion-dollar semiconductor and telecommunications equipment company. Viterbi's algorithm is used to find the most likely sequence of hidden states in a Hidden Markov Model (HMM) given a sequence of observations.
 
@@ -1191,7 +1121,7 @@ This shows how to compute today's filtering distribution given the likelihood. T
 
 #### Backward smoothing
 
-The result of the forward-filtering is the final observation $p_{ij}^{T,T}$. Like in the previous section, we can then filter in reverse to compute $p_{ij}^{t,T}$, which is required for the MCMC algorithm. We have that
+The result of the forward-filtering is the final joint filtering matrix $p_{ij}^{T,T}$. Like in the previous section, we can then filter in reverse to compute $p_{ij}^{t,T}$, which is required for the MCMC algorithm. We have that
 
 $$
 \begin{aligned}
@@ -1228,7 +1158,7 @@ $$
 Suppose $\{x_t\}$ follows a finite-state Markov chain with initial distribution $\pi_0$ and transition probabilities
 
 $$
-Q_t(r,s) = Pr(x_t = s \mid x_{t-1} = r) \; \; \mathrm{and} \; \; P_t ( t, r ,s) = Pr(x_{t-1} = r, x_t = s \mid y_1^t)
+Q_t(r,s) = Pr(x_t = s \mid x_{t-1} = r) \; \; \mathrm{and} \; \; P_t(r,s) = p_{trs} = Pr(x_{t-1} = r, x_t = s \mid y_1^t)
 $$
 
 which we will compute sequentially. Let the current filtering distribution of the state be given by, for $t > 0$,
@@ -1269,7 +1199,7 @@ $$
 p_t(s) = \sum_{r}p_{trs}
 $$
 
-sets up the next step in the recursion. The recursion is initialized by replacing $p_{t-1}$ with $\pi_0$ in equation @eq-fwd.
+sets up the next step in the recursion. The recursion is initialized by replacing $p_{t-1}$ with $\pi_0$ in @eq-fwd.
 
 The observed data log-likelihood can be computed as
 
@@ -1317,9 +1247,9 @@ $$
 x_t \mid \lambda^t , y^t \sim \mathcal{N} \left ( \mu_{t\mid t} , \Sigma_{t\mid t} \right )
 $$
 
-Here we assume that the i.i.d. auxiliary state variable shocks $\lambda_t \sim p( \lambda_t )$.
+Here we assume i.i.d. auxiliary state variable shocks $\lambda_t \sim p( \lambda_t )$.
 
-First we marginalize over the state variable $x_t$. Then we can track the sufficient statistics of the filtering distribution of $x_t$ dynamically in time, namely $\left ( \mu_{t\mid t} , \Sigma_{t\mid t} \right )$, just the Kalman filter moments, in the conditionally Gaussian and discrete cases @lindgren1978markov.
+First we marginalize over the state variable $x_t$. Then we can track the sufficient statistics of the filtering distribution of $x_t$ dynamically in time, namely $\left ( \mu_{t\mid t} , \Sigma_{t\mid t} \right )$, just the Kalman filter moments, in the conditionally Gaussian and discrete cases [@lindgren1978markov].
 
 ### Regime Switching Models
 
@@ -1353,14 +1283,14 @@ $$
 and we assume, a priori, that the transition functions are time invariant. The joint likelihood is given by
 
 $$
-p\left(  y \mid x,\theta\right)  = \prod_{t=1}^{T} p\left(  y_{t} \mid y_{t-1}%
+p\left(  y \mid x,\theta\right)  = p\left(  y_{1} \mid x_{1},\theta\right) \prod_{t=2}^{T} p\left(  y_{t} \mid y_{t-1}%
 ,x_{t},\theta\right)$$
 
 where $p\left(  y_{t} \mid y_{t-1},x_{t},\theta\right)  =N\left(  \mu\left(
 \theta_{x_{t}},y_{t-1}\right)  ,\sigma^{2}\left(  \theta_{x_{t}}%
 ,y_{t-1}\right)  \right)$.
 
-Clifford-Hammersley implies that the complete conditionals are given by $p\left(  \theta \mid x ,P , y \right)$,
+By the Clifford-Hammersley theorem the joint posterior is determined by the complete conditionals $p\left(  \theta \mid x ,P , y \right)$,
 $p\left(  P \mid x , \theta, y \right)$, and
 $p\left(  x \mid P ,\theta, y \right)$. Conditional on the states and the transition probabilities, updating the parameters is straightforward. Conditional on the states and under independent Dirichlet priors on its rows, each row of the transition matrix has a Dirichlet distribution, and updating this is also straightforward. To update the states use FFBS.
 
@@ -1485,13 +1415,15 @@ y <- ifelse(true_z == 1, rpois(n_obs, 2), rpois(n_obs, 10))
 ```
 
 ```{r}
+#| label: fig-mixture-counts
+#| fig-cap: "Relative frequencies of the simulated counts in each component and in the mixture."
 # Relative frequencies of the counts in each mixture component and in the mixture
 k <- 0:23
 freq <- function(v) tabulate(v + 1, nbins = length(k)) / length(v)
-plot(k, freq(y[true_z == 1]), type = "b", pch = 16, xlab = "y", ylab = "Relative frequency", col = "blue", lwd = 2, ylim = c(0, 0.4))
-lines(k, freq(y[true_z == 2]), type = "b", pch = 17, col = "red", lwd = 2, lty = 2)
-lines(k, freq(y), type = "b", pch = 15, col = "purple", lwd = 2, lty = 3)
-legend("topright", legend = expression("Component 1 (" * lambda == 2 * ")", "Component 2 (" * lambda == 10 * ")", "Mixture"), col = c("blue", "red", "purple"), pch = c(16, 17, 15), lwd = 2, lty = 1:3, bty = "n", cex = 0.7)
+plot(k, freq(y[true_z == 1]), type = "b", pch = 16, xlab = "y", ylab = "Relative frequency", col = 4, lwd = 2, ylim = c(0, 0.4))
+lines(k, freq(y[true_z == 2]), type = "b", pch = 17, col = 2, lwd = 2, lty = 2)
+lines(k, freq(y), type = "b", pch = 15, col = 1, lwd = 2, lty = 3)
+legend("topright", legend = expression("Component 1 (" * lambda == 2 * ")", "Component 2 (" * lambda == 10 * ")", "Mixture"), col = c(4, 2, 1), pch = c(16, 17, 15), lwd = 2, lty = 1:3)
 ```
 
 The implementation (about 80 lines of R, in `code/15-forecasting.R`) follows these steps:
@@ -1605,32 +1537,30 @@ posterior_df <- data.frame(
 )
 # Plot Lambda parameters
 ggplot(posterior_df, aes(x = Observation)) +
-  geom_hline(yintercept = c(2, 10), colour = "grey70", linewidth = 0.4) +
+  geom_hline(yintercept = c(2, 10), linetype = "dotted", linewidth = 0.3) +
   geom_line(aes(y = Lambda1, colour = "Component 1", linetype = "Component 1"), linewidth = 0.8) +
   geom_line(aes(y = Lambda2, colour = "Component 2", linetype = "Component 2"), linewidth = 0.8) +
-  scale_colour_manual(values = c("black", "grey50")) +
+  scale_colour_manual(values = book_colors[c(4, 2)]) +
   scale_linetype_manual(values = c("solid", "dashed")) +
   labs(x = "Observation", y = expression(lambda), colour = NULL, linetype = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(legend.position = "bottom")
+  theme(panel.grid.major.y = element_blank(), legend.position = "bottom", legend.key.width = unit(1, "cm"))
 
 # Plot Weights
 ggplot(posterior_df, aes(x = Observation)) +
-  geom_hline(yintercept = c(0.3, 0.7), colour = "grey70", linewidth = 0.4) +
+  geom_hline(yintercept = c(0.3, 0.7), linetype = "dotted", linewidth = 0.3) +
   geom_line(aes(y = Weight1, colour = "Component 1", linetype = "Component 1"), linewidth = 0.8) +
   geom_line(aes(y = Weight2, colour = "Component 2", linetype = "Component 2"), linewidth = 0.8) +
-  scale_colour_manual(values = c("black", "grey50")) +
+  scale_colour_manual(values = book_colors[c(4, 2)]) +
   scale_linetype_manual(values = c("solid", "dashed")) +
   labs(x = "Observation", y = "Weight", colour = NULL, linetype = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(legend.position = "bottom")
+  theme(panel.grid.major.y = element_blank(), legend.position = "bottom", legend.key.width = unit(1, "cm"))
 ```
 
 ```{r}
 #| label: fig-pl-mixture
 #| purl: false
 #| layout-ncol: 2
-#| fig-cap: "Particle Learning for the two-component Poisson mixture: posterior means of the rates and of the weights as the observations arrive. The thin horizontal lines mark the true values."
+#| fig-cap: "Particle Learning for the two-component Poisson mixture: posterior means of the rates and of the weights as the observations arrive. The dotted horizontal lines mark the true values."
 #| fig-subcap:
 #|   - "Rates."
 #|   - "Weights."

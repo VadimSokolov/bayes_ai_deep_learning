@@ -142,7 +142,7 @@ $$
 P \left(  H_{0} \mid y\right)  =\left(  1+\left(  \mathrm{BF}_{0,1}\right)  ^{-1}\frac{\left(  1-P \left(  H_{0}\right)
 \right)  }{P \left(  H_{0}\right)  }\right)  ^{-1}\text{,}%
 $$
-and with equal prior probability, $P\left( H_{0} \mid y\right) =\left( 1+\left( \mathrm{BF}_{0,1}\right) ^{-1}\right) ^{-1}$. Both Bayes factors and posterior probabilities can be used for comparing hypotheses. @jeffreys1998theory advocated using Bayes factors, and provided a scale for measuring the strength of evidence, shown in @tbl-jeffreys-scale. Bayes factors merely indicate that the null hypothesis is more likely if $\mathrm{BF}_{0,1}>1$, $p\left( y \mid H_{0}\right) >p\left( y \mid H_{1}\right)$. The Bayesian approach merely compares density ordinates of $p\left( y \mid H_{0}\right)$ and $p\left( y \mid H_{1}\right)$, which mechanically involves plugging in the observed data into the functional form of the marginal likelihood.
+and with equal prior probability, $P\left( H_{0} \mid y\right) =\left( 1+\left( \mathrm{BF}_{0,1}\right) ^{-1}\right) ^{-1}$. Both Bayes factors and posterior probabilities can be used for comparing hypotheses. @jeffreys1998theory advocated using Bayes factors, and provided a scale for measuring the strength of evidence, shown in @tbl-jeffreys-scale. With equal prior probabilities, the null hypothesis is more likely than the alternative if $\mathrm{BF}_{0,1}>1$, that is, $p\left( y \mid H_{0}\right) >p\left( y \mid H_{1}\right)$. The Bayesian approach merely compares density ordinates of $p\left( y \mid H_{0}\right)$ and $p\left( y \mid H_{1}\right)$, which mechanically involves plugging in the observed data into the functional form of the marginal likelihood.
 
 | $\mathrm{BF}_{1,0}$ | Evidence against $H_{0}$ |
 |:--------------------:|:-------------------------|
@@ -229,7 +229,7 @@ $$
 $$
 This corresponds to a Bayes factor of roughly $10^{0.31} \approx 2$, providing evidence for $H_1$.
 
-How long a sequence do you need to look at? The expected log odds per letter, with $m \approx 0.066$, is about $0.037$ decibans under $H_1$ and $-0.031$ under $H_0$. Reaching 20 decibans (a Bayes factor of 100) therefore takes roughly 540 letters under $H_1$ and 640 under $H_0$. Can also look at doubles and triples.
+How long a sequence do you need to look at? The expected log odds per letter, with $m \approx 0.066$, is about $0.037$ decibans under $H_1$ and $-0.031$ under $H_0$. Reaching 20 decibans (a Bayes factor of 100) therefore takes roughly 540 letters under $H_1$ and 640 under $H_0$. One can also look at doubles and triples.
 :::
 
 ::: {#exm-dice-odds}
@@ -248,7 +248,7 @@ Hence, we have
 $$
 \frac{ O ( H_0 \mid D ) }{O(H_0)}  \approx \left \{ \left ( \frac{5}{6} \right )^{1/6} \left ( \frac{25}{24} \right )^{5/6}  \right \}^n   = ( 1.00364 )^n = 10^{0.00158 n }
 $$
-Hence, on the deciban scale of the previous section (ten times the base-10 logarithm of the likelihood ratio), evidence accumulates at rate $0.0158$ decibans per roll in favor of $H_0$.
+Hence, on the deciban scale of @exm-enigma (ten times the base-10 logarithm of the likelihood ratio), evidence accumulates at rate $0.0158$ decibans per roll in favor of $H_0$.
 
 Under $H_1$, we have
 $$
@@ -410,7 +410,7 @@ Z <- (mean(y) - m0) / (sigma / sqrt(n))
 BF <- sqrt((n + n0) / n0) * exp(-0.5 * n / (n + n0) * Z^2)
 format(BF, scientific = TRUE, digits = 3)
 ```
-We have extremely strong evidence in favor $H_1: \theta \ne 0$ hypothesis. The posterior probability of the alternative hypothesis is numerically 1!
+We have extremely strong evidence in favor of the hypothesis $H_1: \theta \ne 0$. The posterior probability of the alternative hypothesis is numerically 1!
 ```{r argon-post-prob}
 #| echo: true
 a <- 1 / (1 + BF)
@@ -421,17 +421,17 @@ a
 ::: {#exm-prophypothesis}
 ## Hypothesis Testing for Proportions
 
-Let's look again at the effectiveness of Google's new search algorithm. We measure effectiveness by the number of users who clicked on one of the search results. As users send the search requests, they will be randomly processed with Algo 1 or Algo 2. We wait until 2500 search requests were processed by each of the algorithms and calculate the following table based on how often people clicked through
+Let's look again at the effectiveness of Google's new search algorithm. We measure effectiveness by the number of users who clicked on one of the search results. As users send the search requests, they will be randomly processed with Algo 1 or Algo 2. We wait until 2500 search requests were processed by each of the algorithms and calculate the following table based on how often people clicked through:
 
 |                | Algo1 | Algo2 |
 |----------------|:-----:|:-----:|
-| success        |  1755 |  1818 |
-| failure        |  745  |  682  |
+| success        |  1755 |  1828 |
+| failure        |  745  |  672  |
 | total          |  2500 |  2500 |
 
 Here we assume binomial likelihood and use conjugate beta prior, for mathematical convenience. We are putting independent beta priors on the click-through rates of the two algorithms, $p_1\sim Beta(\alpha_1,\beta_1)$ and $p_2\sim Beta(\alpha_2,\beta_2)$. The posterior for $p_1$ and $p_2$ are independent Beta distributions
 $$
-p(p_1, p_2 \mid y) \propto p_1^{\alpha_1 + 1755 - 1} (1-p_1)^{\beta_1 + 745 - 1}\times p_2^{\alpha_2 + 1818 - 1} (1-p_2)^{\beta_2 + 682 - 1}.
+p(p_1, p_2 \mid y) \propto p_1^{\alpha_1 + 1755 - 1} (1-p_1)^{\beta_1 + 745 - 1}\times p_2^{\alpha_2 + 1828 - 1} (1-p_2)^{\beta_2 + 672 - 1}.
 $$ 
 
 The easiest way to explore this posterior is via Monte Carlo simulation of the posterior.
@@ -440,15 +440,15 @@ The easiest way to explore this posterior is via Monte Carlo simulation of the p
 set.seed(92) # Kuzy
 m <- 10000
 p1 <- rbeta(m, 1755 + 1, 2500 - 1755 + 1)
-p2 <- rbeta(m, 1818 + 1, 2500 - 1818 + 1)
+p2 <- rbeta(m, 1828 + 1, 2500 - 1828 + 1)
 rd <- p2 - p1
 quantile(rd, c(.05, .95))
 ```
 ```{r}
 #| label: fig-proportions-posterior
-#| fig-cap: Posterior difference in click-through rates. The red lines mark the 90% credible interval.
-plot(density(rd), main = "", xlab = expression(p[2] - p[1]), ylab = "Density", lwd = 3)
-abline(v = quantile(rd, c(.05, .95)), col = "red", lwd = 2)
+#| fig-cap: Posterior difference in click-through rates. The dashed lines mark the 90% credible interval.
+plot(density(rd, adjust = 1.5), main = "", xlab = expression(p[2] - p[1]), ylab = "Density", lwd = 2)
+abline(v = quantile(rd, c(.05, .95)), lty = 2)
 ```
 
 We test $H_0: p_2 \le p_1$ against $H_1: p_2 > p_1$. The posterior probability of $H_1$ is `r round(mean(rd > 0), 3)`, and the 90% credible interval for $p_2 - p_1$ lies above zero, so we conclude that Algo 2 has the higher click-through rate, although the difference is small.
@@ -491,11 +491,11 @@ Geometrically, if the posterior density is cut by a horizontal line at the heigh
 theta <- seq(0, 1, 0.01)
 p <- dbeta(theta, 8, 5)
 plot(theta, p, type = "l", xlab = expression(theta), ylab = "Density")
-abline(h = 2.5, col = "red")
-abline(v = c(0.55, 0.715), col = "blue")
-text(0.2, 2.7, expression(k(alpha)), col = "red", cex = 1)
-arrows(0.55, 0.1, 0.715, 0.1, code = 3, col = "blue", angle = 15)
-text(0.62, 0.25, "C", col = "blue", cex = 1)
+abline(h = 2.5, lty = 2)
+abline(v = c(0.55, 0.715), lty = 3)
+text(0.2, 2.7, expression(k(alpha)), cex = 0.9)
+arrows(0.55, 0.1, 0.715, 0.1, code = 3, length = 0.05)
+text((0.55 + 0.715) / 2, 0.4, "C", cex = 0.9)
 ``` 
 
 ::: {#lem-hpd}
@@ -556,15 +556,19 @@ We assume unknown location parameter $\theta$ and scale parameter $\gamma=1$. Fo
 #| label: fig-cauchy-posterior
 #| echo: true
 #| fig-cap: Posterior density of the Cauchy location parameter $\theta$ under a flat prior. The horizontal lines mark the levels $k$ of the four credible sets below.
-par(mar = c(4, 4, 0, 0), bty = "n")
+#| fig-height: 2.6
 lhood <- function(theta) 1 / prod(1 + (y - theta)^2)
 theta <- seq(-10, 10, 0.1)
 post <- sapply(theta, lhood)
 post <- 10 * post / sum(post)
-plot(theta, post, type = "l", xlab = expression(theta), ylab = "Posterior Density")
-abline(h = c(0.008475, 0.0159, 0.1, 0.2), col = "red")
+plot(theta, post, type = "l", lwd = 2, ylim = c(0, 0.3),
+  xlab = expression(theta), ylab = "Posterior density")
+k <- c(0.008475, 0.0159, 0.1, 0.2)
+abline(h = k, col = "gray50", lty = 1:4)
+text(c(7.6, 9.4, 9.4), k[-1], c("0.008475 and 0.0159", "0.1", "0.2"), pos = 3,
+  offset = 0.2, cex = 0.7)
 ```
-The four horizontal lines correspond to four credible sets 
+The four horizontal lines correspond to four credible sets.
 
 | $k$      | $C$                                     | $P(\theta \in C \mid y)$ |
 | :------- | :-------------------------------------- | :----------------------- |
@@ -588,11 +592,11 @@ p=P \left[  T\left(  Y\right)  >T\left(  y\right)   \mid H_{0}\right]  ,
 $$ 
 where $y$ is the observed sample and $Y=\left( Y_{1}, \ldots ,Y_{T}\right)$ is a random sample generated from model $p\left( Y \mid H_{0}\right)$, that is, the null distribution of the test-statistic in repeated samples. Thus, the $p$-value is the probability that a dataset would generate a more extreme statistic under the null hypothesis, and not the probability of the null, conditional on the data.
 
-The testing procedure is simple. @fisher1946statistical [p. 80] argues that "*if P (the $p$-value) is between $0.1$ and $0.9$, there is certainly no reason to suspect the hypothesis tested. If it is below $0.02$, it is strongly indicated that the hypothesis fails to account for the whole of the facts. We shall not often be astray if we draw a conventional line at $0.05$ and consider that higher values of $\chi^{2}$ indicate a real discrepancy.*" Defining $\alpha$ as the significance level, the tests rejects $H_{0}$ if $p<\alpha$. Fisher advocated a conventional significance level of $5\%$, based largely that $5\%$ is roughly the tail area of a mean-zero normal distribution more than two standard deviations from $0$, indicating a statistically significant departure. In practice, testing with $p$-values involves identifying a critical value, $t_{\alpha}$, and rejecting the null if the observed statistic $t\left( y\right)$ is more extreme than $t_{\alpha}$. For example, for a significance test of the sample mean, $t\left( y\right) =\left( \overline{y}-\theta_{0}\right) /se\left( \overline{y}\right)$, where $se\left( \overline{y}\right)$ is the standard error of $\overline{y}$; the $5\%$ critical value is 1.96; and Fisher would reject the null if $\left|t\left( y\right)\right| >t_{\alpha}$.
+The testing procedure is simple. @fisher1946statistical [p. 80] argues that "*if P (the $p$-value) is between $0.1$ and $0.9$, there is certainly no reason to suspect the hypothesis tested. If it is below $0.02$, it is strongly indicated that the hypothesis fails to account for the whole of the facts. We shall not often be astray if we draw a conventional line at $0.05$ and consider that higher values of $\chi^{2}$ indicate a real discrepancy.*" Defining $\alpha$ as the significance level, the test rejects $H_{0}$ if $p<\alpha$. Fisher advocated a conventional significance level of $5\%$, based largely on the fact that $5\%$ is roughly the tail area of a mean-zero normal distribution more than two standard deviations from $0$, indicating a statistically significant departure. In practice, testing with $p$-values involves identifying a critical value, $t_{\alpha}$, and rejecting the null if the observed statistic $t\left( y\right)$ is more extreme than $t_{\alpha}$. For example, for a significance test of the sample mean, $t\left( y\right) =\left( \overline{y}-\theta_{0}\right) /se\left( \overline{y}\right)$, where $se\left( \overline{y}\right)$ is the standard error of $\overline{y}$; the $5\%$ critical value is 1.96; and Fisher would reject the null if $\left|t\left( y\right)\right| >t_{\alpha}$.
 
 Fisher interpreted the $p$-value as the weight or measure of evidence of the null hypothesis. The alternative hypothesis is noticeable in its absence in Fisher's approach. Fisher largely rejected the consideration of alternatives, believing that researchers should weigh the evidence or draw conclusions about the observed data rather than making decisions such as accepting or rejecting hypotheses based on it.
 
-There are a number of issues with Fisher's approach. The first and most obvious criticism is that it is possible to reject the null when the alternative hypothesis is less likely. This is an inherent problem in using population tail probabilities--essentially rare events. Just because a rare event has occurred does not mean the null is incorrect, unless there is a more likely alternative. This situation often arises in court cases, where a rare event like a murder has occurred. Decisions based on $p$-values generates a problem called the prosecutor's Fallacy, which is discussed in @exm-prosecutors-fallacy. Second, Fisher's approach relies on population properties (the distribution of the statistic under the null) that would only be revealed in repeated samples or asymptotically. Thus, the testing procedure relies on data that is not yet seen, a violation of what is known as the likelihood principle. As noted by @jeffreys1939theory [pp. 315--316]: "*What the use of P implies, therefore, is that a hypothesis that may be true may be rejected because it has not predicted observable results that have not occurred. This seems a remarkable procedure*"
+There are a number of issues with Fisher's approach. The first and most obvious criticism is that it is possible to reject the null when the alternative hypothesis is less likely. This is an inherent problem in using population tail probabilities--essentially rare events. Just because a rare event has occurred does not mean the null is incorrect, unless there is a more likely alternative. This situation often arises in court cases, where a rare event like a murder has occurred. Decisions based on $p$-values generate a problem called the prosecutor's fallacy, which is discussed in @exm-prosecutors-fallacy. Second, Fisher's approach relies on population properties (the distribution of the statistic under the null) that would only be revealed in repeated samples or asymptotically. Thus, the testing procedure relies on data that is not yet seen, a violation of what is known as the likelihood principle. As noted by @jeffreys1939theory [pp. 315--316]: "*What the use of P implies, therefore, is that a hypothesis that may be true may be rejected because it has not predicted observable results that have not occurred. This seems a remarkable procedure*"
 
 Third, Fisher is agnostic regarding the source of the test statistics, providing no discussion of how the researcher decides to focus on one test statistic over another. In some simple models, the distribution of properly scaled sufficient statistics provides natural test statistics (e.g., the $t$-test). In more complicated models, Fisher is silent on the sources. In many cases, there are numerous test statistics (e.g., testing for normality), and test choice is clearly subjective. For example, in Generalized Method of Moments (GMM) tests, the choice of test moments is clearly a subjective choice. Finally, from a practical perspective, $p$-values have a serious deficiency: tests using $p$-values often appear to give the wrong answer, in the sense that they provide a highly misleading impression of the weight of evidence in many samples. A number of examples of this will be given below, but in all cases, Fisher's approach tends to over-reject the null hypotheses.
 
@@ -682,22 +686,22 @@ The chi-square test of homogeneity gives a statistic of `r round(chisq_result$st
 This example illustrates a fundamental principle: *Bayesian inference is relative*. We do not ask whether the data are unlikely in some absolute sense; we ask which hypothesis better explains the data. There are no absolutes in Bayesian inference, only comparisons. A treatment is not declared "effective" or "ineffective" in isolation; it is compared to alternatives, with uncertainty fully quantified.
 
 ```{r ulcer-plot-posteriors}
-#| fig-cap: "Posterior distributions of death rates."
+#| fig-cap: "Posterior distributions of death rates. The dashed vertical lines mark the posterior means."
 
 p_grid <- seq(0, 0.2, length.out = 500)
 plot(p_grid, dbeta(p_grid, alpha_A, beta_A),
-  type = "l", col = "red", lwd = 2,
+  type = "l", col = 1, lwd = 2,
   xlab = "Death rate", ylab = "Posterior density", ylim = c(0, 40)
 )
-lines(p_grid, dbeta(p_grid, alpha_B, beta_B), col = "blue", lwd = 2, lty = 3)
+lines(p_grid, dbeta(p_grid, alpha_B, beta_B), col = 4, lwd = 2, lty = 3)
 legend("topright",
   legend = c("Treatment A", "Treatment B"),
-  col = c("red", "blue"), lwd = 2, lty = c(1, 3), bty = "n"
+  col = c(1, 4), lwd = 2, lty = c(1, 3)
 )
 
 # Add posterior means
-abline(v = alpha_A / (alpha_A + beta_A), col = "red", lty = 2)
-abline(v = alpha_B / (alpha_B + beta_B), col = "blue", lty = 2)
+abline(v = alpha_A / (alpha_A + beta_A), col = 1, lty = 2)
+abline(v = alpha_B / (alpha_B + beta_B), col = 4, lty = 2)
 ```
 
 Treatment A's death rate is concentrated around 7-8%, while Treatment B's is concentrated around 1-2%. The overlap is minimal, corresponding to our finding that $P(p_A > p_B \mid \text{data}) \approx 0.98$.
@@ -750,11 +754,12 @@ results <- sapply(1:nrow(priors), function(i) {
 priors$`Prior Mean` <- round(priors$alpha / (priors$alpha + priors$beta), 3)
 priors$`P(p_A > p_B | data)` <- round(results, 3)
 knitr::kable(priors[, c("Prior", "Prior Mean", "P(p_A > p_B | data)")],
+  col.names = c("Prior", "Prior mean", "$P(p_A > p_B \\mid \\text{data})$"),
   caption = "Sensitivity of posterior probability to prior specification"
 )
 ```
 
-Regardless of whether we use a uniform prior, the Jeffreys prior, or informative priors centered on different mortality rates, the posterior probability that Treatment A has a higher death rate than Treatment B remains above 0.93. This robustness occurs because the sample size (100 patients per treatment) is large enough that the likelihood generally dominates the prior.
+Regardless of whether we use a uniform prior, the Jeffreys prior, or informative priors of different strength, all centered on a mortality rate of about 9%, the posterior probability that Treatment A has a higher death rate than Treatment B remains above 0.93. This robustness occurs because the sample size (100 patients per treatment) is large enough that the likelihood generally dominates the prior.
 
 This sensitivity analysis is particularly important in clinical settings, where different stakeholders may have different prior beliefs about treatment efficacy. The fact that all reasonable priors lead to the same qualitative conclusion (strong evidence that A is worse than B) strengthens the case for preferring Treatment B.
 
@@ -762,7 +767,7 @@ This sensitivity analysis is particularly important in clinical settings, where 
 
 ### Neyman-Pearson
 
-The motivation for the Neyman-Pearson (NP) approach was W.S. Gosset, the famous `Student` who invented the $t$-test. In analyzing a hypothesis, Student argued that a hypothesis is not rejected unless an alternative is available that provides a more plausible explanation of the data. Mathematically, this suggests analyzing the likelihood ratio,
+The motivation for the Neyman-Pearson (NP) approach was W.S. Gosset, the famous "Student" who invented the $t$-test. In analyzing a hypothesis, Student argued that a hypothesis is not rejected unless an alternative is available that provides a more plausible explanation of the data. Mathematically, this suggests analyzing the likelihood ratio,
 $$
 \mathcal{LR}_{0,1}=\frac{p\left(  y \mid H_{0}\right)  }{p\left( y \mid H_{1}\right)  }\text{,}%
 $$ 
@@ -772,7 +777,7 @@ The main problem was one of finding a value of the cut-off parameter $k.$ From t
 
 ::: {#lem-np} 
 ## Neyman-Pearson Lemma
-Consider the simple hypothesis test of $H_{0}:\theta=\theta_{0}$ versus $H_{1}:\theta =\theta_{1}$ and suppose that the null is rejected if $\mathcal{LR}_{0,1}<k_{\alpha}$, where $k_{\alpha}$ is chosen to fix the probability of a type I error at $\alpha:$%
+Consider the simple hypothesis test of $H_{0}:\theta=\theta_{0}$ versus $H_{1}:\theta =\theta_{1}$ and suppose that the null is rejected if $\mathcal{LR}_{0,1}<k_{\alpha}$, where $k_{\alpha}$ is chosen to fix the probability of a type I error at $\alpha$:
 $$
 \alpha=P \left[  y:\mathcal{LR}_{0,1}<k_{\alpha} \mid H_{0}\right]  \text{.}%
 $$ 
@@ -794,7 +799,7 @@ At first glance, the NP approach appears similar to the Bayesian approach, as it
 
 Bayesian sequential analysis applies Bayes' rule to accumulating data, allowing researchers to make principled decisions about when sufficient evidence has been gathered. Unlike fixed-sample designs that predetermine the number of observations, sequential methods continuously update beliefs about hypotheses and can terminate data collection once a satisfactory conclusion is reached.
 
-The foundations of sequential analysis were laid by Abraham Wald during World War II, with his development of the Sequential Probability Ratio Test (SPRT) [@wald1945sequential]. Wald's work, later expanded in his book *Sequential Analysis* [@wald1947sequential], demonstrated that sequential procedures could reduce the expected sample size by up to 50% compared to fixed-sample tests while maintaining the same error rates. The key insight was that rather than collecting a predetermined number of observations and then analyzing them, one could examine the data after each observation and stop as soon as the evidence was sufficiently strong in either direction.
+The foundations of sequential analysis were laid by Abraham Wald during World War II, with his development of the Sequential Probability Ratio Test (SPRT) [@wald1945sequential]. Wald's work, later expanded in his book *Sequential Analysis* [@wald1947sequential], demonstrated that sequential procedures could reduce the expected sample size by about 50% compared to fixed-sample tests while maintaining the same error rates. The key insight was that rather than collecting a predetermined number of observations and then analyzing them, one could examine the data after each observation and stop as soon as the evidence was sufficiently strong in either direction.
 
 ### The Bayesian Framework for Sequential Testing
 
@@ -803,7 +808,7 @@ $$
 \frac{P(H_0 \mid y_{1:n})}{P(H_1 \mid y_{1:n})} = \frac{p(y_{1:n} \mid H_0)}{p(y_{1:n} \mid H_1)} \cdot \frac{P(H_0)}{P(H_1)}.
 $$
 
-A natural stopping rule is to continue sampling until the posterior probability of one hypothesis exceeds some threshold. For example, stop and accept $H_0$ if $P(H_0 \mid y_{1:n}) > 1 - \alpha$, or stop and accept $H_1$ if $P(H_1 \mid y_{1:n}) > 1 - \beta$. This approach has a compelling interpretation: we continue gathering evidence until we are sufficiently confident in our conclusion.
+A natural stopping rule is to continue sampling until the posterior probability of one hypothesis exceeds some threshold. For example, stop and accept $H_0$ if $P(H_0 \mid y_{1:n}) > 1 - \beta$, or stop and accept $H_1$ if $P(H_1 \mid y_{1:n}) > 1 - \alpha$. This approach has a compelling interpretation: we continue gathering evidence until we are sufficiently confident in our conclusion.
 
 The Bayesian perspective offers a key advantage over frequentist sequential procedures: the posterior probability remains valid whenever the decision to stop depends only on the data observed so far. As @edwards1963bayesian noted, the likelihood principle implies that the rules governing when data collection stops are irrelevant to data interpretation. This property, sometimes called *optional stopping*, means that Bayesian inference is immune to the criticism that plagues frequentist sequential analysis, where $p$-values become invalid if the stopping rule is not prespecified.
 
@@ -901,8 +906,6 @@ n_treatment <- n_max_per_arm
 control_outcomes <- rbinom(n_control, 1, p_control_true)
 treatment_outcomes <- rbinom(n_treatment, 1, p_treatment_true)
 ```
-Now we perform the sequential analysis according to the rules we have set up. We stop the trial if the posterior probability of the treatment being superior to the control is greater than 0.95 or less than 0.10.
-
 At each interim analysis, we compute the posterior distributions for both response rates using the accumulated data. For the control arm, the posterior is $\text{Beta}(\alpha_{\text{prior}} + x_C, \beta_{\text{prior}} + n - x_C)$, where $x_C$ is the number of responders observed. Similarly, for the treatment arm, the posterior is $\text{Beta}(\alpha_{\text{prior}} + x_T, \beta_{\text{prior}} + n - x_T)$.
 
 To evaluate the probability that the treatment response rate exceeds the control rate, $P(p_T > p_C \mid \text{data})$, we draw Monte Carlo samples from both posterior distributions and compute the proportion of samples where $p_T > p_C$. This probability is then compared against our decision thresholds: if it exceeds $\tau_E = 0.95$, we stop for efficacy; if it falls below $\tau_F = 0.10$, we stop for futility; otherwise, we continue enrolling patients.
@@ -965,10 +968,10 @@ for (k in seq_along(interim_points)) {
 # Display results
 knitr::kable(results,
   col.names = c(
-    "Interim", "N per arm", "Control successes",
-    "Treatment successes", "P(Treatment > Control)", "Decision"
+    "Look", "$n$ per arm", "$x_C$",
+    "$x_T$", "$P(p_T > p_C \\mid \\text{data})$", "Decision"
   ),
-  caption = "Sequential analysis results"
+  caption = "Sequential analysis of one simulated trial."
 )
 ```
 
@@ -989,24 +992,23 @@ beta_T_final <- beta_prior + final_n - final_x_T
 
 # Create plot
 p_grid <- seq(0, 1, length.out = 500)
-par(mar = c(4, 4, 2, 1))
 plot(p_grid, dbeta(p_grid, alpha_T_final, beta_T_final),
   type = "l",
-  col = "blue", lwd = 2, ylim = c(0, 6),
+  col = 4, lwd = 2, ylim = c(0, 6),
   xlab = "Response probability", ylab = "Posterior density"
 )
-lines(p_grid, dbeta(p_grid, alpha_C_final, beta_C_final), col = "red", lwd = 2, lty = 4)
-abline(v = p_control_true, col = "gray", lty = 2)
-abline(v = p_treatment_true, col = "gray", lty = 2)
+lines(p_grid, dbeta(p_grid, alpha_C_final, beta_C_final), col = 2, lwd = 2, lty = 4)
+abline(v = p_control_true, col = "gray50", lty = 2)
+abline(v = p_treatment_true, col = "gray50", lty = 2)
 legend("topright",
   legend = c("Treatment", "Control", "True values"),
-  col = c("blue", "red", "gray"), lwd = c(2, 2, 1), lty = c(1, 4, 2), bty = "n", cex = 0.8
+  col = c(4, 2, "gray50"), lwd = c(2, 2, 1), lty = c(1, 4, 2)
 )
 ```
 
 At the end of the trial (`r results$n_per_arm[nrow(results)]` patients per arm) the decision is *`r tolower(results$decision[nrow(results)])`*.
 
-We can also examine the posterior distribution of the treatment effect (risk difference):
+We can also examine the posterior distribution of the treatment effect (risk difference). The final posteriors are Beta(12, 20) for the control arm and Beta(15, 17) for the treatment arm, and their parameters are stored in `alpha_C_final`, `beta_C_final`, `alpha_T_final` and `beta_T_final`:
 
 ```{r berry-risk-diff}
 #| echo: true
@@ -1018,17 +1020,17 @@ risk_diff <- p_T_samples - p_C_samples
 ```
 ```{r}
 #| label: fig-berry-risk-diff
-#| fig-cap: "Posterior distribution of the risk difference $p_T - p_C$ at the final analysis. The red dashed line marks no effect, the blue line the posterior mean, and the gray dashed lines the 95% credible interval."
+#| fig-cap: "Posterior distribution of the risk difference $p_T - p_C$ at the final analysis. The dashed line marks no effect, the solid line the posterior mean, and the dotted lines the 95% credible interval."
 hist(risk_diff,
-  breaks = 50, probability = TRUE, col = "lightblue",
-  main = "", xlab = expression(p[T] - p[C])
+  breaks = 50, probability = TRUE, col = "gray85", border = "white",
+  main = "", xlab = expression(p[T] - p[C]), ylim = c(0, 4.5)
 )
-abline(v = 0, col = "red", lwd = 2, lty = 2)
-abline(v = mean(risk_diff), col = "blue", lwd = 2)
-abline(v = quantile(risk_diff, c(0.025, 0.975)), col = "gray", lwd = 1, lty = 2)
-legend("topleft",
-  legend = c("Posterior mean", "Null (no effect)", "95% CI"),
-  col = c("blue", "red", "gray"), lwd = 2, lty = c(1, 2, 2), bty = "n", cex = 0.8
+abline(v = 0, lwd = 2, lty = 2)
+abline(v = mean(risk_diff), lwd = 2)
+abline(v = quantile(risk_diff, c(0.025, 0.975)), lwd = 2, lty = 3)
+legend("top",
+  legend = c("Posterior mean   ", "No effect   ", "95% interval"),
+  lwd = 2, lty = c(1, 2, 3), horiz = TRUE, text.width = NA, bg = "white", box.col = "white", bty = "o"
 )
 ```
 
@@ -1114,8 +1116,8 @@ for (i in 1:nrow(scenarios)) {
 }
 
 op_chars <- do.call(rbind, results_all)
-names(op_chars) <- c("Scenario", "True $p_C$", "True $p_T$", "P(Efficacy)", "P(Futility)", "E[N per arm]")
-writeLines(knitr::kable(op_chars, digits = 3), "results/06-hyp/operating-chars.md")
+names(op_chars) <- c("Scenario", "$p_C$", "$p_T$", "P(efficacy)", "P(futility)", "Mean $n$ per arm")
+writeLines(knitr::kable(op_chars, digits = c(0, 1, 1, 3, 3, 1)), "results/06-hyp/operating-chars.md")
 ```
 
 ```{r}
@@ -1149,7 +1151,7 @@ The application of Bayesian methods specifically to rare disease trials is revie
 
 ### Multi-Armed Bandit Experiments {#sec-mab-experiments}
 
-A closely related approach to sequential analysis is the multi-armed bandit, a framework that has changed how online experiments are conducted in the digital economy. While classical A/B tests require predetermining sample sizes and waiting for experiments to conclude before making decisions, multi-armed bandits adaptively allocate traffic based on accumulating evidence. This approach, implemented in platforms like Google Analytics Content Experiments [@scott2013bandit; @scott2015multiarmed], represents a practical application of Bayesian sequential analysis at a massive scale.
+A closely related approach to sequential analysis is the multi-armed bandit, a framework that has changed how online experiments are conducted in the digital economy. While classical A/B tests require predetermining sample sizes and waiting for experiments to conclude before making decisions, multi-armed bandits adaptively allocate traffic based on accumulating evidence. This approach, which was implemented in Google Analytics Content Experiments [@scott2013bandit; @scott2015multiarmed], represents a practical application of Bayesian sequential analysis at a massive scale.
 
 A multi-armed bandit is a type of experiment characterized by two key features: the goal is to find the best or most profitable action (or *arm*), and the randomization distribution can be updated as the experiment progresses. The colorful name originates from a hypothetical scenario where a gambler faces several slot machines (colloquially called one-armed bandits) with potentially different, unknown payoff rates. The gambler wants to find the machine with the best payout, but also wants to maximize winnings during the search. This creates the fundamental tension between *exploiting* arms that have performed well in the past and *exploring* new or seemingly inferior arms that might perform even better.
 
@@ -1257,13 +1259,13 @@ for (day in 1:max_days) {
 plot(1:end_day, prob_optimal_history[1:end_day, 1],
   type = "l",
   col = "black", lwd = 2, ylim = c(0, 1),
-  xlab = "Time period", ylab = "Probability of being optimal"
+  xlab = "Day", ylab = "P(arm is best)"
 )
-lines(1:end_day, prob_optimal_history[1:end_day, 2], col = "red", lwd = 2, lty = 2)
+lines(1:end_day, prob_optimal_history[1:end_day, 2], col = 4, lwd = 2, lty = 2)
 abline(h = c(0.05, 0.95), lty = 3, col = "gray40")
 legend("right",
-  legend = arm_names, col = c("black", "red"),
-  lwd = 2, lty = c(1, 2), cex = 0.8, bty = "n"
+  legend = arm_names, col = c(1, 4),
+  lwd = 2, lty = c(1, 2)
 )
 
 cat("Experiment ended on day:", end_day, "\n")
@@ -1344,21 +1346,21 @@ days_saved <- classical_days - bandit_days
 conversions_saved <- expected_bandit_conversions - classical_total_conversions
 
 # Plot histograms
-par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+par(mfrow = c(1, 2))
 
 hist(days_saved,
-  breaks = 20, col = "lightgreen", border = "white",
-  main = "Days of Testing Saved", xlab = "Number of Days",
+  breaks = 20, col = "gray80", border = "white",
+  main = "", xlab = "Days of testing saved",
   ylab = "Frequency", xlim = c(-100, 250)
 )
-abline(v = mean(days_saved), col = "darkgreen", lwd = 2, lty = 2)
+abline(v = mean(days_saved), lwd = 2, lty = 2)
 
 hist(conversions_saved,
-  breaks = 20, col = "lightgreen", border = "white",
-  main = "Conversions Saved", xlab = "Number of Conversions",
+  breaks = 20, col = "gray80", border = "white",
+  main = "", xlab = "Conversions saved",
   ylab = "Frequency"
 )
-abline(v = mean(conversions_saved), col = "darkgreen", lwd = 2, lty = 2)
+abline(v = mean(conversions_saved), lwd = 2, lty = 2)
 
 # Summary statistics
 cat("Simulation results (n =", n_simulations, "):\n")
@@ -1385,7 +1387,7 @@ writeLines(knitr::kable(bandit_table, align = "lrr"), "results/06-hyp/bandit-sim
 ```
 
 
-![Distribution of days saved and conversions saved.](fig/bandit_simulation_results.png){#fig-bandit-simulation-results width=90%}
+![Distribution of days saved and conversions saved over 500 runs. The dashed lines mark the averages.](fig/diagrams/06-hyp-bandit-simulations.png){#fig-bandit-simulation-results width=90%}
 
 
 The histograms in @fig-bandit-simulation-results show the distribution of days saved (left) and conversions saved (right) compared to the classical 223-day experiment. The key results from 500 simulations are summarized in @tbl-bandit-results:
@@ -1398,7 +1400,7 @@ The histograms in @fig-bandit-simulation-results show the distribution of days s
 cached_md("06-hyp/bandit-simulations")
 ```
 
-On average, the bandit saves about 167 days of testing (a 75% reduction) while finding the correct arm 95.8% of the time, an error rate comparable to the classical test's. All three quantities land close to Scott's published values, which is the sense in which this is a reproduction; the residual gap may come from his production system reweighting twice a day rather than once, and from his stopping rule, which is the value-remaining criterion discussed below rather than the simpler 95% threshold used here. The distribution is right-skewed, with a median of 31 days against a mean of 55.8, so a typical experiment finishes sooner than the average suggests. The conversion savings come from two sources: ending the experiment earlier and allocating more traffic to the better-performing variation during the experiment.
+On average, the bandit saves about 167 days of testing (a 75% reduction) while finding the correct arm 95.8% of the time, an error rate comparable to the classical test's. All three quantities land close to Scott's published values, which is the sense in which this is a reproduction; the residual gap may come from his production system reweighting twice a day rather than once, and from his stopping rule, which is the value-remaining criterion discussed below rather than the simpler 95% threshold used here. The number of days to finish is right-skewed, with a median of 31 days against a mean of 55.8, so a typical experiment finishes sooner than the average suggests. The conversion savings come from two sources: ending the experiment earlier and allocating more traffic to the better-performing variation during the experiment.
 
 
 
@@ -1458,7 +1460,7 @@ where $p\left( \overline{y} \mid \mu_{1}\right) \sim\mathcal{N}\left( \mu _{1},\
 
 These tests can generate strikingly different conclusions. Consider a test of $H_{0}:\mu=0$ versus $H_{1}:\mu=5$, based on $T=100$ observations drawn from $y_{t}\sim\mathcal{N}\left( \mu,10^{2}\right)$ with $\overline{y}=2$. For NP, since $\sigma/\sqrt{T}=1$, $\overline{y}$ is two standard errors away from $0$; thus $H_{0}$ is rejected at the 5% level (the same conclusion holds for $p$-values). Since $p(\overline {y}=2 \mid H_{0})=0.054$ and $p(\overline{y}=2 \mid H_{1})=0.0044$, the Bayes factor is $\mathrm{BF}_{0,1}=12.18$ and $P \left( H_{0} \mid y\right) =92.41\%$. Thus, the Bayesian is quite sure the null is true, while the Neyman-Pearson test rejects the null.
 
-The paradox can be seen in two different ways. First, although $\overline{y}$ is actually closer to $\mu_{0}$ than $\mu_{1}$, the NP test rejects $H_{0}$. This is counterintuitive and makes little sense. The problem is one of calibration. The classical approach develops a test such that 5% of the time, a correct null would be rejected. With the one-sided cutoff $c=\mu_0+z_{0.05}\,\sigma/\sqrt{T}=1.645$, the type II error is $\beta=\Phi(1.645-5)=0.0004$. Thus, this testing procedure will virtually never accept the null if the alternative is correct. For Bayesian procedure, assuming the prior odds is $1$ and $L(d_0\mid H_1)=L(d_1\mid H_0)$, then $\alpha=\beta=0.0062$. Notice that the sum of the two error probabilities is 1.24% in the Bayesian procedure compared to 5.04% in the classical procedure. It should seem clear that the Bayesian approach is more reasonable, absent a specific motivation for inflating $\alpha$. Second, suppose the null and alternative were reversed, testing $H_{0}:\mu=\mu_{1}$ versus $H_{1}:\mu=\mu_{0}$ In the previous example, the Bayes approach gives the same answer, while NP once again rejects the null hypothesis! Again, this result is counterintuitive and nonsensical, but is common when arbitrarily fixing $\alpha$, which essentially hardwires the test to over-reject the null.
+The paradox can be seen in two different ways. First, although $\overline{y}$ is actually closer to $\mu_{0}$ than $\mu_{1}$, the NP test rejects $H_{0}$. This is counterintuitive and makes little sense. The problem is one of calibration. The classical approach develops a test such that 5% of the time, a correct null would be rejected. With the one-sided cutoff $c=\mu_0+z_{0.05}\,\sigma/\sqrt{T}=1.645$, the type II error is $\beta=\Phi(1.645-5)=0.0004$. Thus, this testing procedure will virtually never accept the null if the alternative is correct. For Bayesian procedure, assuming the prior odds is $1$ and $L(d_0\mid H_1)=L(d_1\mid H_0)$, then $\alpha=\beta=0.0062$. Notice that the sum of the two error probabilities is 1.24% in the Bayesian procedure compared to 5.04% in the classical procedure. It should seem clear that the Bayesian approach is more reasonable, absent a specific motivation for inflating $\alpha$. Second, suppose the null and alternative were reversed, testing $H_{0}:\mu=\mu_{1}$ versus $H_{1}:\mu=\mu_{0}$. In the previous example, the Bayes approach gives the same answer, while NP once again rejects the null hypothesis! Again, this result is counterintuitive and nonsensical, but is common when arbitrarily fixing $\alpha$, which essentially hardwires the test to over-reject the null.
 :::
 
 ::: {#exm-lindleyparadox}
@@ -1558,7 +1560,7 @@ P_{norm}\left(  H_{0} \mid y\right)  =\left[
 $$
 which is the posterior probability implied by the minimum Bayes factor $\sqrt{e}\,|t|\,e^{-t^{2}/2}$ over the normal-prior class, derived by @edwards1963bayesian. This choice provides a maximal bias of the Bayesian approach toward rejecting the null. This is not a reasonable prior, as it was intentionally constructed to bias the null toward rejection.
 
-For the class of all proper prior distributions, it is also easy to derive the bound. From the equation above, minimize the posterior probability is equivalent to minimizing the Bayes factor,
+For the class of all proper prior distributions, it is also easy to derive the bound. From the equation above, minimizing the posterior probability is equivalent to minimizing the Bayes factor,
 $$
 \mathrm{BF}_{0,1}=\frac{p\left(  y \mid H_{0}\right)  }{p\left( y \mid H_{1}\right)  }\text{.}%
 $$
@@ -1577,10 +1579,10 @@ P_{all}\left(  H_{0} \mid y\right)  =\left( 1+\exp\left(  \frac{t^{2}}{2}\right)
 $$
 @berger1987testing provide the bounds for the second and third cases, generating $P_{s,u}\left( H_{0} \mid y\right)$ and $P_{s}\left( H_{0} \mid y\right)$, respectively. All of the bounds only depend on the $t$-statistic and constants.
 
-@tbl-berger reports the $t$-statistics and associated $p$-values, with the remaining columns providing the posterior probability bounds. For the normal prior and choosing the prior parameter $A$ to minimize the probability of the null, the posterior probability of the null is much larger than the $p$-value, in every case. For the standard case of a $t$-statistic of 1.96, $P\left( H_{0} \mid y\right)$ is more than six times greater than the $p$-value. For $t=2.576$, $P\left( H_{0} \mid y\right)$ is about 13 times greater than the $p$-value. These probabilities fall slightly for more general priors. For example, for the class of all priors, a $t$-statistic of 1.96/2.576 generates a lower bound for the posterior probability of 0.128/0.035, more than 2 to 3 times the $p$-value.
+@tbl-berger reports the $t$-statistics and associated $p$-values, with the remaining columns providing the posterior probability bounds. For the normal prior and choosing the prior parameter $A$ to minimize the probability of the null, the posterior probability of the null is much larger than the $p$-value, in every case. For the standard case of a $t$-statistic of 1.96, $P\left( H_{0} \mid y\right)$ is more than six times greater than the $p$-value. For $t=2.576$, $P\left( H_{0} \mid y\right)$ is about 13 times greater than the $p$-value. These probabilities are lower for more general priors. For example, for the class of all priors, a $t$-statistic of 1.96/2.576 generates a lower bound for the posterior probability of 0.128/0.035, more than 2 to 3 times the $p$-value.
 
 | $t$-stat | $p$-value | $P_{norm}\left(H_{0} \mid y\right)$ | $P_{s,u}\left( H_{0} \mid y\right)$ | $P_{s}\left(H_{0} \mid y\right)$ | $P_{all}\left(H_{0} \mid y\right)$ |
-|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
+|:--------:|:--------:|:--------------:|:-------------:|:------------:|:-------------:|
 |  1.645   |   0.100   |                0.412                |                0.39                 |               0.34               |               0.205                |
 |  1.960   |   0.050   |                0.321                |                0.29                 |              0.227               |               0.128                |
 |  2.576   |   0.010   |                0.133                |                0.11                 |              0.068               |               0.035                |
@@ -1614,7 +1616,7 @@ $$
 
 Hence, there's still at least a 12.8% chance that the null is true! That's very different from the $p$-value of 5%.
 
-Moreover, among experiments with $p$-values of 0.05, under the class of alternatives of @sellke2001calibration, at least 28.9% will actually turn out to be true nulls! Put another way, the probability that the null is true, *conditional* on rejecting at the observed $p = 0.05$, is nearly 29%. You are throwing away good null hypotheses and claiming you have found effects!
+Moreover, among experiments with $p$-values of 0.05, under the class of alternatives of @sellke2001calibration, at least 28.9% will actually turn out to be true nulls! Put another way, the probability that the null is true, *conditional* on rejecting at the observed $p = 0.05$, is at least 28.9%. You are throwing away good null hypotheses and claiming you have found effects!
 
 ## Jeffreys' Decision Rule
 

@@ -1,11 +1,12 @@
 {{< include ./misc/common.qmd >}}
 # Gaussian Processes {#sec-gp}
 
-> "*Uncertainty is the only certainty there is, and knowing how to live with insecurity is the only security.*"---John Allen Paulos
+> "*Uncertainty is the only certainty there is, and knowing how to live with insecurity is the only security.*" (John Allen Paulos)
 
 A *Gaussian Process (GP)* defines a probability distribution over functions rather than estimating parameters for a single function. Given data, a GP returns not just a predicted curve but a full posterior distribution over curves, quantifying uncertainty at every point. GPs are used extensively in machine learning for tasks ranging from robotic control to geospatial analysis and Bayesian optimization.
 
 Formally, a GP is a collection of random variables, any finite number of which have a joint Gaussian distribution. A finite collection of $n$ points drawn from a GP has a distribution completely specified by its $n$-dimensional mean vector $\boldsymbol{\mu}$ and covariance matrix $\boldsymbol{\Sigma}$. We assume the process is indexed by a real variable $x\in\mathbb{R}$ (e.g., time or space) and has real-valued outputs. The GP is defined by:
+
 1.  *Mean function* $m(x) = \E{f(x)}$: The expected value of the function at point $x$.
 2.  *Covariance (Kernel) function* $k(x, x') = \E{(f(x) - m(x))(f(x') - m(x'))}$: A measure of similarity between values at $x$ and $x'$. To be a covariance, $k$ must be positive semidefinite: every matrix with entries $k(x_i,x_j)$ must be symmetric with nonnegative eigenvalues.
 
@@ -29,12 +30,12 @@ Here, we have two *hyperparameters*:
 
 Observe that $k(x,x) = \sigma^2$ and $k(x,x') \rightarrow 0$ as the distance $|x-x'| \rightarrow \infty$.
 
-We can illustrate a GP with a simulated example. First generate a sequence of 100 input points (indices)
+We can illustrate a GP with a simulated example. First generate a sequence of 100 input points (indices):
 ```{r}
 #| echo: true
 x = seq(0,10, length.out = 100)
 ```
-and then define the zero mean vector and the covariance function
+and then define the zero mean vector and the covariance function:
 ```{r}
 #| echo: true
 mean = rep(0, length(x))
@@ -49,25 +50,25 @@ cov_mat = outer(x, x, sqexpcov)
 ```
 and we can generate a sample from the GP using the `mvrnorm` function from the `MASS` package and plot a sample.
 ```{r}
-#| fig-cap: Sample from a Gaussian Process.
+#| fig-cap: 'One sample path from a Gaussian process with zero mean and squared exponential kernel, $\sigma=1$, $l=1$.'
 #| label: fig-gp-sample
 #| fig-height: 2
 #| echo: true
 library(MASS)
 set.seed(17)
 Y = mvrnorm(1, mean, cov_mat)
-plot(x, Y, type="l", xlab="x", ylab="y", ylim=c(-1.5,2), lwd=2, col="blue")
+plot(x, Y, type="l", xlab="x", ylab="y", ylim=c(-1.5,2), lwd=2)
 ```
 
-@fig-gp-sample displays 100 values of a function $f(x)$ drawn from a GP with zero mean and a squared-exponential kernel at equally spaced inputs from $x=0$ to $x=10$. The realization is smooth, with most values lying between -2 and 2. Because each diagonal element of the covariance matrix equals $\sigma^2=1$, the marginal variance is one. By properties of the normal distribution, each value of $Y$ falls within 1.96 standard deviations of the mean with probability 0.95, although the share within one path varies widely because its values are strongly correlated. The mild oscillations arise for the same reason: values with neighboring indices are highly correlated.
+@fig-gp-sample displays 100 values of a function $f(x)$ drawn from a GP with zero mean and a squared-exponential kernel at equally spaced inputs from $x=0$ to $x=10$. The realization is smooth, with all values lying between -1 and 2. Because each diagonal element of the covariance matrix equals $\sigma^2=1$, the marginal variance is one. By properties of the normal distribution, each value of $Y$ falls within 1.96 standard deviations of the mean with probability 0.95, although the share within one path varies widely because its values are strongly correlated. The mild oscillations arise for the same reason: values with neighboring indices are highly correlated.
 
-We can generate a few more samples from the same GP and plot them together
+We can generate a few more samples from the same GP and plot them together (@fig-gp-samples).
 ```{r}
-#| fig-cap: Samples from a Gaussian Process.
+#| fig-cap: Three sample paths from the same Gaussian process.
 #| label: fig-gp-samples
 set.seed(68) # Jagr
 Ys = mvrnorm(3, mean, cov_mat)
-matplot(x, t(Ys), type="l", ylab="Y", lwd=5)
+matplot(x, t(Ys), type="l", xlab="x", ylab="y", col=c(1,2,4), lty=1:3, lwd=2)
 ```
 Each finite sample path differs from the next, yet all share a similar range, a comparable number of bumps, and overall smoothness. That's what it means to have function realizations under a GP prior: $Y = f(x) \sim \mathcal{GP}(0, k(x, x'))$.
 
@@ -106,7 +107,7 @@ $$
 \boldsymbol{\Sigma}_{\mathrm{post}} = \mathbf{K}_{**} - \mathbf{K}_*^\top \mathbf{K}^{-1} \mathbf{K}_*
 $$ {#eq-Spost}
 
-@eq-mupost and @eq-Spost are standard properties of the multivariate normal distribution (see @sec-bl for its definition and @eq-mvn-conditional for the conditioning identities, which are also in Appendix A.2 of @rasmussen2006gaussian). Intuitively, the posterior variance $\boldsymbol{\Sigma}_{\mathrm{post}}$ is equal to the prior variance $\mathbf{K}_{**}$ minus a term representing the information gained from the observed data. This structure reflects a fundamental Bayesian principle: data acts to reduce our prior uncertainty (represented by the second term in @eq-Spost).
+@eq-mupost and @eq-Spost are standard properties of the multivariate normal distribution (see @sec-bl for its definition and @eq-mvn-conditional for the conditioning identities, which are also in Appendix A.2 of @rasmussen2006gaussian). Intuitively, the posterior variance $\boldsymbol{\Sigma}_{\mathrm{post}}$ is equal to the prior variance $\mathbf{K}_{**}$ minus a term representing the information gained from the observed data. This structure reflects a fundamental Bayesian principle: data acts to reduce our prior uncertainty (the reduction is the second term in @eq-Spost).
 
 
 ::: {#exm-gpsin}
@@ -138,7 +139,7 @@ mup = t(KX) %*% Si %*% Y # we assume mu is 0
 Sigmap = KXX - t(KX) %*% Si %*% KX
 ```
 
-Now, we can generate a sample from the posterior distribution over $y_*$, given $Y$
+Now, we can generate a sample from the posterior distribution over $y_*$, given $Y$:
 ```{r}
 #| echo: true
 set.seed(9) # Gordie Howe
@@ -149,17 +150,17 @@ Using our convenience function `plot_gp` we can plot the posterior distribution 
 plot_gp = function(mup, Sigmap, X, Y, XX, YY, ...){
   q1 = mup + qnorm(0.05, 0, sqrt(diag(Sigmap)))
   q2 = mup + qnorm(0.95, 0, sqrt(diag(Sigmap)))
-  matplot(XX, t(YY), type="l", col="gray", lty=1, xlab="x", ylab="y", ...)
+  matplot(XX, t(YY), type="l", col="grey80", lty=1, lwd=0.5, xlab="x", ylab="y", ...)
   points(X, Y, pch=20, cex=if (par("din")[1] < 4) 1 else 2)
-  lines(XX, sin(XX), col="blue")
   lines(XX, mup, lwd=2)
-  lines(XX, q1, lwd=2, lty=2, col=2)
-  lines(XX, q2, lwd=2, lty=2, col=2)
+  lines(XX, sin(XX), col=4, lwd=1.5, lty="12")
+  lines(XX, q1, lwd=1.2, lty=2)
+  lines(XX, q2, lwd=1.2, lty=2)
 }
 ```
 
 ```{r}
-#| fig-cap: 'Posterior distribution over $y_*$, given $Y$. Light gray lines: 100 draws from the posterior; thick solid line: posterior mean; thin solid line: $\sin(x)$; dashed lines: 90% band; dots: observations.'
+#| fig-cap: 'Posterior distribution over $y_*$, given $Y$. Light gray lines: 100 draws from the posterior; solid line: posterior mean; dotted line: $\sin(x)$; dashed lines: 90% band; dots: observations.'
 #| label: fig-gp-sin
 plot_gp(mup, Sigmap, X, Y, XX, YY)
 ```
@@ -203,7 +204,7 @@ print(par)
 
 The `optim` function returns the hyperparameters that maximize the log-likelihood function. We can now use those hyperparameters to make predictions about the output values at new inputs $x_*$.
 ```{r}
-#| fig-cap: 'Posterior distribution over $y_*$ with the hyperparameters estimated by maximum likelihood. Lines as in @fig-gp-sin.'
+#| fig-cap: 'Posterior distribution over $y_*$ with the hyperparameters estimated by maximum likelihood. Lines as in @fig-gp-sin; the draws, the band and $\sin(x)$ lie almost on the posterior mean.'
 set.seed(4) # Bobby Orr
 l = par[2]; sigma = par[1]
 predplot = function(X, Y, XX, YY, l, sigma, ...) {
@@ -219,7 +220,7 @@ predplot = function(X, Y, XX, YY, l, sigma, ...) {
 predplot(X, Y, XX, YY, l, sigma)
 ``` 
 
-We can see that the posterior distribution is considerably tighter. This is because the estimated length scale, about 2.4, is more than twice the initial $l=1$, so each observation informs a wider neighborhood. We can also see that the posterior mean is closer to the true function $y = \sin(x)$. The model fits the data much better when we use the estimated hyperparameters.
+We can see that the posterior distribution is considerably tighter. This is because the estimated length scale, about 2.4, is more than twice the initial $l=1$, so each observation informs a wider neighborhood. We can also see that the posterior mean is closer to the true function $y = \sin(x)$. Both models pass through the observations, but the one with the estimated hyperparameters predicts much better between them.
 
 The default method of `optim`, Nelder-Mead, uses no derivatives, and gradient-based methods such as BFGS approximate them numerically unless a gradient function is supplied. While convenient, this can be slow and less precise. For GPs, we can calculate the analytical gradients of the log-likelihood with respect to the hyperparameters, significantly speeding up optimization.
 
@@ -234,7 +235,7 @@ Using these, the gradient of the log-likelihood is:
 $$
 \frac{\partial \log p(\mathbf{y} \mid \mathbf{X},\theta)}{\partial \theta} = -\frac{1}{2} \mathrm{tr} \left ( \mathbf{K}^{-1} \frac{\partial \mathbf{K}}{\partial \theta} \right ) + \frac{1}{2} \mathbf{y}^\top \mathbf{K}^{-1} \frac{\partial \mathbf{K}}{\partial \theta} \mathbf{K}^{-1} \mathbf{y}
 $$
-In the case of squared exponential kernel, the elements of the covariance matrix  $K$ are given by
+In the case of the squared exponential kernel, the elements of the covariance matrix  $K$ are given by
 $$
 K_{ij} = k(x_i, x_j) = \sigma^2 \exp \left ( -\frac{1}{2} \frac{(x_i - x_j)^2}{l^2} \right ).
 $$
@@ -300,8 +301,8 @@ The `newGP` function defines a Gaussian process with a squared exponential covar
 ```{r}
 #| fig-cap: 'Posterior distribution over $y_*$, given $Y$. Lines as in @fig-gp-sin.'
 #| fig-subcap: 
-#|   - MLE Fit
-#|   - $\sigma=1$, laGP length scale
+#|   - $\sigma=1.5$, $l=2.4$ (maximum likelihood)
+#|   - $\sigma=1$, $l=2.4$ (`laGP`)
 #| label: fig-gp-sin-mle
 #| layout-ncol: 2
 #| fig-width: 2.6
@@ -309,19 +310,21 @@ The `newGP` function defines a Gaussian process with a squared exponential covar
 predplot(X, Y, XX, YY, l, sigma)
 predplot(X, Y, XX, YY, l.laGP, 1)
 ```
-We can see that there is visually no difference between the two fits. Thus, it seems irrelevant whether we keep $\sigma=1$ fixed or estimate it using MLE. However, in other applications when uncertainty is larger, the choice of $\sigma$ is important when we use GP for regression and classification tasks. Even for our example, the difference shows if we ask our model to extrapolate.
+We can see that there is visually no difference between the two fits. Thus, it seems irrelevant whether we keep $\sigma=1$ fixed or estimate it using MLE. However, in other applications when uncertainty is larger, the choice of $\sigma$ is important when we use GP for regression and classification tasks. Even for our example, the difference shows if we ask our model to extrapolate (@fig-gp-sin-extrap).
 ```{r}
-#| fig-cap: 'Extrapolation: Posterior distribution over $y_*$, given $Y$. Lines as in @fig-gp-sin.'
+#| fig-cap: 'Extrapolation: posterior distribution over $y_*$, given $Y$. Lines as in @fig-gp-sin; the vertical lines mark the range of the data.'
 #| fig-subcap: 
-#|   - MLE Fit
-#|   - $\sigma=1$, laGP length scale
+#|   - $\sigma=1.5$, $l=2.4$ (maximum likelihood)
+#|   - $\sigma=1$, $l=2.4$ (`laGP`)
 #| label: fig-gp-sin-extrap
 #| layout-ncol: 2
 #| fig-width: 2.6
 #| fig-height: 1.8
 XX1 = matrix(seq(-4*pi, 6*pi + 0.5, length=q), ncol=1)
 predplot(X, Y, XX1, YY, l, sigma, ylim = c(-6, 6))
+abline(v = c(0, 2*pi), col = 3)
 predplot(X, Y, XX1, YY, l.laGP, 1, ylim = c(-6, 6))
+abline(v = c(0, 2*pi), col = 3)
 ```
 Outside the range of the observed data, the model with $\sigma=1$ is more confident in its predictions.
 :::
@@ -332,7 +335,7 @@ Now, instead of using GP to fit a known function ($\sin$), we will apply it to a
 ::: {#exm-gp}
 ## Gaussian Process for Motorcycle Accident Data
 
-These data are noisy: the 133 readings include repeated times with widely different accelerations. We therefore fit a model with observation noise, in which the covariance of the readings is $\mathbf{K} + g\mathbf{I}$ with a nugget $g$ (a noise variance relative to the signal variance), and estimate the length scale $l$ and the nugget jointly with the `laGP` package.
+These data are noisy: the 133 readings include repeated times with widely different accelerations. We therefore fit a model with observation noise, in which the covariance of the readings is $\mathbf{K} + g\sigma^2\mathbf{I}$ with a nugget $g$ (the noise variance relative to the signal variance $\sigma^2$), and estimate the length scale $l$ and the nugget jointly with the `laGP` package.
 ```{r}
 #| output: false
 #| cache: false
@@ -354,25 +357,25 @@ p = predGP(gp, XX)
 
 ```{r}
 #| fig-height: 2
-#| fig-cap: Motorcycle Accident Data. Black line is the mean of the posterior distribution over $y_*$, given $Y$. The shaded band is the 90% credible interval.
+#| fig-cap: 'Motorcycle accident data. Solid line: posterior mean. Shaded band: 90% interval for a new reading, including the noise.'
 #| cache: false
 q1 = qnorm(0.05, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q2 = qnorm(0.95, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q3 = qnorm(0.5, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 ggplot() + 
-  geom_point(aes(x=X,y=Y)) + 
+  geom_point(aes(x=X,y=Y), size=1) + 
   geom_line(aes(x=XX,y=q3)) + 
   geom_ribbon(aes(x=XX,ymin=q1, ymax=q2), alpha=0.2) +
   labs(x = "Time (ms)", y = "Acceleration (g)")
 ```   
 
-The credible interval is nearly constant, with a posterior standard deviation between 23 and 25 g over the whole range, because the estimated noise dominates the uncertainty about the mean function. The acceleration values were not measured evenly: the histogram of time values shows more data points in the middle of the time range.
+The predictive interval is nearly constant, with a standard deviation between 23 and 25 g over the whole grid, because the estimated noise dominates the uncertainty about the mean function. The acceleration values were not measured evenly: the histogram of time values shows more data points in the first half of the time range, most of all between 15 and 20 ms.
 ```{r}
-#| fig-cap: Histogram of time values.
-hist(X, main = "", xlab = "Time (ms)")
+#| fig-cap: Histogram of the times of the 133 readings.
+hist(X, main = "", xlab = "Time (ms)", col = 3)
 ```
 
-With a smaller noise variance the band would widen in regions with fewer data points, since there the model reverts to the prior covariance. Here the band mostly reflects the noise in the readings, which the data do not let us reduce.
+With a smaller noise variance the band would widen in regions with fewer data points, since there the model reverts to the prior covariance. Here the band mostly reflects the estimated noise. The model uses one noise variance for all times, so the band is much too wide before 14 ms, where the readings hardly vary.
 :::
 
 

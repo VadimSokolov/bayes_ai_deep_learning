@@ -28,7 +28,7 @@ import chunkmap as cm  # noqa: E402
 
 B = cm.B
 STEMS = ['00-intro', '01-prob', '02-bayes', '03-bl', '04-dec', '05-ab', '06-hyp', '07-sp', '08-gp', '09-rl', '10-data', '11-pattern', '12-regression', '13-logistic',
-         '14-tree', '15-forecasting', '16-select', '17-theoryai', '18-nn', '19-theorydl', '20-sgd', '21-qnn', '22-cnn', '23-nlp', '24-llm', '25-robots', 'appendix-linalg']
+         '14-tree', '15-forecasting', '16-select', '17-theoryai', '18-nn', '19-theorydl', '20-sgd', '21-qnn', '23-nlp', '24-llm', '25-robots', 'appendix-linalg']
 INLINE_R = re.compile(r'`r\s+([^`]+)`')
 INLINE_PY = re.compile(r'`\{python\}\s+([^`]+)`')
 PY_RNG = re.compile(r'\b(np\.random\.(?!seed)\w+|random\.(?!seed)\w+|torch\.(rand|randn|randint|randperm|normal|manual_seed_)\w*|default_rng|rng\.\w+|train_test_split|shuffle|dropout|Dropout|\.fit\(|KMeans|RandomForest|DataLoader|nn\.init|jax\.random\.(?!PRNGKey)\w+)')

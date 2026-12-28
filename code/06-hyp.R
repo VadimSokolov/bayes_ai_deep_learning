@@ -65,13 +65,13 @@ a
 set.seed(92) # Kuzy
 m <- 10000
 p1 <- rbeta(m, 1755 + 1, 2500 - 1755 + 1)
-p2 <- rbeta(m, 1818 + 1, 2500 - 1818 + 1)
+p2 <- rbeta(m, 1828 + 1, 2500 - 1828 + 1)
 rd <- p2 - p1
 quantile(rd, c(.05, .95))
 
 # [fig-proportions-posterior]
-plot(density(rd), main = "", xlab = expression(p[2] - p[1]), ylab = "Density", lwd = 3)
-abline(v = quantile(rd, c(.05, .95)), col = "red", lwd = 2)
+plot(density(rd, adjust = 1.5), main = "", xlab = expression(p[2] - p[1]), ylab = "Density", lwd = 2)
+abline(v = quantile(rd, c(.05, .95)), lty = 2)
 
 # ---- Highest Posterior Density (HPD) Credible Set --------------------------
 
@@ -79,11 +79,11 @@ abline(v = quantile(rd, c(.05, .95)), col = "red", lwd = 2)
 theta <- seq(0, 1, 0.01)
 p <- dbeta(theta, 8, 5)
 plot(theta, p, type = "l", xlab = expression(theta), ylab = "Density")
-abline(h = 2.5, col = "red")
-abline(v = c(0.55, 0.715), col = "blue")
-text(0.2, 2.7, expression(k(alpha)), col = "red", cex = 1)
-arrows(0.55, 0.1, 0.715, 0.1, code = 3, col = "blue", angle = 15)
-text(0.62, 0.25, "C", col = "blue", cex = 1)
+abline(h = 2.5, lty = 2)
+abline(v = c(0.55, 0.715), lty = 3)
+text(0.2, 2.7, expression(k(alpha)), cex = 0.9)
+arrows(0.55, 0.1, 0.715, 0.1, code = 3, length = 0.05)
+text((0.55 + 0.715) / 2, 0.4, "C", cex = 0.9)
 
 # ---- Cauchy ----------------------------------------------------------------
 
@@ -91,13 +91,16 @@ text(0.62, 0.25, "C", col = "blue", cex = 1)
 y <- c(2, -7, 4, -6)
 
 # [fig-cauchy-posterior]
-par(mar = c(4, 4, 0, 0), bty = "n")
 lhood <- function(theta) 1 / prod(1 + (y - theta)^2)
 theta <- seq(-10, 10, 0.1)
 post <- sapply(theta, lhood)
 post <- 10 * post / sum(post)
-plot(theta, post, type = "l", xlab = expression(theta), ylab = "Posterior Density")
-abline(h = c(0.008475, 0.0159, 0.1, 0.2), col = "red")
+plot(theta, post, type = "l", lwd = 2, ylim = c(0, 0.3),
+  xlab = expression(theta), ylab = "Posterior density")
+k <- c(0.008475, 0.0159, 0.1, 0.2)
+abline(h = k, col = "gray50", lty = 1:4)
+text(c(7.6, 9.4, 9.4), k[-1], c("0.008475 and 0.0159", "0.1", "0.2"), pos = 3,
+  offset = 0.2, cex = 0.7)
 
 # ---- Ulcer Treatment Clinical Trial ----------------------------------------
 
@@ -135,18 +138,18 @@ fisher_result <- fisher.test(death_table, alternative = "greater")
 # [ulcer-plot-posteriors]
 p_grid <- seq(0, 0.2, length.out = 500)
 plot(p_grid, dbeta(p_grid, alpha_A, beta_A),
-  type = "l", col = "red", lwd = 2,
+  type = "l", col = 1, lwd = 2,
   xlab = "Death rate", ylab = "Posterior density", ylim = c(0, 40)
 )
-lines(p_grid, dbeta(p_grid, alpha_B, beta_B), col = "blue", lwd = 2, lty = 3)
+lines(p_grid, dbeta(p_grid, alpha_B, beta_B), col = 4, lwd = 2, lty = 3)
 legend("topright",
   legend = c("Treatment A", "Treatment B"),
-  col = c("red", "blue"), lwd = 2, lty = c(1, 3), bty = "n"
+  col = c(1, 4), lwd = 2, lty = c(1, 3)
 )
 
 # Add posterior means
-abline(v = alpha_A / (alpha_A + beta_A), col = "red", lty = 2)
-abline(v = alpha_B / (alpha_B + beta_B), col = "blue", lty = 2)
+abline(v = alpha_A / (alpha_A + beta_A), col = 1, lty = 2)
+abline(v = alpha_B / (alpha_B + beta_B), col = 4, lty = 2)
 
 # [ulcer-sensitivity]
 # Prior sensitivity analysis
@@ -192,6 +195,7 @@ results <- sapply(1:nrow(priors), function(i) {
 priors$`Prior Mean` <- round(priors$alpha / (priors$alpha + priors$beta), 3)
 priors$`P(p_A > p_B | data)` <- round(results, 3)
 knitr::kable(priors[, c("Prior", "Prior Mean", "P(p_A > p_B | data)")],
+  col.names = c("Prior", "Prior mean", "$P(p_A > p_B \\mid \\text{data})$"),
   caption = "Sensitivity of posterior probability to prior specification"
 )
 
@@ -282,10 +286,10 @@ for (k in seq_along(interim_points)) {
 # Display results
 knitr::kable(results,
   col.names = c(
-    "Interim", "N per arm", "Control successes",
-    "Treatment successes", "P(Treatment > Control)", "Decision"
+    "Look", "$n$ per arm", "$x_C$",
+    "$x_T$", "$P(p_T > p_C \\mid \\text{data})$", "Decision"
   ),
-  caption = "Sequential analysis results"
+  caption = "Sequential analysis of one simulated trial."
 )
 
 # [fig-berry-posteriors]
@@ -302,18 +306,17 @@ beta_T_final <- beta_prior + final_n - final_x_T
 
 # Create plot
 p_grid <- seq(0, 1, length.out = 500)
-par(mar = c(4, 4, 2, 1))
 plot(p_grid, dbeta(p_grid, alpha_T_final, beta_T_final),
   type = "l",
-  col = "blue", lwd = 2, ylim = c(0, 6),
+  col = 4, lwd = 2, ylim = c(0, 6),
   xlab = "Response probability", ylab = "Posterior density"
 )
-lines(p_grid, dbeta(p_grid, alpha_C_final, beta_C_final), col = "red", lwd = 2, lty = 4)
-abline(v = p_control_true, col = "gray", lty = 2)
-abline(v = p_treatment_true, col = "gray", lty = 2)
+lines(p_grid, dbeta(p_grid, alpha_C_final, beta_C_final), col = 2, lwd = 2, lty = 4)
+abline(v = p_control_true, col = "gray50", lty = 2)
+abline(v = p_treatment_true, col = "gray50", lty = 2)
 legend("topright",
   legend = c("Treatment", "Control", "True values"),
-  col = c("blue", "red", "gray"), lwd = c(2, 2, 1), lty = c(1, 4, 2), bty = "n", cex = 0.8
+  col = c(4, 2, "gray50"), lwd = c(2, 2, 1), lty = c(1, 4, 2)
 )
 
 # [berry-risk-diff]
@@ -325,15 +328,15 @@ risk_diff <- p_T_samples - p_C_samples
 
 # [fig-berry-risk-diff]
 hist(risk_diff,
-  breaks = 50, probability = TRUE, col = "lightblue",
-  main = "", xlab = expression(p[T] - p[C])
+  breaks = 50, probability = TRUE, col = "gray85", border = "white",
+  main = "", xlab = expression(p[T] - p[C]), ylim = c(0, 4.5)
 )
-abline(v = 0, col = "red", lwd = 2, lty = 2)
-abline(v = mean(risk_diff), col = "blue", lwd = 2)
-abline(v = quantile(risk_diff, c(0.025, 0.975)), col = "gray", lwd = 1, lty = 2)
-legend("topleft",
-  legend = c("Posterior mean", "Null (no effect)", "95% CI"),
-  col = c("blue", "red", "gray"), lwd = 2, lty = c(1, 2, 2), bty = "n", cex = 0.8
+abline(v = 0, lwd = 2, lty = 2)
+abline(v = mean(risk_diff), lwd = 2)
+abline(v = quantile(risk_diff, c(0.025, 0.975)), lwd = 2, lty = 3)
+legend("top",
+  legend = c("Posterior mean   ", "No effect   ", "95% interval"),
+  lwd = 2, lty = c(1, 2, 3), horiz = TRUE, text.width = NA, bg = "white", box.col = "white", bty = "o"
 )
 
 # ---- Operating Characteristics via Simulation ------------------------------
@@ -401,8 +404,8 @@ for (i in 1:nrow(scenarios)) {
 }
 
 op_chars <- do.call(rbind, results_all)
-names(op_chars) <- c("Scenario", "True $p_C$", "True $p_T$", "P(Efficacy)", "P(Futility)", "E[N per arm]")
-writeLines(knitr::kable(op_chars, digits = 3), "results/06-hyp/operating-chars.md")
+names(op_chars) <- c("Scenario", "$p_C$", "$p_T$", "P(efficacy)", "P(futility)", "Mean $n$ per arm")
+writeLines(knitr::kable(op_chars, digits = c(0, 1, 1, 3, 3, 1)), "results/06-hyp/operating-chars.md")
 
 # ---- Reproducing Scott's Bandit Experiment ---------------------------------
 
@@ -461,13 +464,13 @@ for (day in 1:max_days) {
 plot(1:end_day, prob_optimal_history[1:end_day, 1],
   type = "l",
   col = "black", lwd = 2, ylim = c(0, 1),
-  xlab = "Time period", ylab = "Probability of being optimal"
+  xlab = "Day", ylab = "P(arm is best)"
 )
-lines(1:end_day, prob_optimal_history[1:end_day, 2], col = "red", lwd = 2, lty = 2)
+lines(1:end_day, prob_optimal_history[1:end_day, 2], col = 4, lwd = 2, lty = 2)
 abline(h = c(0.05, 0.95), lty = 3, col = "gray40")
 legend("right",
-  legend = arm_names, col = c("black", "red"),
-  lwd = 2, lty = c(1, 2), cex = 0.8, bty = "n"
+  legend = arm_names, col = c(1, 4),
+  lwd = 2, lty = c(1, 2)
 )
 
 cat("Experiment ended on day:", end_day, "\n")
@@ -541,21 +544,21 @@ days_saved <- classical_days - bandit_days
 conversions_saved <- expected_bandit_conversions - classical_total_conversions
 
 # Plot histograms
-par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+par(mfrow = c(1, 2))
 
 hist(days_saved,
-  breaks = 20, col = "lightgreen", border = "white",
-  main = "Days of Testing Saved", xlab = "Number of Days",
+  breaks = 20, col = "gray80", border = "white",
+  main = "", xlab = "Days of testing saved",
   ylab = "Frequency", xlim = c(-100, 250)
 )
-abline(v = mean(days_saved), col = "darkgreen", lwd = 2, lty = 2)
+abline(v = mean(days_saved), lwd = 2, lty = 2)
 
 hist(conversions_saved,
-  breaks = 20, col = "lightgreen", border = "white",
-  main = "Conversions Saved", xlab = "Number of Conversions",
+  breaks = 20, col = "gray80", border = "white",
+  main = "", xlab = "Conversions saved",
   ylab = "Frequency"
 )
-abline(v = mean(conversions_saved), col = "darkgreen", lwd = 2, lty = 2)
+abline(v = mean(conversions_saved), lwd = 2, lty = 2)
 
 # Summary statistics
 cat("Simulation results (n =", n_simulations, "):\n")

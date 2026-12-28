@@ -74,7 +74,7 @@ d) Missing spam (FN) costs more than false alarms (FP), so recall matters more. 
 You have 100 data points and want to compare two models.
 
 a) Explain the difference between 5-fold CV and leave-one-out CV.
-b) Which has higher variance in the error estimate? Why?
+b) Does one of them always have the higher variance in the error estimate? Why?
 c) If one model fit takes 10 seconds, how long does 5-fold CV take for one model? LOOCV?
 d) When is a simple train-test split preferred over cross-validation?
 
@@ -84,10 +84,9 @@ Solution:
 a) 5-fold CV: Split data into 5 parts, train on 4 parts (80%), test on 1 part (20%), repeat 5 times.
    LOOCV: Train on 99 samples, test on 1, repeat 100 times.
 
-b) LOOCV has higher variance because:
-   - Training sets overlap heavily (99 samples in common)
-   - The fold errors are strongly correlated, because they come from nearly the same fit
-   - 5-fold training sets overlap less, so its fold errors are less correlated (a heuristic, not a theorem)
+b) Neither, in general, because two effects compete:
+   - Any two LOOCV training sets share 98 of their 99 samples, so the fold errors come from nearly the same fit and are correlated. For an unstable method this can give LOOCV the higher variance
+   - 5-fold CV trains on only 80 samples and depends on the random split, and both add variance. For a stable method, such as the sample mean or linear regression, LOOCV often has slightly lower variance
 
 c) Time:
    - 5-fold: 5 models × 10s = 50 seconds
@@ -249,7 +248,7 @@ d) For $\hat y = f_1(x_1) + f_2(x_2)$, $\partial \hat y / \partial x_1 = f_1'(x_
 ::: {#exr-r2-two-regimes}
 ## Why $R^2$ Should Be Avoided: Two Regimes
 
-The chapter argues that $R^2$ can be arbitrarily low when a model is completely correct, and arbitrarily close to 1 when a model is completely wrong. This exercise makes both claims concrete by simulation.
+The chapter argues that $R^2$ can be arbitrarily low when a model is completely correct, and arbitrarily close to 1 when a model is completely wrong. This exercise shows by simulation an $R^2$ near 0 for a correct model and a high $R^2$ for a wrong one.
 
 a) Simulate $n = 300$ observations from a *correctly specified* linear model $y = 2 + 3x + \epsilon$, with $x \sim N(0,1)$ and noise $\epsilon \sim N(0, \sigma^2)$ using a large noise standard deviation $\sigma = 50$. Fit `lm(y ~ x)` and report $R^2$. Report the fitted slope with its standard error and check whether the 95% interval covers the true value $\beta_1 = 3$, even though $R^2$ is tiny.
 

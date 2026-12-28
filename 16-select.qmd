@@ -1,6 +1,6 @@
 {{< include ./misc/common.qmd >}}
 
-> "*When you have eliminated the impossible, whatever remains, however improbable, must be the truth.*"---Sherlock Holmes
+> "*When you have eliminated the impossible, whatever remains, however improbable, must be the truth.*" (Sherlock Holmes)
 
 # Model Selection {#sec-select}
 
@@ -18,7 +18,7 @@ Choosing an outcome still leaves the decision about whom to enroll. With a fixed
 
 Any improvement from a larger network must also justify the cost of using it. Training cost is only part of the bill: serving predictions repeatedly consumes memory and computation. Quantization can replace 32-bit weights with 8-bit values, reducing their raw storage by a factor of four. Pruning removes selected weights or units; whether it speeds up prediction depends on the hardware and implementation. The compressed model needs fresh evaluation, including whether its errors have shifted disproportionately onto one patient group.
 
-A compact model may also allow computation to stay within the health system, reducing transfers of confidential records. The fitted model itself can still disclose information about its training patients. Differential privacy bounds how much the distribution of released results can change when one person's data are added or removed. Calibrated noise is one way to obtain that protection; stronger protection may reduce predictive accuracy [@dwork2014algorithmic]. It must also decide how much privacy protection to require and who is responsible for the deployed model. That responsibility includes monitoring whom the model leaves out and giving patients a way to correct records and challenge decisions.
+A compact model may also allow computation to stay within the health system, reducing transfers of confidential records. The fitted model itself can still disclose information about its training patients. Differential privacy bounds how much the distribution of released results can change when one person's data are added or removed. Calibrated noise is one way to obtain that protection; stronger protection may reduce predictive accuracy [@dwork2014algorithmic]. The health system must also decide how much privacy protection to require and who is responsible for the deployed model. That responsibility includes monitoring whom the model leaves out and giving patients a way to correct records and challenge decisions.
 
 ## Prediction vs Interpretation
 
@@ -52,7 +52,7 @@ Deep learning predictors offer several advantages over traditional predictors:
 
 Tree-based models and deep learning models exemplify the "algorithmic culture" that Breiman describes. These models can capture complex, non-linear relationships in data without requiring explicit specification of the functional form. However, this flexibility comes at the cost of interpretability. While decision trees offer some interpretability through their hierarchical structure, deep neural networks are often considered "black boxes" due to their complex, multi-layered architecture.
 
-The trade-off between interpretability and accuracy is a central theme in modern machine learning. Simple models like linear regression are highly interpretable but may lack the flexibility to capture complex patterns. Complex models like deep neural networks can achieve high accuracy but are difficult to interpret. This has led to the development of various techniques for making complex models more interpretable, including feature importance measures, attention mechanisms, and surrogate models that approximate the behavior of complex models with simpler, more interpretable ones.
+The trade-off between interpretability and accuracy is a central theme in modern machine learning. Simple models like linear regression are highly interpretable but may lack the flexibility to capture complex patterns. Complex models like deep neural networks can achieve high accuracy but are difficult to interpret. This has led to the development of various techniques for making complex models more interpretable, including feature importance measures, visualizations of attention weights, and surrogate models that approximate the behavior of complex models with simpler, more interpretable ones.
 
 ## Diagnostics for Model Assumptions
 
@@ -83,8 +83,8 @@ A Q-Q plot compares the quantiles of your data with the quantiles of a theoretic
 #| fig-cap: "Normal Q-Q plot of baby weights."
 #| label: fig-qqplot
 babyboom <- read.csv("data/babyboom.csv")
-qqnorm(babyboom$wt, bg = "lightblue", main = "", ylab = "Weight (g)")
-qqline(babyboom$wt, col = "red", lwd = 3)
+qqnorm(babyboom$wt, main = "", ylab = "Weight (g)")
+qqline(babyboom$wt, lwd = 2)
 ```
 
 Visual inspection of the Q-Q plot strongly suggests that birth weights are not normally distributed. We can see that on the left side of the plot the points are below the line. This indicates that the data are skewed to the left.
@@ -100,17 +100,16 @@ The Q-Q plots look different if we split the data based on gender.
 #| fig-subcap:
 #|   - "Girls"
 #|   - "Boys"
-par(pch = 21, cex = 1.1)
 g <- babyboom %>%
     filter(gender == "girl") %>%
     pull(wt)
 b <- babyboom %>%
     filter(gender == "boy") %>%
     pull(wt)
-qqnorm(g, bg = "lightblue", main = "", ylab = "Weight (g)")
-qqline(g, col = 2)
-qqnorm(b, bg = "lightblue", main = "", ylab = "Weight (g)")
-qqline(b, col = 2)
+qqnorm(g, main = "", ylab = "Weight (g)", ylim = c(1500, 4500))
+qqline(g)
+qqnorm(b, main = "", ylab = "Weight (g)", ylim = c(1500, 4500))
+qqline(b)
 ```
 
 How about the number of births per hour?
@@ -118,7 +117,7 @@ How about the number of births per hour?
 ```{r}
 #| echo: true
 #| fig-cap: "Number of hours with a given number of births: observed and expected under a Poisson distribution."
-#| fig-height: 3
+#| fig-height: 2.2
 hr <- ceiling(babyboom$running.time / 60)
 BirthsByHour <- tabulate(hr)
 # Number of hours with 0, 1, 2, 3, 4 births
@@ -126,11 +125,14 @@ ObservedCounts <- table(BirthsByHour)
 # Average number of births per hour
 BirthRate <- sum(BirthsByHour) / 24
 # Expected counts for Poisson distribution, the last bin holds 4 or more births
-ExpectedCounts <- c(dpois(0:3, BirthRate), ppois(3, BirthRate, lower.tail = FALSE)) * 24
+ExpectedCounts <- c(dpois(0:3, BirthRate),
+  ppois(3, BirthRate, lower.tail = FALSE)) * 24
 # bind into matrix for plotting
 ObsExp <- rbind(ObservedCounts, ExpectedCounts)
-barplot(ObsExp, names = c(0:3, "4+"), beside = TRUE, legend = c("Observed", "Expected"),
-        xlab = "Births per hour", ylab = "Number of hours")
+barplot(ObsExp, names = c(0:3, "4+"), beside = TRUE,
+  legend = c("Observed", "Expected"),
+  args.legend = list(bty = "n", cex = 0.7),
+  xlab = "Births per hour", ylab = "Number of hours")
 ```
 
 What about the Q-Q plot?
@@ -142,10 +144,10 @@ What about the Q-Q plot?
 birthinterval <- diff(babyboom$running.time)
 # quantiles of standard exponential distribution (rate=1)
 exponential.quantiles <- qexp(ppoints(43))
-qqplot(exponential.quantiles, birthinterval, bg = "lightblue",
+qqplot(exponential.quantiles, birthinterval,
        xlab = "Exponential quantiles", ylab = "Time between births (minutes)")
 lmb <- mean(birthinterval)
-lines(exponential.quantiles, exponential.quantiles * lmb, col = 2) # Overlay a line
+lines(exponential.quantiles, exponential.quantiles * lmb) # Overlay a line
 ```
 
 Here 
@@ -205,15 +207,15 @@ m5 <- lm(y ~ poly(x, 5))
 #| fig-height: 3
 x <- seq(-3, 3, by = 0.01)
 y <- 1 / (1 + 25 * x^2)
-plot(x, y, type = "l", col = "black", lwd = 2)
+plot(x, y, type = "l", lwd = 2, ylim = c(-0.2, 1))
 abline(v = c(-2, 2), col = "gray60")
-lines(x, predict(m1, list(x = x)), lwd = 2, col = 1, lty = 3)
-lines(x, predict(m2, list(x = x)), lwd = 2, col = 2, lty = 2)
-lines(x, predict(m5, list(x = x)), lwd = 2, col = 3, lty = 4)
+lines(x, predict(m1, list(x = x)), lwd = 2, col = "grey40", lty = 3)
+lines(x, predict(m2, list(x = x)), lwd = 2, col = "grey40", lty = 2)
+lines(x, predict(m5, list(x = x)), lwd = 2, col = "grey40", lty = 4)
 lines(x, predict(m20, list(x = x)), lwd = 2, col = 4, lty = 5)
-legend(0.6, 1.02, legend = c("f(x)", "m1", "m2", "m5", "m20"), col = c("black", 1:4), lty = c(1, 3, 2, 4, 5), lwd = 2, seg.len = 3, cex = 0.8, bty = "n")
+legend(0.6, 1.02, legend = c("f(x)", "degree 1", "degree 2", "degree 5", "degree 20"), col = c(1, "grey40", "grey40", "grey40", 4), lty = c(1, 3, 2, 4, 5), lwd = 2, seg.len = 3)
 ```
-@fig-runge shows the function itself (solid black line) on the interval $[-3,3]$. We used observations of $x$ from the interval $[-2,2]$ to train the data (between the vertical lines) and from $[-3,-2) \cup (2,3]$ (outside them) to test the model and measure the out-of-sample performance. We tried four different linear functions to capture the relations. We see that the linear model $\hat{y} = \beta_0 + \beta_1 x$ is not a good model. However, as we increase the degree of the polynomial to 20, the resulting model $\hat{y} = \beta_0 + \beta_1x + \beta_2 x^2 +\ldots+\beta_{20}x^{20}$ does fit the training dataset quite well, but does a very poor job on the test dataset. Thus, while in-sample performance is good, the out-of-sample performance is unsatisfactory. We should not use the degree 20 polynomial function as a predictive model. In practice, in-sample loss or classification rates provide us with a metric for comparing different predictors. There should be a penalty for overly complex rules that fit extremely well in-sample but perform poorly on out-of-sample data. As a dictum often attributed to Einstein puts it, "A model should be simple, but not simpler."
+@fig-runge shows the function itself (solid black line) on the interval $[-3,3]$. We used observations of $x$ from the interval $[-2,2]$ to train the model (between the vertical lines) and from $[-3,-2) \cup (2,3]$ (outside them) to test the model and measure the out-of-sample performance. We tried four different linear functions to capture the relations. We see that the linear model $\hat{y} = \beta_0 + \beta_1 x$ is not a good model. However, as we increase the degree of the polynomial to 20, the resulting model $\hat{y} = \beta_0 + \beta_1x + \beta_2 x^2 +\ldots+\beta_{20}x^{20}$ does fit the training dataset quite well, but does a very poor job on the test dataset. Thus, while in-sample performance is good, the out-of-sample performance is unsatisfactory. We should not use the degree 20 polynomial function as a predictive model. In practice, in-sample loss or classification rates provide us with a metric for comparing different predictors. There should be a penalty for overly complex rules that fit extremely well in-sample but perform poorly on out-of-sample data. As a dictum often attributed to Einstein puts it, "A model should be simple, but not simpler."
 :::
 
 To a Bayesian, the solutions to statistical decision problems (estimation, prediction and model choice) are rather obvious: compute posterior distributions, and then make decisions by maximizing expected utility, where the posterior distribution is used to calculate the expectations. Classical solutions to these problems are different, and use repeated sampling ideas, whereby the performance of a decision rule is judged on its performance if the same decision problem were repeated infinitely. Thus, the decisions are made based on their population properties. One of the main uses of statistical decision theory is to compare different estimators or hypothesis testing procedures. This theory generates many important findings, most notably that many of the common classical estimators are "bad", in some sense, and that Bayesian estimators under a proper prior are "good", namely admissible (under mild conditions; Bayes rules from improper priors carry no such guarantee).
@@ -222,22 +224,22 @@ To a Bayesian, the solutions to statistical decision problems (estimation, predi
 
 For any predictive model, we seek to achieve the best possible results, i.e., the smallest MSE or misclassification rate. For a historical perspective on how aggregating independent estimates reduces variance while preserving low bias, see the discussion of Galton's ox-weighing experiment in @sec-bias-variance-galton. However, model performance can vary depending on the specific training/validation split used. A model that performed well on one test set may not produce good results given additional data. Sometimes we observe situations where a small change in the data leads to a large change in the final estimated model, e.g., the parameters of the model. These results exemplify the bias/variance tradeoff, where increasing model bias can reduce variance in the final results. Similarly, low bias can result in high variance. @fig-bias-variance illustrates the trade-off.
 
-![Bias-variance trade-off](fig/bias-variance.drawio.svg){#fig-bias-variance width=50%}
+![Bias-variance trade-off](fig/diagrams/16-select-bias-variance.svg){#fig-bias-variance width=60%}
 
 
 :::{#exm-bias-variance}
 ## Bias-variance
 We demonstrate bias-variance concept using Boston housing example. We fit a model $\mathrm{medv} = f(\mathrm{lstat})$. We use polynomial functions to approximate this relation. We fitted twelve polynomial functions with degree $1,\ldots,12$ one hundred times. Each time we randomly selected 20% of the sample for testing and the rest for training. We estimated in-sample and out-of-sample performance by calculating MSE on training and testing sets correspondingly. For each polynomial $f$ we took the mean of the in-sample MSE and the median of the out-of-sample MSE, because a few extreme values of lstat in a test set make the mean of a high degree polynomial explode.
 
-@fig-boston-bias-variance shows in-sample MSE and model variance, the variance of the predictions across fits, for our twelve different models. As expected, in-sample MSE, which reflects the falling bias, decreases while variance increases as model complexity grows. On the other hand out-of-sample MSE is a U-shaped curve. The optimal model is the one that has smallest out-of-sample MSE. In our case, it is a polynomial of degree 5.
+@fig-boston-bias-variance shows in-sample MSE and model variance, the variance of the predictions across fits (the median over the districts), for our twelve different models. As expected, in-sample MSE, which reflects the falling bias, decreases while variance, from degree 2 on, increases as model complexity grows. On the other hand out-of-sample MSE is a U-shaped curve. The optimal model is the one that has smallest out-of-sample MSE. In our case, it is a polynomial of degree 5.
 
-::: {#fig-boston layout-ncol=2}
+::: {#fig-boston layout="[48,-4,48]"}
 
-![Bias-Variance](fig/boston-bias-variance.svg){#fig-boston-bias-variance}
+![MSE and model variance against degree](fig/diagrams/16-select-boston-bias-variance.png){#fig-boston-bias-variance}
 
-![Optimal complexity model.](fig/boston-optimal-model.svg){#fig-boston-optimal-model}
+![Optimal complexity model.](fig/diagrams/16-select-boston-optimal-model.png){#fig-boston-optimal-model}
 
-Metrics for twelve polynomial functions fitted into Boston housing dataset. Left panel: As model complexity (degree of the polynomial function) increases, model variance increases and in-sample MSE decreases. Out-of-sample MSE is smallest for 5th degree polynomial function, which is the optimal model in terms of bias-variance trade-off. Right panel: Optimal model, which is 5th degree polynomial used to predict observations from testing dataset. Model predictions (solid line) are compared to actual observed values of medv variable (dots).
+Metrics for twelve polynomial functions fitted into Boston housing dataset. Left panel: As model complexity (degree of the polynomial function) increases, model variance increases (from degree 2 on) and in-sample MSE decreases. Out-of-sample MSE is smallest for 5th degree polynomial function, which is the optimal model in terms of bias-variance trade-off. Right panel: Optimal model, which is 5th degree polynomial used to predict observations from testing dataset. Model predictions (solid line) are compared to actual observed values of medv variable (dots).
 :::
 
 Let's take another, more formal look at the bias-variance trade-off for a linear regression problem. We are interested in the decomposition of the error $\E{(y-\hat{y})^2}$ as a function of bias $\E{y-\hat{y}}$ and variance $\Var{\hat{y}}$.
@@ -282,23 +284,21 @@ res = mean(error)
 
 Cross-validation [@stone1974cross] modifies the random splitting approach to use a more "disciplined" way to split the dataset for training and testing. Instead of randomly selecting training data points, CV shuffles the observations once and splits them into $K$ consecutive blocks (folds), and thus each data point is used once for testing. Like the random approach, CV helps address the high variance issue of out-of-sample performance estimation when the available dataset is small. @fig-cv shows the process of splitting the dataset five times using the cross-validation approach.
 
-::: {layout-ncol=2}
-![Bootstrap](fig/bag5-excel.svg){#fig-bootstrap}
+::: {layout="[48,-4,48]"}
+![Random splits: training set (dark squares) and testing set (light squares)](fig/diagrams/16-select-random-splits.png){#fig-bootstrap}
 
-![Cross-validation](fig/cv5-excel.svg){#fig-cv}
-
-Training set (dark squares) and testing set (light squares)
+![Cross-validation: training set (dark squares) and testing set (light squares)](fig/diagrams/16-select-cv.png){#fig-cv}
 :::
 
 ::: {#exm-simulated}
 ## Simulated
-We use a simulated dataset to demonstrate the difference between estimated out-of-sample performance using random 20/80 split, 5-fold cross-validation and bootstrap. We used $x=-2,-1.99,-1.98,\ldots,2$ and $y = 2+3x + \epsilon, ~ \epsilon \sim N(0,\sqrt{3})$. We simulated 35 datasets of size 100. For each of the simulated datasets, we fitted a linear model and estimated out-of-sample performance using three different approaches. @fig-test-error20 compares empirical distribution of errors estimated from 35 samples.
+We use a simulated dataset to demonstrate the difference between estimated out-of-sample performance using random 20/80 split, 5-fold cross-validation and bootstrap (five random 20/80 splits). We drew $x$ from the grid $-2,-1.99,-1.98,\ldots,2$ and used $y = 2+3x + \epsilon, ~ \epsilon \sim N(0,3^2)$. We simulated 35 datasets of size 100. For each of the simulated datasets, we fitted a linear model and estimated out-of-sample performance using three different approaches. @fig-test-error20 compares empirical distribution of errors estimated from 35 samples.
 
 
-![Empirical comparison of simple split, cross-validation, and bootstrap approaches to estimate out-of-sample performance.](fig/test-error20.svg){#fig-test-error20 width=70%}
+![Empirical comparison of simple split, cross-validation, and bootstrap approaches to estimate out-of-sample performance.](fig/diagrams/16-select-test-error.png){#fig-test-error20 width=70%}
 
 
-As we can see the estimated out-of-sample performance by a training set approach is of high variance. While both cross-validation and bootstrap approaches lead to better estimates, they require the model to be fitted 5 times, which can be computationally costly for a complex model. On the other hand, estimate from cross-validation is of lower variance and less bias compared to the bootstrap estimate. Thus, we should prefer cross-validation.
+As we can see the estimated out-of-sample performance by a single 20/80 split is of high variance. While both cross-validation and bootstrap approaches lead to better estimates, they require the model to be fitted 5 times, which can be computationally costly for a complex model. On the other hand, the estimate from cross-validation is of lower variance than the bootstrap estimate, while the bias is the same, because both approaches fit the model to 80% of the data. Thus, we should prefer cross-validation.
 :::
 
 
@@ -319,7 +319,7 @@ Calibration concerns the probabilistic interpretation of predicted probabilities
 
 ### Proper Scoring Rules (and the Decision-Theory Link)
 
-A proper scoring rule assigns a numerical score to a probabilistic forecast and is designed so that, in expectation, the best strategy is to report the true predictive distribution; see @gneiting2007strictly. Two widely used examples are the log score (negative log predictive density) and the Brier score for binary outcomes @brier1950verification. These connect directly to @sec-Decisions: choosing a scoring rule is equivalent to choosing a loss for probabilistic prediction, and the expected score becomes a decision-theoretic risk.
+A proper scoring rule assigns a numerical score to a probabilistic forecast and is designed so that, in expectation, the best strategy is to report the true predictive distribution; see @gneiting2007strictly. Two widely used examples are the log score (negative log predictive density) and the Brier score for binary outcomes [@brier1950verification]. These connect directly to @sec-Decisions: choosing a scoring rule is equivalent to choosing a loss for probabilistic prediction, and the expected score becomes a decision-theoretic risk.
 
 ### Posterior Predictive Checks
 
@@ -341,7 +341,7 @@ The key quantity is the *evidence* (a.k.a. the marginal likelihood, the marginal
 $$
 p(D \mid M) = \int_{\Theta_M} p(D \mid \theta_M, M) p(\theta_M \mid M) d\theta_M.
 $$
-Here $p(D \mid \theta_M, M)$ is the traditional likelihood function. The key conditional distribution, however, is the specification of the prior over parameters $p(\theta_M \mid M)$. As this is used in the marginalization, it can affect the Bayes risk dramatically. Occam's razor comes from the fact that this marginalization gives an evidence that favors simpler models over more complex ones.
+Here $p(D \mid \theta_M, M)$ is the traditional likelihood function. The key conditional distribution, however, is the specification of the prior over parameters $p(\theta_M \mid M)$. As this is used in the marginalization, it can affect the evidence dramatically. Occam's razor comes from the fact that this marginalization gives an evidence that favors simpler models over more complex ones.
 
 This leads to a posterior over models, which is calculated as:
 \begin{align*}
@@ -363,13 +363,15 @@ We will see that the prior $p(\theta_M \mid M)$ will lead to an Occam's razor ef
 
 Let's consider a simple example of throwing a dice. Say, there are three dice: one that has numbers 1 through 6 (regular dice), one with three sides with ones and three sides with 2s (dice 1-2), one with two sides each showing 1, 2, and 3 (dice 1-2-3).
 
-:::{layout-ncol="3"}
+::: {#fig-dice layout-ncol="3"}
 
-![Dice 1-2](fig/dice-1-2.png){width="30%"}
+![Dice 1-2](fig/dice-1-2.png){#fig-dice-12 width="30%"}
 
-![Dice 1-2-3](fig/dice-1-2-3.png){width="30%"}
+![Dice 1-2-3](fig/dice-1-2-3.png){#fig-dice-123 width="30%"}
 
-![Regular Dice](fig/dice-regular.png){width="30%"}
+![Regular Dice](fig/dice-regular.png){#fig-dice-regular width="30%"}
+
+The three dice.
 
 :::
 
@@ -400,11 +402,11 @@ $$
 
 Finally, posterior probabilities are
 
-| Dice Type       | Posterior Probability                                                  |
-|-----------------|------------------------------------------------------------------------|
-| Regular dice    | $P(M_1 \mid D) = \frac{\frac{1}{6} \cdot \frac{1}{3}}{\frac{1}{6}}=1/3$   |
-| Dice 1-2        | $P(M_2 \mid D) = \frac{0 \cdot \frac{1}{3}}{\frac{1}{6}}=0$               |
-| Dice 1-2-3      | $P(M_3 \mid D) = \frac{\frac{1}{3} \cdot \frac{1}{3}}{\frac{1}{6}}=2/3$   |
+| Dice Type | Posterior Probability |
+|---|---|
+| Regular dice | $P(M_1 \mid D) = (1/6 \cdot 1/3)/(1/6) = 1/3$ |
+| Dice 1-2 | $P(M_2 \mid D) = (0 \cdot 1/3)/(1/6) = 0$ |
+| Dice 1-2-3 | $P(M_3 \mid D) = (1/3 \cdot 1/3)/(1/6) = 2/3$ |
 
 Given the observation of outcome 3, the dice 1-2-3 is twice as likely as the regular dice. The dice 1-2 is completely ruled out since it cannot produce a 3. This demonstrates how Bayesian model selection naturally eliminates impossible explanations and provides relative evidence for competing hypotheses.
 
@@ -413,7 +415,7 @@ Given the observation of outcome 3, the dice 1-2-3 is twice as likely as the reg
 This example shows how Bayes' rule weighs competing models by the probability each assigns to the observed data. A flexible model spreads its probability over more possible data sets, so for a given data set it receives lower evidence than a simpler model that explains the data equally well. This penalty is called the automatic Occam's razor. Occam's razor is a principle that states that the simplest explanation is the best explanation.
 
 
-While performing data analysis using learning algorithms, we perform two tasks, namely training and prediction which are summarized in the table below
+While performing data analysis using learning algorithms, we perform two tasks, namely training and prediction which are summarized in the table below.
 
       Step     Given                               Hidden             What to find
   ------------ ----------------------------------- ------------------ ----------------------------------------------
@@ -440,9 +442,9 @@ p(y_{\text{new}}  \mid  x_{\text{new}}, D) = \int p(y_{\text{new}}  \mid  x_{\te
 $$
 
 
-The @fig-bayes-model-selection below illustrates the Bayesian model selection process. The figure shows the joint distribution over parameters and data for three models. You can think of each ellipse as the region where most of the probability mass is concentrated.
+@fig-bayes-model-selection illustrates the Bayesian model selection process. The figure shows the joint distribution over parameters and data for three models. You can think of each ellipse as the region where most of the probability mass is concentrated.
 
-![Bayesian model Selection.](fig/bayes-model-selection.drawio.svg){width="50%" #fig-bayes-model-selection}
+![Joint distributions over the parameter $\theta$ and the data $D$ for three models. The dashed line marks the observed data.](fig/diagrams/16-select-bayes-model-selection.svg){width="50%" #fig-bayes-model-selection}
 
 
 If we project the ellipses onto the parameter space, we get the prior distributions for each model. We can see that the $M_2$ is the most concentrated. If we project the ellipses onto the data space, we get the prior distributions over data for each model. 
@@ -461,7 +463,7 @@ We have three variables:
 - Victim: $v \in \{0,1\}$ (white/black)
 - Sentence: $d \in \{0,1\}$ (no death penalty/death penalty)
 
-Say we have the data
+Say we have the data:
 
    m   v   d    n
   --- --- --- -----
@@ -475,7 +477,7 @@ Say we have the data
    1   1   1    6
 
 We would like to assess the association between the race and
-verdict variables. For this, we consider several models
+verdict variables. For this, we consider several models:
 
 1.  $p(d \mid m,v) = p(d) = \theta$
 
@@ -492,7 +494,7 @@ verdict variables. For this, we consider several models
              $v=0$         $\tau$   $\chi$
              $v=1$         $\nu$    $\zeta$
 
-We calculate which model describes data the best; we calculate the
+To find which model describes the data best, we calculate the
 evidences. We need to describe the discriminative model
 $$
 p(Y ,\theta \mid X) = p(Y \mid X,\theta)p(\theta \mid X)
@@ -510,10 +512,16 @@ p(Y \mid X) = \int p(Y  \mid  X,\theta)p(\theta)d\theta
 $$
 for each of the four models
 
-1.  $p(Y \mid X) = \int \text{Bin}(19 \mid 151,\theta)\text{Bin}(0 \mid 9,\theta)\text{Bin}(11 \mid 63,\theta)\text{Bin}(6 \mid 103,\theta)d\theta$ $\propto \int_0^{1} \theta^{36}(1-\theta)^{290}d\theta = \mathrm{B}(37,291) = 2.8\times 10^{-51}$
-2.  $p(Y \mid X) = \int\int \text{Bin}(19 \mid 151,\alpha)\text{Bin}(0 \mid 9,\beta)\text{Bin}(11 \mid 63,\alpha)\text{Bin}(6 \mid 103,\beta)d\alpha d\beta \propto 4.7\times 10^{-51}$
-3.  $p(Y \mid X) = \int\int \text{Bin}(19 \mid 151,\gamma)\text{Bin}(0 \mid 9,\gamma)\text{Bin}(11 \mid 63,\delta)\text{Bin}(6 \mid 103,\delta)d\gamma d\delta \propto 0.27\times10^{-51}$
-4.  $p(Y \mid X) = \int\int\int\int \text{Bin}(19 \mid 151,\tau)\text{Bin}(0 \mid 9,\nu)\text{Bin}(11 \mid 63,\chi)\text{Bin}(6 \mid 103,\zeta)d\tau d\nu d\chi d\zeta \propto 0.18\times10^{-51}$
+\begin{align*}
+\text{1.}\quad p(Y \mid X) &= \int \text{Bin}(19 \mid 151,\theta)\,\text{Bin}(0 \mid 9,\theta)\,\text{Bin}(11 \mid 63,\theta)\,\text{Bin}(6 \mid 103,\theta)\,d\theta \\
+&\propto \int_0^{1} \theta^{36}(1-\theta)^{290}\,d\theta = \mathrm{B}(37,291) = 2.8\times 10^{-51} \displaybreak[0]\\
+\text{2.}\quad p(Y \mid X) &= \iint \text{Bin}(19 \mid 151,\alpha)\,\text{Bin}(0 \mid 9,\beta)\,\text{Bin}(11 \mid 63,\alpha)\,\text{Bin}(6 \mid 103,\beta)\,d\alpha\, d\beta \\
+&\propto 4.7\times 10^{-51} \displaybreak[0]\\
+\text{3.}\quad p(Y \mid X) &= \iint \text{Bin}(19 \mid 151,\gamma)\,\text{Bin}(0 \mid 9,\gamma)\,\text{Bin}(11 \mid 63,\delta)\,\text{Bin}(6 \mid 103,\delta)\,d\gamma\, d\delta \\
+&\propto 0.27\times10^{-51} \displaybreak[0]\\
+\text{4.}\quad p(Y \mid X) &= \iiiint \text{Bin}(19 \mid 151,\tau)\,\text{Bin}(0 \mid 9,\nu)\,\text{Bin}(11 \mid 63,\chi)\,\text{Bin}(6 \mid 103,\zeta)\,d\tau\, d\nu\, d\chi\, d\zeta \\
+&\propto 0.18\times10^{-51}
+\end{align*}
 
 The last model (4) is overly complex. With enough parameters, it can perfectly fit any dataset, including the noise. Ideally, we want a model that fits the data well but is also parsimonious. The Bayesian evidence calculation naturally penalized the complex model for its large parameter space, resulting in the lowest evidence score. The highest evidence goes to model 2, which depends on the victim's race only. This illustrates how the Bayesian approach inherently protects against overfitting without requiring an explicit regularization term.
 
@@ -548,7 +556,7 @@ $$
 \int f(\theta) e^{-g(\theta)} d\theta \approx f(\hat{\theta}) e^{-g(\hat{\theta})} \sqrt{\frac{2\pi}{g''(\hat{\theta})}}.
 $$
 
-In the multivariate case, we have $\theta \in \mathbb{R}^k$ is a $k$-dimensional parameter vector. The second-order Taylor expansion around the minimum $\hat{\theta}$ becomes:
+In the multivariate case, $\theta \in \mathbb{R}^k$ is a $k$-dimensional parameter vector. The second-order Taylor expansion around the minimum $\hat{\theta}$ becomes:
 $$
 g(\theta) \approx g(\hat{\theta}) + \frac{1}{2}(\theta-\hat{\theta})^\top \nabla^2 g(\hat{\theta}) (\theta-\hat{\theta}),
 $$
@@ -598,7 +606,7 @@ $$
 P(D\mid M_i) \approx P(D\mid \hat{\theta}, M_i)P(\hat{\theta}\mid M_i)\sqrt{2\pi}\sigma_{\text{post}}.
 $$
 
-Here $\hat{\theta}$ is the maximum \emph{a posteriori} (MAP) estimate of the parameter and $\sigma_{\text{post}} = (-H(\hat{\theta}))^{-1/2}$ where $H(\hat{\theta})$ is the second derivative of the log-posterior at $\hat{\theta}$.
+Here $\hat{\theta}$ is the maximum *a posteriori* (MAP) estimate of the parameter and $\sigma_{\text{post}} = (-H(\hat{\theta}))^{-1/2}$ where $H(\hat{\theta})$ is the second derivative of the log-posterior at $\hat{\theta}$.
 
 Generally, in the $k$-dimensional case, we have:
 
@@ -607,8 +615,6 @@ P(D\mid M_i) \approx P(D\mid \hat{\theta}, M_i)P(\hat{\theta}\mid M_i) (2\pi)^{k
 $$
 
 Here $\mathbf{H}(\hat{\theta}) = \nabla^2\log (P(D\mid \hat{\theta}, M_i)P(\hat{\theta}\mid M_i))$ is the Hessian of the log-posterior function evaluated at the mode $\hat{\theta}$. As the amount of data collected increases, this Gaussian approximation is expected to become increasingly accurate.
-
-MacKay [@mackay1992practical] proposes an evidence framework for the selection of neural networks.
 
 ### The Evidence Framework
 
@@ -672,10 +678,10 @@ $$
 where, ignoring the hyperprior, $\gamma_i$ is the effective number of parameters associated with feature $i$:
 
 $$
-\gamma_i = H - \alpha_i \text{Tr}(\mathbf{A}_i^{-1})
+\gamma_i = H - \alpha_i \text{Tr}\big([\mathbf{A}^{-1}]_{ii}\big)
 $$
 
-Here, $\text{Tr}(\mathbf{A}_i^{-1})$ denotes the trace of the block of the inverse Hessian $\mathbf{A}^{-1}$ corresponding to feature $i$.
+Here, $[\mathbf{A}^{-1}]_{ii}$ is the block of the inverse Hessian $\mathbf{A}^{-1}$ corresponding to feature $i$.
 
 *Example: Linear Regression with ARD* [@tipping2001sparse]
 
@@ -800,17 +806,17 @@ In some applications, model explainability is an important criterion for model s
 
 Modern machine learning has developed a rich toolkit of methods to interpret and explain model predictions. These methods vary in their scope (global vs. local explanations), their model specificity (model-agnostic vs. model-specific), and their theoretical foundations.
 
-*Model-Agnostic Methods* provide explanations that work with any machine learning model by treating it as a black box. LIME (Local Interpretable Model-agnostic Explanations) @ribeiro2016why creates explanations for individual predictions by training simple, interpretable models locally around the prediction of interest. The algorithm perturbs the input and observes how the model's predictions change, then fits a linear model weighted by proximity to the original instance. SHAP (SHapley Additive exPlanations) @lundberg2017unified provides a unified framework based on game theory, specifically Shapley values from cooperative game theory. SHAP assigns each feature an importance value for a particular prediction, satisfying desirable properties like local accuracy, missingness, and consistency. The method has become widely adopted due to its solid theoretical foundation and availability of efficient implementations for various model types.
+*Model-Agnostic Methods* provide explanations that work with any machine learning model by treating it as a black box. LIME (Local Interpretable Model-agnostic Explanations) [@ribeiro2016why] creates explanations for individual predictions by training simple, interpretable models locally around the prediction of interest. The algorithm perturbs the input and observes how the model's predictions change, then fits a linear model weighted by proximity to the original instance. SHAP (SHapley Additive exPlanations) [@lundberg2017unified] provides a unified framework based on game theory, specifically Shapley values from cooperative game theory. SHAP assigns each feature an importance value for a particular prediction, satisfying desirable properties like local accuracy, missingness, and consistency. The method has become widely adopted due to its solid theoretical foundation and availability of efficient implementations for various model types.
 
-Partial Dependence Plots (PDP) @friedman2001greedy and Individual Conditional Expectation (ICE) plots @goldstein2015peeking offer visual methods to understand how features influence predictions across the entire dataset. PDPs show the marginal effect of a feature on the predicted outcome by averaging over all other features, while ICE plots show the prediction dependence for individual instances. Accumulated Local Effects (ALE) @apley2020visualizing improve upon PDPs by accounting for feature correlations, providing more reliable interpretations in high-dimensional spaces.
+Partial Dependence Plots (PDP) [@friedman2001greedy] and Individual Conditional Expectation (ICE) plots [@goldstein2015peeking] offer visual methods to understand how features influence predictions across the entire dataset. PDPs show the marginal effect of a feature on the predicted outcome by averaging over all other features, while ICE plots show the prediction dependence for individual instances. Accumulated Local Effects (ALE) [@apley2020visualizing] improve upon PDPs by accounting for feature correlations, providing more reliable interpretations in high-dimensional spaces.
 
-*Gradient-Based Methods* leverage the internal structure of differentiable models, particularly neural networks. Saliency maps @simonyan2013deep compute gradients of the output with respect to input features to identify which inputs most influence predictions. Integrated Gradients @sundararajan2017axiomatic improve upon simple gradients by integrating gradients along a path from a baseline to the actual input, satisfying important axioms like sensitivity and implementation invariance. Grad-CAM (Gradient-weighted Class Activation Mapping) @selvaraju2017grad generates visual explanations for convolutional neural networks by computing gradients of the target class with respect to feature maps in the final convolutional layer, producing class-discriminative localization maps that highlight important regions in images.
+*Gradient-Based Methods* leverage the internal structure of differentiable models, particularly neural networks. Saliency maps [@simonyan2013deep] compute gradients of the output with respect to input features to identify which inputs most influence predictions. Integrated Gradients [@sundararajan2017axiomatic] improve upon simple gradients by integrating gradients along a path from a baseline to the actual input, satisfying important axioms like sensitivity and implementation invariance. Grad-CAM (Gradient-weighted Class Activation Mapping) [@selvaraju2017grad] generates visual explanations for convolutional neural networks by computing gradients of the target class with respect to feature maps in the final convolutional layer, producing class-discriminative localization maps that highlight important regions in images.
 
-*Attention Mechanisms* @bahdanau2014neural provide built-in interpretability, particularly in natural language processing and computer vision. By learning to focus on relevant parts of the input, attention weights offer direct insight into which components the model considers important for its predictions. Transformer architectures @vaswani2017attention have made attention mechanisms ubiquitous in modern deep learning, though interpreting multi-head attention in large language models remains an active research area @clark2019does.
+*Attention Mechanisms* [@bahdanau2014neural] assign a weight to each part of the input, and these weights are often read as an explanation, particularly in natural language processing and computer vision. They show how the parts of the input are combined, but a large weight alone does not establish why a prediction was made [@jain2019attention]. Transformer architectures [@vaswani2017attention] have made attention mechanisms ubiquitous in modern deep learning, though interpreting multi-head attention in large language models remains an active research area [@clark2019does].
 
-*Model-Specific Interpretability* includes methods designed for particular model architectures. Tree-based models like random forests and gradient boosting machines provide natural feature importance measures based on how much each feature decreases impurity or loss across splits @breiman2001random @friedman2001greedy. Linear models offer direct coefficient interpretation, though care must be taken with correlated features. Rule extraction methods @craven1996extracting attempt to distill complex models into human-readable rule sets.
+*Model-Specific Interpretability* includes methods designed for particular model architectures. Tree-based models like random forests and gradient boosting machines provide natural feature importance measures based on how much each feature decreases impurity or loss across splits [@breiman2001random; @friedman2001greedy]. Linear models offer direct coefficient interpretation, though care must be taken with correlated features. Rule extraction methods [@craven1996extracting] attempt to distill complex models into human-readable rule sets.
 
-*Counterfactual Explanations* @wachter2017counterfactual answer the question "what would need to change for the prediction to be different?" by finding the minimal modifications to input features that would alter the model's decision. This approach is particularly valuable in applications like loan decisions, where explaining why an application was rejected is less actionable than explaining what changes would lead to approval.
+*Counterfactual Explanations* [@wachter2017counterfactual] answer the question "what would need to change for the prediction to be different?" by finding the minimal modifications to input features that would alter the model's decision. This approach is particularly valuable in applications like loan decisions, where explaining why an application was rejected is less actionable than explaining what changes would lead to approval.
 
 
 ### The Imperative for Explainability
@@ -823,17 +829,17 @@ Debugging and model improvement benefit significantly from interpretability tool
 
 Fairness and bias detection represent another crucial application of explainability. When models exhibit disparate performance across demographic groups, understanding which features drive predictions helps identify sources of bias. If a hiring model heavily weights features correlated with protected attributes, explanations can surface these problematic dependencies, enabling corrective action through feature engineering, reweighting, or architectural changes.
 
-Scientific discovery increasingly relies on machine learning models that identify patterns humans might miss. In drug discovery, models that predict molecular properties need to be interpretable to generate scientific insights about structure-activity relationships @jimenezluna2020drug. Climate models, protein folding predictions @jumper2021highly, and materials science applications all benefit from understanding not just what the model predicts, but why it makes those predictions, as these explanations can suggest new hypotheses and research directions.
+Scientific discovery increasingly relies on machine learning models that identify patterns humans might miss. In drug discovery, models that predict molecular properties need to be interpretable to generate scientific insights about structure-activity relationships [@jimenezluna2020drug]. Climate models, protein folding predictions [@jumper2021highly], and materials science applications all benefit from understanding not just what the model predicts, but why it makes those predictions, as these explanations can suggest new hypotheses and research directions.
 
 ### The Paradox of Understanding and Utility
 
 The insistence on full explanatory understanding before deploying useful tools, however, represents a historically unusual stance. Many of our most valuable scientific and medical technologies were adopted and saved lives long before we fully understood their mechanisms.
 
-Consider mammography, one of the most important breast cancer screening tools developed in the 20th century. Mammograms began widespread use in the 1960s and 1970s, and large-scale trials in the 1970s and 1980s demonstrated clear mortality reduction in screened populations @shapiro1988selection @tabar1985reduction. Yet our understanding of breast cancer biology, tumor heterogeneity, and the precise mechanisms by which early detection improves outcomes continued to evolve for decades afterward. We still grapple with questions about optimal screening intervals, the balance of benefits and harms, and which tumors are truly aggressive versus indolent. The initial adoption was based on empirical evidence of benefit, not complete mechanistic understanding. The lack of complete explanation did not prevent mammography from saving countless lives.
+Consider mammography, one of the most important breast cancer screening tools developed in the 20th century. Mammograms began widespread use in the 1960s and 1970s, and large-scale trials begun in the 1960s and 1970s demonstrated clear mortality reduction in screened populations [@shapiro1988selection; @tabar1985reduction]. Yet our understanding of breast cancer biology, tumor heterogeneity, and the precise mechanisms by which early detection improves outcomes continued to evolve for decades afterward. We still grapple with questions about optimal screening intervals, the balance of benefits and harms, and which tumors are truly aggressive versus indolent. The initial adoption was based on empirical evidence of benefit, not complete mechanistic understanding. The lack of complete explanation did not prevent mammography from saving countless lives.
 
 Similarly, many pharmaceutical interventions were discovered through empirical observation long before their mechanisms were understood. Aspirin was used for decades before we understood its inhibition of cyclooxygenase enzymes. Lithium became a treatment for bipolar disorder in the 1940s, but its precise mechanism of action remains incompletely understood. Anesthesia was used successfully for over 150 years before we developed adequate theories of how it works. In each case, careful empirical validation preceded mechanistic understanding, and the lack of explanation did not preclude tremendous benefit.
 
-Engineering provides equally striking examples. The Navier-Stokes equations, which describe fluid flow and form the foundation of aerodynamics, weather prediction, and countless other applications, were formulated in the 19th century. We use numerical solutions to these equations daily for critical applications: designing aircraft, predicting hurricanes, optimizing turbine efficiency, and modeling blood flow in cardiovascular research. Yet one of the Clay Mathematics Institute's Millennium Prize Problems, offering a million-dollar prize, asks whether solutions to the Navier-Stokes equations even exist and are unique in three dimensions @fefferman2006existence. We have built an entire technological civilization on equations whose mathematical foundations remain unproven. Engineers successfully use these equations not through complete mathematical understanding but through empirical validation, computational approximation, and careful attention to when the models work well and when they fail.
+Engineering provides equally striking examples. The Navier-Stokes equations, which describe fluid flow and form the foundation of aerodynamics, weather prediction, and countless other applications, were formulated in the 19th century. We use numerical solutions to these equations daily for critical applications: designing aircraft, predicting hurricanes, optimizing turbine efficiency, and modeling blood flow in cardiovascular research. Yet one of the Clay Mathematics Institute's Millennium Prize Problems, offering a million-dollar prize, asks whether smooth solutions to the Navier-Stokes equations always exist in three dimensions [@fefferman2006existence]. We have built an entire technological civilization on equations whose mathematical foundations remain unproven. Engineers successfully use these equations not through complete mathematical understanding but through empirical validation, computational approximation, and careful attention to when the models work well and when they fail.
 
 This historical pattern suggests a more nuanced view of explainability in machine learning. The demand that we fully understand and explain every prediction from a neural network before deploying it represents a higher standard than we have applied to many successful technologies. This is not to argue against explainability research, which is valuable and important. Rather, it suggests that we should focus on:
 
@@ -878,7 +884,7 @@ $$
 $$
 
 ### The Dickey-Savage Approach to Nested Models
-The Dickey-Savage approach [@dickey1971weighted; @verdinelli1995computing] provides a principled Bayesian method for testing nested models, situations where a simpler model is a special case of a more complex one. This approach is particularly useful when we want to assess whether the data support the inclusion of additional parameters or structure in our model, or whether the simpler, baseline model suffices.
+The Dickey-Savage approach [@dickey1971weighted; @verdinelli1995computing], whose density ratio we met in @sec-hypothesis, provides a principled Bayesian method for testing nested models, situations where a simpler model is a special case of a more complex one. This approach is particularly useful when we want to assess whether the data support the inclusion of additional parameters or structure in our model, or whether the simpler, baseline model suffices.
 
 In the context of Bayesian hypothesis testing, the Dickey-Savage method allows us to compute the Bayes factor for comparing a nested (elaborated) model to its simpler counterpart using only the posterior and prior distributions of the parameter(s) that distinguish the two models. This not only streamlines the computation but also clarifies the relationship between the models and the evidence provided by the data.
 

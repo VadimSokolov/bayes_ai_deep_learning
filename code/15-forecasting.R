@@ -2,7 +2,7 @@
 # Every R chunk of the chapter in book order, including the ones the book does not print. Chunks the book does not run are commented out.
 # Run from the book folder: Rscript code/15-forecasting.R. Data are read from the data folder. Figures go to the graphics device (Rplots.pdf under Rscript).
 # Data: data/AAPL.csv, data/GSPC.csv, data/timeseries/model12-sp500.RData, data/timeseries/model123.RData, data/timeseries/rec_data_20160613.csv, data/timeseries/tsmodel-nber.RData
-# Packages: bsts, fma, fpp2, ggplot2, gridExtra, xts
+# Packages: bsts, fma, fpp2, ggplot2, gridExtra, scales, xts
 
 source("code/common.R")
 
@@ -21,15 +21,15 @@ rw <- rep(p[1], n)
 for (i in 2:n) {
   rw[i] <- max(min(p), rw[i - 1] + rnorm(1, mu, s))
 }
-plot(p, xlab = "Trading day", ylab = "AAPL Price", type = "l", lwd = 2, col = "blue")
-plot(rw, type = "l", xlab = "Trading day", ylab = "AAPL Price", lwd = 2, col = "red")
+plot(p, xlab = "Trading day", ylab = "AAPL Price", type = "l", lwd = 2, col = 4)
+plot(rw, type = "l", xlab = "Trading day", ylab = "AAPL Price", lwd = 2, col = 2)
 
 # ---- Nowcasting ------------------------------------------------------------
 
 # [fig-bsts]
 library(bsts) # load the bsts package
 data(iclaims) # bring the initial.claims data into scope
-plot(initial.claims$iclaimsNSA, lwd = 2, xlab = "Year", ylab = "Initial claims (standardized)", col = "blue")
+plot(initial.claims$iclaimsNSA, lwd = 2, xlab = "Year", ylab = "Initial claims (standardized)", col = 4)
 
 # (the book does not run this chunk when it builds; it has no output in the book, and it is commented out here: remove the comment marks to run it)
 # ss <- AddLocalLinearTrend(list(), initial.claims$iclaimsNSA)
@@ -38,33 +38,37 @@ plot(initial.claims$iclaimsNSA, lwd = 2, xlab = "Year", ylab = "Initial claims (
 
 load("data/timeseries/model123.RData")
 
-names(model1)
-
 # [fig-claims]
-par(mar = c(4, 4, 2, 0))
 model1$state.specification[[1]]$name <- dimnames(model1$state.contributions)[[2]][1] <- "Trend"
 model1$state.specification[[2]]$name <- dimnames(model1$state.contributions)[[2]][2] <- "Seasonal"
-plot(model1, ylab = "Claims (standardized)")
-plot(model1, "components", ylab = "Contribution")
+plot(model1, ylab = "Claims (standardized)", xlab = "Year", show.actuals = FALSE,
+  burn = 200)
+points(model1$timestamp.info$timestamps, model1$original.series, pch = 1,
+  cex = 0.25, col = "grey50")
+par(mar = c(2.5, 2.5, 1.5, 0.5), cex.axis = 0.6, cex.lab = 0.7, cex.main = 0.7)
+plot(model1, "components", ylab = "Contribution", xlab = "Year", burn = 200)
 
-# [predict1]
-par(mar = c(4, 4, 0.5, 0))
-pred1 <- predict(model1, horizon = 12)
-plot(pred1, plot.original = 156, ylab = "Claims (standardized)", xlab = "Year")
+# [fig-predict1]
+pred1 <- predict(model1, horizon = 12, burn = 200)
+plot(pred1, plot.original = 104, ylab = "Claims (standardized)", xlab = "Year",
+  median.color = 1, interval.color = "grey30")
 
 # ---- Regression with Spike and Slab Priors ---------------------------------
 
 # (the book does not run this chunk when it builds; it has no output in the book, and it is commented out here: remove the comment marks to run it)
 # # Fit a bsts model with expected model size 1, the default.
-# model2 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000, data = initial.claims)
+# model2 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000,
+#   data = initial.claims)
 # # Fit a bsts model with expected model size 5, to include more coefficients.
-# model3 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000, data = initial.claims, expected.model.size = 5) # Passed to SpikeSlabPrior.
+# # expected.model.size is passed to SpikeSlabPrior.
+# model3 <- bsts(iclaimsNSA ~ ., state.specification = ss, niter = 1000,
+#   data = initial.claims, expected.model.size = 5)
 
-# [plotmodel2]
-par(mar = c(4, 4, 3, 0), cex.axis = 0.75, cex.lab = 1.05, cex.main = 0.75)
+# [fig-plotmodel2]
+par(mar = c(2.5, 2.5, 1.5, 0.5), cex.axis = 0.9, cex.lab = 1.05, cex.main = 1.05)
 model2$state.specification[[1]]$name <- dimnames(model2$state.contributions)[[2]][1] <- "Trend"
 model2$state.specification[[2]]$name <- dimnames(model2$state.contributions)[[2]][2] <- "Seasonal"
-plot(model2, "comp", ylab = "Contribution")
+plot(model2, "comp", ylab = "Contribution", xlab = "Year")
 
 # [fig-model23]
 op <- par(ps = 4, cex.axis = 1.5, cex.lab = 2.1, mar = c(2.5, 0, 0.3, 0.5)) # bsts sets the left margin from the width of the names at this font size
@@ -81,7 +85,7 @@ hist(model2$coefficients[-(1:SuggestBurn(0.1, model2)), 3], breaks = 25, main = 
 
 # ---- Model Diagnostics: Did the Google Data Help? --------------------------
 
-# [compareRUE]
+# [fig-compare-models]
 # bsts::CompareBstsModels with shorter axis titles, a gap between the two panels and an unboxed legend in the lower right
 CompareBstsModels <- function(model.list, colors, lwd = 2, xlab = "Time") {
   burn <- SuggestBurn(0.1, model.list[[1]])
@@ -105,7 +109,7 @@ CompareBstsModels(
     "Model 2" = model2,
     "Model 3" = model3
   ),
-  colors = c("black", "red", "blue")
+  colors = c(1, 2, 4)
 )
 
 # ---- Long-term Forecasting -------------------------------------------------
@@ -113,7 +117,7 @@ CompareBstsModels(
 # [sp500]
 GSPC <- read.csv("data/GSPC.csv")
 GSPC <- xts(GSPC, order.by = as.Date(rownames(GSPC), "%Y-%m-%d"))
-plot(GSPC$GSPC.Adjusted, main = "")
+plot(as.Date(index(GSPC)), as.numeric(GSPC$GSPC.Adjusted), type = "l", xlab = "Year", ylab = "S&P 500 closing value")
 
 # [spmodel]
 # (the book does not run this chunk when it builds; it has no output in the book, and it is commented out here: remove the comment marks to run it)
@@ -127,15 +131,16 @@ plot(GSPC$GSPC.Adjusted, main = "")
 load("data/timeseries/model12-sp500.RData")
 pred1 <- predict(model1, horizon = 360)
 pred2 <- predict(model2, horizon = 360)
-plot(pred2, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year")
-plot(pred1, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year")
+plot(pred2, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year", median.color = 1, interval.color = "grey40")
+plot(pred1, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing value", xlab = "Year", median.color = 1, interval.color = "grey40")
 
 # ---- Recession Modeling Using Non-Gaussian Data ----------------------------
 
 # [nber]
 dat <- read.csv("data/timeseries/rec_data_20160613.csv")
-rec <- ts(dat$nber, start = c(1973, 1), end = c(2016, 5), frequency = 12)
-plot(rec, type = "l", col = "blue", ylab = "Recession")
+rec <- ts(dat$nber, start = c(1973, 4), end = c(2016, 5), frequency = 12)
+plot(rec, type = "s", xlab = "Year", ylab = "Recession (1 = yes)", yaxt = "n")
+axis(2, at = 0:1)
 
 # [shift-nber]
 h <- 0
@@ -166,30 +171,39 @@ if (h == 0) dat.h <- dat[, -1]
 # )
 # # Tell bsts that the observation equation should be a logistic regression by
 # # passing the 'family = "logit"' argument.
-# ts.model <- bsts(y.h ~ ., ss, data = dat.h, niter = 20000, family = "logit", expected.model.size = 10)
+# ts.model <- bsts(y.h ~ ., ss, data = dat.h, niter = 20000, family = "logit",
+#   expected.model.size = 10)
 
 # [load-nber-model]
 load("data/timeseries/tsmodel-nber.RData")
 
-# [nber-plot]
-op <- par(ps = 6, cex.axis = 1, cex.lab = 1.4, mar = c(2.5, 2.5, 0.5, 1))
-plot(ts.model, "coef")
-plot(ts.model, ylab = expression(logit(p[t])), xlab = "Month")
+# [fig-nber-plot]
+# plain names of the indicators in place of the column codes
+nm <- c(level = "Yield curve level", slope = "Yield curve slope", curve = "Yield curve curvature", ted = "TED spread", aaa10y = "Aaa spread", baa10y = "BBB spread", sp500ret1 = "S&P 500, 1 month", sp500ret3 = "S&P 500, 3 months", twd = "Trade-weighted dollar", vix = "VIX", rpce = "Consumption", rdpi = "Disposable income", ip = "Industrial production", house = "Housing permits", emp = "Payroll employment", ic = "Initial claims", wkhr = "Weekly hours", pmi = "PMI", gz = "GZ credit spread")
+plain <- function(x) ifelse(x %in% names(nm), nm[x], x)
+colnames(ts.model$coefficients) <- plain(colnames(ts.model$coefficients))
+colnames(ts.model$predictors) <- plain(colnames(ts.model$predictors))
+op <- par(ps = 8, cex.axis = 1, cex.lab = 1, mar = c(2.5, 2.5, 0.5, 1))
+plot(ts.model, "coef", number.of.variables = 8)
+par(mar = c(2.5, 2.5, 0.5, 1))
+month <- seq(as.Date("1973-04-01"), by = "month", length.out = length(y.h))
+plot(ts.model, time = month, ylab = expression(logit(p[t])), xlab = "Year")
 r <- rle(y.h == 1)
 e <- cumsum(r$lengths)
-for (i in which(r$values)) rect(e[i] - r$lengths[i] + 1, par("usr")[3], e[i], par("usr")[4], col = adjustcolor("blue", 0.2), border = NA)
+for (i in which(r$values)) rect(month[e[i] - r$lengths[i] + 1], par("usr")[3], month[e[i]], par("usr")[4], col = adjustcolor("black", 0.15), border = NA)
 par(op)
 
-# [ts.model]
+# [fig-nber-predictors]
 incl <- colMeans(ts.model$coefficients[-(1:SuggestBurn(0.1, ts.model)), ] != 0)
 incl <- sort(incl[incl > 0.1], decreasing = TRUE)
 plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 13.5))
-legend("top", c("recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c("blue", gray(1 - incl)), ncol = 3, bty = "n", cex = 0.7)
+lines(ts.model$timestamp.info$timestamps, scale(ts.model$original.series), col = 4, lwd = 3)
+legend("top", c("Recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c(palette()[4], gray(1 - incl)), ncol = 3)
 title(xlab = "Month")
 
-# ---- Modern Era Forecasting ------------------------------------------------
+# ---- Stationary Series -----------------------------------------------------
 
-# [whitenoise]
+# [fig-whitenoise]
 set.seed(97) # McDavid
 yt <- rnorm(100)
 plot(yt, type = "l", xlab = "Time", ylab = expression(y[t]))
@@ -199,20 +213,24 @@ library(fma)
 library(fpp2)
 library(gridExtra)
 pl <- list()
-pl[[1]] <- autoplot(dj, main = "(a)", xlab = "Day", ylab = "Dow Jones index") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[2]] <- autoplot(diff(dj), main = "(b)", xlab = "Day", ylab = "Daily change") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[3]] <- autoplot(strikes, main = "(c)", xlab = "Year", ylab = "Strikes") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[4]] <- autoplot(fma::hsales, main = "(d)", xlab = "Year", ylab = "House sales") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[5]] <- autoplot(eggs, main = "(e)", xlab = "Year", ylab = "Egg price") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[6]] <- autoplot(pigs, main = "(f)", xlab = "Year", ylab = "Pigs slaughtered") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[7]] <- autoplot(lynx, main = "(g)", xlab = "Year", ylab = "Lynx trapped") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[8]] <- autoplot(beer, main = "(h)", xlab = "Year", ylab = "Beer production") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-pl[[9]] <- autoplot(elec, main = "(i)", xlab = "Year", ylab = "Electricity") + theme_bw() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major = element_blank(), panel.grid.minor = element_blank())
-gridExtra::marrangeGrob(pl, nrow = 3, ncol = 3, top = "")
+pl[[1]] <- autoplot(dj, main = "(a)", xlab = "Day", ylab = "Dow Jones index")
+pl[[2]] <- autoplot(diff(dj), main = "(b)", xlab = "Day", ylab = "Daily change")
+pl[[3]] <- autoplot(strikes, main = "(c)", xlab = "Year", ylab = "Strikes")
+pl[[4]] <- autoplot(fma::hsales, main = "(d)", xlab = "Year", ylab = "House sales")
+pl[[5]] <- autoplot(eggs, main = "(e)", xlab = "Year", ylab = "Egg price")
+pl[[6]] <- autoplot(pigs, main = "(f)", xlab = "Year", ylab = "Pigs slaughtered")
+pl[[7]] <- autoplot(lynx, main = "(g)", xlab = "Year", ylab = "Lynx trapped")
+pl[[8]] <- autoplot(beer, main = "(h)", xlab = "Year", ylab = "Beer production")
+pl[[9]] <- autoplot(elec, main = "(i)", xlab = "Year", ylab = "Electricity")
+pl <- lapply(pl, function(p) {
+  p$layers[[1]]$aes_params$linewidth <- 0.3
+  p + scale_x_continuous(breaks = scales::breaks_pretty(3))
+})
+gridExtra::marrangeGrob(pl, nrow = 3, ncol = 3, top = "", layout_matrix = matrix(1:9, 3, byrow = TRUE))
 
 # ---- Kalman Filter for Robot Localization ----------------------------------
 
-# [kf-prior]
+# [fig-kf-prior]
 xhat <- c(0.2, -0.2)
 Sigma <- matrix(c(
   0.4, 0.3,
@@ -226,49 +244,37 @@ f <- function(x1, x2, mean = xhat, varcov = Sigma) {
   exp(-rowSums(d %*% solve(varcov) * d) / 2) / (2 * pi * sqrt(det(varcov)))
 }
 z <- outer(x1, x2, f)
-mycols <- topo.colors(100, 0.5)
-image(x1, x2, z,
-  col = mycols, main = "Prior density",
-  xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1
-)
-contour(x1, x2, z, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19)
 text(-0.65, 0.65, labels = expression(hat(x)), cex = 0.8)
 
-# [kf-measure]
+# [fig-kf-measure]
 R <- 0.5 * Sigma
 z2 <- outer(x1, x2, f, mean = c(2.4, -1.9), varcov = R)
-image(x1, x2, z2,
-  col = mycols, main = "Sensor density",
-  xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1
-)
-contour(x1, x2, z2, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z2, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19)
 text(3.1, -2.6, labels = "y", cex = 0.8)
-contour(x1, x2, z, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z, add = TRUE, drawlabels = FALSE, col = "grey50")
 points(0.2, -0.2, pch = 19)
 text(-0.65, 0.65, labels = expression(hat(x)), cex = 0.8)
 
 G <- diag(2)
 y <- c(2.4, -1.9)
-xhatf <- xhat + Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*% (y - G %*% xhat)
-Sigmaf <- Sigma - Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*% G %*% Sigma
+xhatf <- xhat + Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*%
+  (y - G %*% xhat)
+Sigmaf <- Sigma - Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R) %*%
+  G %*% Sigma
 
-# [kf-post]
+# [fig-kf-post]
 z3 <- outer(x1, x2, f, mean = c(xhatf), varcov = Sigmaf)
-image(x1, x2, z3,
-  col = mycols,
-  xlab = expression("x"[1]), ylab = expression("x"[2]),
-  main = "Filtered density", asp = 1
-)
-contour(x1, x2, z3, add = TRUE, drawlabels = FALSE)
+contour(x1, x2, z3, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lwd = 1.5)
 points(xhatf[1], xhatf[2], pch = 19)
 text(0.97, -2.55, labels = expression(hat(x)[f]), cex = 0.8)
-lb <- adjustcolor("black", alpha = 0.5)
+lb <- "grey45"
 contour(x1, x2, z, add = TRUE, col = lb, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19, col = lb)
 text(-0.65, 0.65, labels = expression(hat(x)), col = lb, cex = 0.8)
-contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19, col = lb)
 text(3.1, -2.6, labels = "y", col = lb, cex = 0.8)
 
@@ -281,23 +287,18 @@ K <- A %*% Sigma %*% t(G) %*% solve(G %*% Sigma %*% t(G) + R)
 xhatnew <- A %*% xhat + K %*% (y - G %*% xhat)
 Sigmanew <- A %*% Sigma %*% t(A) - K %*% G %*% Sigma %*% t(A) + Q
 
-# [kf-predict]
+# [fig-kf-predict]
 z4 <- outer(x1, x2, f, mean = c(xhatnew), varcov = Sigmanew)
-image(x1, x2, z4,
-  col = mycols,
-  xlab = expression("x"[1]), ylab = expression("x"[2]),
-  main = "Predictive density", asp = 1
-)
-contour(x1, x2, z4, add = TRUE)
+contour(x1, x2, z4, xlab = expression("x"[1]), ylab = expression("x"[2]), asp = 1, drawlabels = FALSE, lwd = 1.5)
 points(xhatnew[1], xhatnew[2], pch = 19)
 text(2, 1.57, labels = expression(hat(x)[new]), cex = 0.8)
-contour(x1, x2, z3, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z3, add = TRUE, col = lb, drawlabels = FALSE, lty = 3)
 points(xhatf[1], xhatf[2], pch = 19, col = lb)
 text(0.97, -2.55, labels = expression(hat(x)[f]), col = lb, cex = 0.8)
 contour(x1, x2, z, add = TRUE, col = lb, drawlabels = FALSE)
 points(0.2, -0.2, pch = 19, col = lb)
 text(-0.65, 0.65, labels = expression(hat(x)), col = lb, cex = 0.8)
-contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE)
+contour(x1, x2, z2, add = TRUE, col = lb, drawlabels = FALSE, lty = 2)
 points(2.4, -1.9, pch = 19, col = lb)
 text(3.1, -2.6, labels = "y", col = lb, cex = 0.8)
 
@@ -309,13 +310,14 @@ n_obs <- 500
 true_z <- sample(1:2, n_obs, replace = TRUE, prob = c(0.7, 0.3))
 y <- ifelse(true_z == 1, rpois(n_obs, 2), rpois(n_obs, 10))
 
+# [fig-mixture-counts]
 # Relative frequencies of the counts in each mixture component and in the mixture
 k <- 0:23
 freq <- function(v) tabulate(v + 1, nbins = length(k)) / length(v)
-plot(k, freq(y[true_z == 1]), type = "b", pch = 16, xlab = "y", ylab = "Relative frequency", col = "blue", lwd = 2, ylim = c(0, 0.4))
-lines(k, freq(y[true_z == 2]), type = "b", pch = 17, col = "red", lwd = 2, lty = 2)
-lines(k, freq(y), type = "b", pch = 15, col = "purple", lwd = 2, lty = 3)
-legend("topright", legend = expression("Component 1 (" * lambda == 2 * ")", "Component 2 (" * lambda == 10 * ")", "Mixture"), col = c("blue", "red", "purple"), pch = c(16, 17, 15), lwd = 2, lty = 1:3, bty = "n", cex = 0.7)
+plot(k, freq(y[true_z == 1]), type = "b", pch = 16, xlab = "y", ylab = "Relative frequency", col = 4, lwd = 2, ylim = c(0, 0.4))
+lines(k, freq(y[true_z == 2]), type = "b", pch = 17, col = 2, lwd = 2, lty = 2)
+lines(k, freq(y), type = "b", pch = 15, col = 1, lwd = 2, lty = 3)
+legend("topright", legend = expression("Component 1 (" * lambda == 2 * ")", "Component 2 (" * lambda == 10 * ")", "Mixture"), col = c(4, 2, 1), pch = c(16, 17, 15), lwd = 2, lty = 1:3)
 
 # [pl-mixture-code]
 # (the book does not run this chunk when it builds; its output is kept in results/15-forecasting/fig-pl-mixture-*)
@@ -411,22 +413,20 @@ posterior_df <- data.frame(
 )
 # Plot Lambda parameters
 ggplot(posterior_df, aes(x = Observation)) +
-  geom_hline(yintercept = c(2, 10), colour = "grey70", linewidth = 0.4) +
+  geom_hline(yintercept = c(2, 10), linetype = "dotted", linewidth = 0.3) +
   geom_line(aes(y = Lambda1, colour = "Component 1", linetype = "Component 1"), linewidth = 0.8) +
   geom_line(aes(y = Lambda2, colour = "Component 2", linetype = "Component 2"), linewidth = 0.8) +
-  scale_colour_manual(values = c("black", "grey50")) +
+  scale_colour_manual(values = book_colors[c(4, 2)]) +
   scale_linetype_manual(values = c("solid", "dashed")) +
   labs(x = "Observation", y = expression(lambda), colour = NULL, linetype = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(legend.position = "bottom")
+  theme(panel.grid.major.y = element_blank(), legend.position = "bottom", legend.key.width = unit(1, "cm"))
 
 # Plot Weights
 ggplot(posterior_df, aes(x = Observation)) +
-  geom_hline(yintercept = c(0.3, 0.7), colour = "grey70", linewidth = 0.4) +
+  geom_hline(yintercept = c(0.3, 0.7), linetype = "dotted", linewidth = 0.3) +
   geom_line(aes(y = Weight1, colour = "Component 1", linetype = "Component 1"), linewidth = 0.8) +
   geom_line(aes(y = Weight2, colour = "Component 2", linetype = "Component 2"), linewidth = 0.8) +
-  scale_colour_manual(values = c("black", "grey50")) +
+  scale_colour_manual(values = book_colors[c(4, 2)]) +
   scale_linetype_manual(values = c("solid", "dashed")) +
   labs(x = "Observation", y = "Weight", colour = NULL, linetype = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(legend.position = "bottom")
+  theme(panel.grid.major.y = element_blank(), legend.position = "bottom", legend.key.width = unit(1, "cm"))

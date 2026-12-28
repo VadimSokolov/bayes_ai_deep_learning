@@ -2,9 +2,9 @@
 
 # Gradient Descent {#sec-sgd}
 
-> "*Elegance is found in reducing parameters, not multiplying them.*"---Boris Polyak
+> "*Elegance is found in reducing parameters, not multiplying them.*" (attributed to Boris Polyak)
 
-How does a neural network with millions of parameters learn the right values? Classical statistical models rely on second-order optimization: least squares for linear regression and Newton-type methods like Broyden-Fletcher-Goldfarb-Shanno (BFGS) for generalized linear models. These algorithms use curvature information (the Hessian matrix) to take efficient steps toward the optimum.
+How does a neural network with millions of parameters learn the right values? Classical statistical models rely on second-order optimization: least squares for linear regression and Newton-type methods, such as iteratively reweighted least squares or Broyden-Fletcher-Goldfarb-Shanno (BFGS), for generalized linear models. These algorithms use curvature information (the Hessian matrix or an approximation of it) to take efficient steps toward the optimum.
 
 However, second-order optimization algorithms do not scale well to deep learning models. When a model has millions or billions of parameters, computing and storing the Hessian matrix becomes prohibitive from both computational and memory standpoints. Instead, first-order gradient descent methods, which require only gradient information, are the workhorses for training deep neural networks.
 
@@ -28,7 +28,7 @@ This algorithm is based on the simple fact that a function value decreases in th
 $$
     l'(\theta) = \lim_{h \to 0} \frac{l(\theta+h) - l(\theta)}{h}.
 $$
-The derivative is the slope of the tangent line to the function at the point $\theta$. If $l(\theta+h) > l(\theta)$ for small $h > 0$, the derivative is positive and the function is increasing at that point; if it is negative, the function is decreasing at that point. Thus, we can use the negative derivative to find the direction of the steepest descent. 
+The derivative is the slope of the tangent line to the function at the point $\theta$. If the derivative is positive, then $l(\theta+h) > l(\theta)$ for small $h > 0$ and the function is increasing at that point; if it is negative, the function is decreasing at that point. Thus, we can use the negative derivative to find the direction of the steepest descent. 
 
 For the derivative (or gradient in the multivariate case) to be defined, the function $l(\theta)$ must be continuous and *smooth* at the point $\theta$. In practice, this means that the function must not have any sharp corners or discontinuities. For example, $f(\theta) = |\theta|$ has a sharp corner at zero, with a derivative of $+1$ for $\theta > 0$ and $-1$ for $\theta < 0$. At zero itself, the derivative is undefined. This is called a *non-differentiable point*. Another example is the sign function $f(\theta) = \text{sign}(\theta)$, which has a discontinuity at zero.
 
@@ -45,29 +45,26 @@ The second component is the learning rate $\alpha_t$, a positive scalar controll
 #| - $\alpha=1$ (too large)
 #| - $\alpha=0.5$ (ideal)
 #| - $\alpha=0.25$ (working)
-plot(c(-3,3),c(0,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
-curve(x^2, from=-3, to=3, col="blue", lwd=2, add=TRUE)
-arrows(2, 0, -2, 0, col="red", lwd=2, length=0.1)
+plot(c(-3,3),c(-0.6,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
+curve(x^2, from=-3, to=3, col=1, lwd=2, add=TRUE)
+arrows(2, 0, -2, 0, col=2, lwd=2, length=0.1)
 # Dashed line to show projection of the point on the x-axis
-abline(v=2, lty=2, col="gray")
-abline(v=-2, lty=2, col="gray")
-text(-1.1, 7, expression(alpha==1), col="red", cex=0.6)
+abline(v=2, lty=2, col="grey60")
+abline(v=-2, lty=2, col="grey60")
 
-plot(c(-3,3),c(0,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
-curve(x^2, from=-3, to=3, col="blue", lwd=2, add=TRUE)
-arrows(2, 0, 0, 0, col="red", lwd=2, length=0.1)
+plot(c(-3,3),c(-0.6,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
+curve(x^2, from=-3, to=3, col=1, lwd=2, add=TRUE)
+arrows(2, 0, 0, 0, col=2, lwd=2, length=0.1)
 # Dashed line to show projection of the point on the x-axis
-abline(v=2, lty=2, col="gray")
-abline(v=0, lty=2, col="gray")
-text(-1.1, 7, expression(alpha==0.5), col="red", cex=0.6)
+abline(v=2, lty=2, col="grey60")
+abline(v=0, lty=2, col="grey60")
 
-plot(c(-3,3),c(0,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
-curve(x^2, from=-3, to=3, col="blue", lwd=2, add=TRUE)
-arrows(2, 0, 1, 0, col="red", lwd=2, length=0.1)
+plot(c(-3,3),c(-0.6,9), type='n', xlab=expression(theta), ylab=expression(l(theta)), bty='n')
+curve(x^2, from=-3, to=3, col=1, lwd=2, add=TRUE)
+arrows(2, 0, 1, 0, col=2, lwd=2, length=0.1)
 # Dashed line to show projection of the point on the x-axis
-abline(v=2, lty=2, col="gray")
-abline(v=1, lty=2, col="gray")
-text(-1.1, 7, expression(alpha==0.25), col="red", cex=0.6)
+abline(v=2, lty=2, col="grey60")
+abline(v=1, lty=2, col="grey60")
 ```
 In practice, the learning rate is often set to a small value, such as $0.01$ or $0.001$, and then adjusted during the training process. There are several techniques for adjusting the learning rate, such as learning rate decay, where the learning rate is reduced by a factor at each epoch, or adaptive learning rates, where the learning rate is adjusted based on the gradient of the loss function.
 
@@ -142,29 +139,33 @@ for (i in 1:n_iter) {
     loss[i] <- sum((y - x %*% theta)^2)
 }
 ```
-Our gradient descent minimization algorithm finds the following coefficients
+Our gradient descent minimization algorithm finds the following coefficients:
 ```{r gd-coef, echo=FALSE}
-knitr::kable(t(theta), col.names = c("Intercept ($\\theta_0$)","Petal.Width ($\\theta_1$)"))
+knitr::kable(data.frame("Gradient descent, 40 iterations", t(sprintf("%.2f", theta))), align = "lrr", col.names = c("Method", "Intercept ($\\theta_0$)", "Petal width ($\\theta_1$)"))
 ```
 
-Let's plot the data and model estimated using gradient descent
-```{r iris-gd-plot, echo=-1}
-par(mar=c(4,4,1,1), bty='n')
+Let's plot the data and model estimated using gradient descent.
+```{r}
+#| label: fig-iris-gd
+#| fig-cap: Petal length against petal width with the line fitted by 40 gradient descent iterations.
+#| echo: true
 plot(x[,2],y,pch=16, xlab="Petal width (cm)", ylab="Petal length (cm)")
-abline(a=theta[1], b=theta[2], lwd=3, col="red")
+abline(a=theta[1], b=theta[2], lwd=2, col=2)
 ```
 
-Let's compare it to the standard estimation algorithm
+Let's compare it to the standard estimation algorithm:
 ```{r cars-lm, echo=-2}
 m = lm(Petal.Length~Petal.Width, data=iris)
-knitr::kable(t(coef(m)))
+knitr::kable(data.frame("Least squares", t(sprintf("%.2f", coef(m)))), align = "lrr", col.names = c("Method", "Intercept ($\\theta_0$)", "Petal width ($\\theta_1$)"))
 ```
 The values found by gradient descent are near the ones found by the standard OLS algorithm. They have not converged yet after 40 iterations, and more iterations would bring them closer.
 
 The standard way to monitor the convergence of the gradient descent algorithm is to plot the value of the loss function at each iteration. 
-```{r iris-gd-loss}
-plot(loss[1:40], type='l', xlab="Iteration", ylab="Loss", bty='n', col="blue", lwd=2)
-abline(h=sum(resid(m)^2), lty=2, col="red")
+```{r}
+#| label: fig-iris-loss
+#| fig-cap: Loss at each gradient descent iteration. The dashed line is the residual sum of squares of the least squares fit.
+plot(loss[1:40], type='l', xlab="Iteration", ylab="Loss", col=4, lwd=2)
+abline(h=sum(resid(m)^2), lty=2, col=2)
 ```
 
 We can see that the loss decays smoothly towards the minimum value, the dashed line. This is because our loss function is convex (quadratic function of the parameters $\theta$) with a full-rank design matrix, meaning that it has a unique minimum and no other local minima, and our learning rate of $0.0001$ is small enough to ensure that the algorithm does not overshoot the minimum. However, this is often not the case for more complex models, such as deep neural networks. In those cases, the iterates may oscillate between multiple local minima and saddle points, which can make the convergence of the gradient descent algorithm difficult. In practice, we often use a larger learning rate and a modified version of the gradient descent algorithm, such as Nesterov accelerated gradient descent (NAG) or Adam, to help with the convergence.
@@ -209,20 +210,24 @@ theta = lrgd(x,y,0.005,20000)
 ```
 The gradient descent parameters are 
 ```{r gd-coef-glm, echo=FALSE}
-knitr::kable(t(theta), col.names = c("Intercept ($\\theta_0$)","Sepal.Length ($\\theta_1$)"))
+knitr::kable(t(theta), col.names = c("Intercept ($\\theta_0$)","Sepal length ($\\theta_1$)"))
 ```
 And the plot is 
-```{r iris-gd-plot-glm}
+```{r}
+#| label: fig-iris-logit
+#| fig-cap: Setosa indicator against sepal length with the fitted probability.
 #| echo: true
 p = 1/(1+exp(-x %*% theta))
-plot(x[,2],y,pch=16, xlab="Sepal length (cm)", ylab="Setosa (1) or not (0)")
-lines(x[,2],p,type='p', pch=16,col="red")
-legend("topright", c("observed", "fitted probability"), pch = 16, col = c("black", "red"), bty = "n", cex = 0.7)
+plot(x[,2],y,pch=1, xlab="Sepal length (cm)", ylab="Setosa (1) or not (0)")
+o = order(x[,2])
+lines(x[o,2],p[o],lwd=2)
+legend("topright", c("observed", "fitted probability"), pch=c(1,NA), lty=c(NA,1))
 ```
-Let's compare it to the standard estimation algorithm
-```{r iris-glm}
-#| echo: true
-glm(y~x-1, family=binomial(link="logit")) %>% tidy() %>% kable()
+Let's compare it to the standard estimation algorithm:
+```{r iris-glm, echo=1}
+m = glm(y~x-1, family=binomial(link="logit"))
+digits = c("%.1f", "%.2f")
+knitr::kable(data.frame(Term = c("Intercept", "Sepal length"), Estimate = sprintf(digits, coef(m)), SE = sprintf(digits, sqrt(diag(vcov(m))))), col.names = c("Term", "Estimate", "Standard error"), align = "lrr")
 ```
 
 :::
@@ -238,7 +243,7 @@ SGD is based on the idea of stochastic approximation introduced by @robbins1951s
 
 In a small mini-batch regime, when $|B| \ll n$ and typically $|B| \in \{32,64,\ldots,1024\}$, it was shown that SGD needs less computation than standard gradient descent on large datasets and, with decreasing step sizes, converges to minimizers of strongly convex functions (the negative log-likelihood of an exponential-family model is convex in its natural parameter, and strongly convex under $L_2$ regularization) [@bottou2018optimization], and that it generalizes stably when trained for few epochs [@hardt2016train]. Further, gradient methods with added noise can escape saddle points [@ge2015escaping; @jin2017escape], which are often an issue with deep learning loss functions. In the case of multiple minima, SGD can find a good solution [@lecun2002efficient], and out-of-sample performance is often worse when trained with large-batch methods compared to small-batch methods [@keskar2016largebatch].
 
-Now, we implement SGD for logistic regression and compare performance for different batch sizes
+Now, we implement SGD for logistic regression and compare performance for different batch sizes:
 ```{r sgd-lr}
 #| echo: true
 lrgd_minibatch  = function(x,y, alpha, n_iter, bs) {
@@ -258,7 +263,9 @@ lrgd_minibatch  = function(x,y, alpha, n_iter, bs) {
 ```
 
 Now run our SGD algorithm  with different batch sizes. 
-```{r sgd-mb-run, echo=1:9}
+```{r, echo=1:9}
+#| label: fig-sgd-batch
+#| fig-cap: Intercept along the iterations of mini-batch gradient descent for three batch sizes. The dashed line is the maximum likelihood estimate.
 set.seed(92)
 ind = sample(150)
 y = ifelse(iris$Species=="setosa",1,0)[ind] # shuffle data
@@ -269,22 +276,26 @@ th1 = lrgd_minibatch(x,y,lr,nit,5)
 th2 = lrgd_minibatch(x,y,lr,nit,15)
 th3 = lrgd_minibatch(x,y,lr,nit,30)
 
-par(mar=c(4,4,1,1), bty='n')
 ind = seq(1,nit,100)
-plot(ind/1000,th1[1,ind], type='l', ylim=c(0,33), col=1, ylab=expression(theta[0]), xlab="Iteration (thousands)")
-abline(h=27.83, lty=2)
-lines(ind/1000,th2[1,ind], type='l', col=2, lty=4)
-lines(ind/1000,th3[1,ind], type='l', col=3, lty=3)
-legend("bottomright", legend=c(5,15,30),col=1:3, lty=c(1,4,3), bty='n',title = "Batch Size", cex = 0.7)
+plot(ind/1000,th1[1,ind], type='l', ylim=c(0,33), lwd=2, yaxt="n", ylab=expression("Intercept " * theta[0]), xlab="Iteration (thousands)")
+axis(2, at=c(0,10,20,30))
+abline(h=27.83, lty=2, col="grey50")
+lines(ind/1000,th2[1,ind], lty=4, lwd=2)
+lines(ind/1000,th3[1,ind], lty=3, lwd=2)
+legend("bottomright", legend=c(5,15,30), lty=c(1,4,3), lwd=2, title="Batch size")
 ```
-We run it with `r nit` iterations and the learning rate of `r lr` and plot the intercept $\theta_0$ every 100 iterations. First, we shuffle the data before using it. The reason is that if the data are sorted in any way (e.g., by date or by value of one of the inputs), then data within batches can be highly correlated, which reduces the convergence speed. Shuffling helps avoid this issue, but it also implicitly treats the dataset as exchangeable; for time series and streaming data, shuffling is typically inappropriate (see @sec-forecasting). Second, the larger the batch size, the smaller the number of iterations required for convergence. This is an artifact of the code, which sums the gradient over the batch instead of averaging it as in the formula above, so the effective step is the learning rate times the batch size. With the average, the curves for different batch sizes nearly coincide at the same number of iterations. The code shuffles once and then cycles through fixed batches, and the dashed line is the `glm` estimate. Let's look at the same plot, but scale the x-axis according to the amount of computations, which makes the curves nearly coincide 
-```{r sgd-scaled-plot}
-plot(ind/1000,th1[1,ind], type='l', ylim=c(0,33), col=1, ylab=expression(theta[0]), xlab="Computation (thousands of iterations with batch size 5)")
-abline(h=27.83, lty=2)
-lines(ind/1000*3,th2[1,ind], type='l', col=2, lty=4)
-lines(ind/1000*6,th3[1,ind], type='l', col=3, lty=3)
-legend("bottomright", legend=c(5,15,30),col=1:3, lty=c(1,4,3), bty='n',title = "Batch Size", cex = 0.7)
+We run it with `r nit` iterations and the learning rate of `r lr` and plot the intercept $\theta_0$ every 100 iterations. First, we shuffle the data before using it. The reason is that if the data are sorted in any way (e.g., by date or by value of one of the inputs), then data within batches can be highly correlated, which reduces the convergence speed. Shuffling helps avoid this issue, but it also implicitly treats the dataset as exchangeable; for time series and streaming data, shuffling is typically inappropriate (see @sec-forecasting). Second, the larger the batch size, the smaller the number of iterations required for convergence. This is an artifact of the code, which sums the gradient over the batch instead of averaging it as in the formula above, so the effective step is the learning rate times the batch size. With the average, the curves for different batch sizes nearly coincide at the same number of iterations. The code shuffles once and then cycles through fixed batches, and the dashed line is the `glm` estimate. Let's look at the same plot, but scale the x-axis according to the amount of computations, which makes the curves nearly coincide (@fig-sgd-scaled).
+```{r}
+#| label: fig-sgd-scaled
+#| fig-cap: The same three runs with the horizontal axis rescaled by the amount of computation.
+plot(ind/1000,th1[1,ind], type='l', ylim=c(0,33), col=3, lwd=4, ylab=expression("Intercept " * theta[0]), xlab="Computation (thousands of iterations with batch size 5)")
+abline(h=27.83, lty=2, col="grey50")
+lines(ind/1000*3,th2[1,ind], lty=4, lwd=2)
+lines(ind/1000*6,th3[1,ind], col=2, lty=3, lwd=2)
+legend("bottomright", legend=c(5,15,30), col=c(3,1,2), lty=c(1,4,3), lwd=c(4,2,2), title="Batch size")
 ```
+
+There are several considerations about choosing the batch size for SGD.
 
 - The larger the batch size, the more memory is required to store the data. 
 - Parallelization is more efficient with larger batch sizes. Modern hardware supports parallelization of matrix operations, which is the main operation in SGD. Usually there is a sweet spot $|B|$ for the batch size, which is the largest batch size that can fit into memory or be parallelized. This means it takes the same amount of time to compute an SGD step for batch size $1$ and $|B|$.
@@ -313,7 +324,7 @@ The inability to train multi-layer networks contributed to a decline of neural n
 
 Unknown to most of the neural network community at the time, the solution to training multi-layer networks through systematic application of the chain rule was being developed independently by several researchers. In the Soviet Union, @galushkin1974synthesis developed methods for training multi-layer networks using gradient-based approaches, though this work remained largely unknown in the West due to the Cold War. 
 
-In the neural network literature, the idea of using the chain rule to efficiently compute gradients in multi-layer networks goes back to the 1974 PhD thesis of @werbos1974regression at Harvard University. Werbos explicitly showed how to propagate derivatives backward through a network by decomposing complex functions into simpler components. He refined these ideas further in @werbos1982applications, demonstrating how reverse-mode automatic differentiation could be applied to train neural networks efficiently.
+In the neural network literature, the idea of using the chain rule to efficiently compute gradients in multi-layer networks goes back to the 1974 PhD thesis of @werbos1974regression at Harvard University. Werbos showed how to propagate derivatives backward through an ordered system of equations by decomposing complex functions into simpler components. He refined these ideas further in @werbos1982applications, demonstrating how reverse-mode automatic differentiation could be applied to train neural networks efficiently.
 
 The same mathematical principle, systematic application of the chain rule for computing derivatives, was being applied in a different context around the same time. @nelder1972generalized introduced Generalized Linear Models (GLMs) and developed an iteratively reweighted least squares (IRLS) algorithm that explicitly used the chain rule to compute gradients for maximum likelihood estimation.
 
@@ -335,7 +346,7 @@ $$
 \frac{\partial \log L}{\partial \theta_j} = \sum_{i=1}^n \frac{(y_i - \mu_i)}{V(\mu_i)} \cdot \frac{\partial \mu_i}{\partial \eta_i} \cdot x_{ij}
 $$
 
-For the Newton-Raphson optimization method (also known as Fisher scoring when using expected second derivatives), they needed to compute the Hessian matrix. Applying the chain rule again to the gradient yields the Fisher information matrix with elements:
+For the Newton-Raphson optimization method (also known as Fisher scoring when using expected second derivatives), they needed to compute the Hessian matrix. Applying the chain rule again to the gradient, taking the expectation and changing the sign yields the Fisher information matrix with elements:
 $$
 \mathcal{I}_{jk} = \sum_{i=1}^n w_i x_{ij} x_{ik}
 $$
@@ -352,10 +363,10 @@ The advantage of symbolic calculations is that the analytical representation of 
 
 AD does not require analytical specification and can be applied to a function defined by a sequence of algebraic manipulations, logical and transcendental functions applied to input variables and specified in computer code. AD can differentiate complex functions which involve if statements and loops, and AD can be implemented using either forward or backward mode. Consider an example of calculating a derivative of the logistic function
 $$
-f(x) = \frac{1}{1+e^{-(Wx+b)}}.
+f(x) = \frac{1}{1+e^{-(wx+b)}}.
 $$
 
-Which is implemented as follows:
+This is implemented as follows:
 ```{r diff-ex, eval=F}
 #| echo: true
 sigmoid = function(x,b,w){
@@ -388,7 +399,7 @@ sigmoid = function(x,b,w){
     \frac{\partial v_1}{\partial x} = w
     \] -->
 
-Given the function $f(x) = \frac{1}{1+e^{-(Wx+b)}} = v_3$, the derivative with respect to $w$ is given by the chain rule. Recall that for the sigmoid function $\sigma(z) = 1/(1+e^{-z})$, we have $\sigma'(z) = \sigma(z)(1-\sigma(z))$. Therefore:
+Given the function $f(x) = \frac{1}{1+e^{-(wx+b)}} = v_3$, the derivative with respect to $w$ is given by the chain rule. Recall that for the sigmoid function $\sigma(z) = 1/(1+e^{-z})$, we have $\sigma'(z) = \sigma(z)(1-\sigma(z))$. Therefore:
 $$
 \frac{\partial f}{\partial w} = \frac{\partial v_3}{\partial v_2} \cdot \frac{\partial v_2}{\partial v_1} \cdot \frac{\partial v_1}{\partial w} = v_3(1-v_3) \cdot 1 \cdot x
 $$
@@ -401,41 +412,41 @@ $$
 In the forward mode, an auxiliary variable, called a dual number, will be added to each line of the code to track the value of the derivative associated with this line. In our example, if we set `x=2, w=3, b=-5`, we get the calculations given in the table below.
 
  Function calculations           | Derivative calculations                                     
----------------------------------|-------------------------------------------------------------
+----------------------------------------|------------------------------------------------------
  1. `v1 = w*x = 6`               | 1. `dv1 = w = 3` (derivative of `v1` with respect to `x`)   
  2. `v2 = v1 + b = 1`            | 2. `dv2 = dv1 = 3` (derivative of `v2` with respect to `x`) 
  3. `v3 = 1/(1+exp(-v2)) = 0.731` | 3. `dv3 = dv2*v3*(1-v3) = 0.590` 
  
-Variables `dv1,dv2,dv3` correspond to partial (local) derivatives of each intermediate variable `v1,v2,v3` with respect to $x$, and are called dual variables. Tracking for dual variables can either be implemented using source code modification tools that add new code for calculating the dual numbers or via operator overloading. 
+Variables `dv1,dv2,dv3` are the derivatives of each intermediate variable `v1,v2,v3` with respect to $x$, and are called dual variables. Tracking for dual variables can either be implemented using source code modification tools that add new code for calculating the dual numbers or via operator overloading. 
 
 
-The reverse AD also applies the chain rule recursively but starts from the outer function, as shown in the table below. 
+The reverse AD also applies the chain rule recursively but starts from the outer function, as shown in the table below, where the right column is read from bottom to top. 
 
  Function calculations           | Derivative calculations                           
----------------------------------|---------------------------------------------------
- 1. `v1 = w*x = 6`               | 4. `dv1 = dv2*dv2dv1 = 0.197; df/dx = dv1*w = 0.590`
+----------------------------------------|------------------------------------------------------
+                                  | | 5. `df/dx = dv1*w = 0.590` |
+ 1. `v1 = w*x = 6`               | 4. `dv1 = dv2*1 = 0.197`
  2. `v2 = v1 + b = 1`            | 3. `dv2dv1 = 1; dv2 = dv3*dv3dv2 = 0.197`      
  3. `v3 = 1/(1+exp(-v2)) = 0.731` | 2. `dv3 = dv4 = 1; dv3dv2 = v3*(1-v3) = 0.197`           
  4. `v4 = v3`                    | 1. `dv4 = 1`                                        
 
-The key difference between forward and reverse mode is the direction of computation:
-
-![Comparison of forward and reverse mode automatic differentiation for $f = \sigma(wx + b)$.](fig/mermaid/20-sgd-backfor.png){#fig-backfor width=60% fig-alt="Two columns. Forward mode, top to bottom: x with dx = 1, then v1 = w x with dv1 = w, v2 = v1 + b with dv2 = dv1, and v3 = sigma(v2) with dv3 = sigma prime of v2 times dv2. Reverse mode, bottom to top: f = v3 with df/dv3 = 1, then df/dv2 = sigma prime of v2, then df/dv1 and df/db both equal sigma prime of v2, and at the top df/dw = x sigma prime of v2 and df/dx = w sigma prime of v2."}
-
+The key difference between forward and reverse mode is the direction of computation (@fig-backfor):
 
 - *Forward mode*: Propagates derivatives *with* the computation, from inputs to outputs. Efficient when number of inputs < number of outputs.
 - *Reverse mode*: Propagates derivatives *against* the computation, from outputs to inputs. Efficient when number of outputs < number of inputs.
+
+![Comparison of forward and reverse mode automatic differentiation for $f = \sigma(wx + b)$.](fig/mermaid/20-sgd-backfor.png){#fig-backfor width=60% fig-alt="Two columns. Forward mode, top to bottom: x with dx = 1, then v1 = w x with dv1 = w, v2 = v1 + b with dv2 = dv1, and v3 = sigma(v2) with dv3 = sigma prime of v2 times dv2. Reverse mode, bottom to top: f = v3 with df/dv3 = 1, then df/dv2 = sigma prime of v2, then df/dv1 and df/db both equal sigma prime of v2, and at the top df/dw = x sigma prime of v2 and df/dx = w sigma prime of v2."}
 
 For neural networks with millions of parameters (inputs to the loss function) but a single scalar loss (one output), reverse mode is dramatically more efficient, which is why backpropagation uses reverse mode AD.                                        
 
 
 @fig-comp-graph shows a graph representation of the composition of affine and sigmoid functions (a single sigmoid unit). The numbers in the nodes are the values of the variables at a specific point, and the arrows show the flow of data. During the forward pass (solid arrows), the data flow from inputs (x, w, b) to the final output v3, and all intermediate variables are computed. During the backward pass (dashed arrows), the gradient values flow from the output back to the inputs by applying the chain rule to each variable.
 
-![Computational Graph for Sigmoid Function](fig/mermaid/20-sgd-comp-graph.png){#fig-comp-graph width=65% fig-alt="Computational graph of the sigmoid of w times x plus b for x = 2, w = 3 and b = -5, with solid arrows for the forward pass to v3 = 0.731 and dashed arrows for the gradients flowing back to the inputs."}
-
 For DL, derivatives are calculated by applying the reverse AD algorithm to a model which is defined as a composition of functions. A model is defined either using a general-purpose language as it is done in `PyTorch` or through a sequence of function calls defined by framework libraries (e.g., in `TensorFlow`). Forward AD algorithms calculate the derivative with respect to a single input variable, but reverse AD produces derivatives with respect to all intermediate variables. For models with many parameters, it is much more computationally feasible to perform the reverse AD. 
 
-In the context of neural networks, the reverse AD algorithm is called *backpropagation* and was popularized in AI by @rumelhart1986learning. According to @schmidhuber2015deep, the first version of what we call today backpropagation was published in 1970 in a master's thesis @linnainmaa1970representation and was closely related to the work of @ostrovskii1971uber. However, similar techniques rooted in Pontryagin's maximum principle were discussed in the context of multi-stage control problems [@bryson1961gradient; @bryson1969applied]. @dreyfus1962numerical applies backpropagation to calculate the first-order derivative of a return function to numerically solve a variational problem. Later @dreyfus1973computational used backpropagation to derive an efficient algorithm to solve a minimization problem. According to the same survey, the idea appeared in @werbos1974regression and the first neural network-specific application of efficient backpropagation in @werbos1982applications.
+![Computational graph of the sigmoid of $wx+b$ at $x=2$, $w=3$, $b=-5$. Solid arrows are the forward pass, dashed arrows the backward pass, and $\nabla$ marks the derivative of the output $v_3$ with respect to a node.](fig/diagrams/20-sgd-comp-graph.png){#fig-comp-graph width=100% fig-alt="Computational graph of the sigmoid of w times x plus b for x = 2, w = 3 and b = -5, with solid arrows for the forward pass to v3 = 0.731 and dashed arrows for the gradients flowing back to the inputs."}
+
+In the context of neural networks, the reverse AD algorithm is called *backpropagation* and was popularized in AI by @rumelhart1986learning. According to @schmidhuber2015deep, the first version of what we call today backpropagation was published in 1970 in the master's thesis of @linnainmaa1970representation and was closely related to the work of @ostrovskii1971uber. However, similar techniques rooted in Pontryagin's maximum principle were discussed in the context of multi-stage control problems [@bryson1961gradient; @bryson1969applied]. @dreyfus1962numerical applies backpropagation to calculate the first-order derivative of a return function to numerically solve a variational problem. Later @dreyfus1973computational used backpropagation to derive an efficient algorithm to solve a minimization problem. According to the same survey, the idea appeared in @werbos1974regression and the first neural network-specific application of efficient backpropagation in @werbos1982applications.
 
 Modern deep learning frameworks fully automate the process of finding derivatives using AD algorithms. For example, `PyTorch` relies on the `autograd` library which automatically finds gradients using the backpropagation algorithm. Here is a small code example using the `grad` function of `jax`.
 
@@ -445,14 +456,15 @@ import jax.numpy as jnp
 import pandas as pd
 from jax import random
 import matplotlib.pyplot as plt
+plt.style.use("code/book.mplstyle")
 
-def abline(slope, intercept):
+def abline(slope, intercept, **style):
     """Plot a line from slope and intercept"""
     axes = plt.gca()
     x_vals = jnp.array(axes.get_xlim())
     ylim = axes.get_ylim()
     y_vals = intercept + slope * x_vals
-    plt.plot(x_vals, y_vals, '-'); plt.ylim(ylim)
+    plt.plot(x_vals, y_vals, **style); plt.ylim(ylim)
 
 d = pd.read_csv('data/circle.csv').values
 x = d[:, 1:3]; y = d[:, 0]
@@ -477,7 +489,8 @@ def nll(x, y, w1,b1,w2,b2):
 @jit
 def gd_step(x, y, w1,b1,w2,b2, lr):
     grads = grad(nll,argnums=[2,3,4,5])(x, y, w1,b1,w2,b2)
-    return w1 - lr * grads[0],b1 - lr * grads[1],w2 - lr * grads[2],b2 - lr * grads[3]
+    return (w1 - lr * grads[0], b1 - lr * grads[1],
+            w2 - lr * grads[2], b2 - lr * grads[3])
 def accuracy(x, y, w1,b1,w2,b2):
     y_pred = predict(x, w1,b1,w2,b2)
     return jnp.mean((y_pred > 0.5) == y)
@@ -490,21 +503,29 @@ print(accuracy(x,y,w1,b1,w2,b2))
 
 Note that inside the gradient descent function `gd_step` we use the `grad` function to calculate the gradient of the negative log-likelihood function with respect to the weights and biases. The `jit` decorator is used to compile the function for faster execution. The `gd_step` function updates the weights and biases using the calculated gradients and a learning rate of `0.02`. The printed number is the accuracy on the training data.
 
-Finally, we can plot the data with the line each of the four hidden units draws in the input space
+Finally, we can plot the data with the line each of the four hidden units draws in the input space (@fig-circle-units).
 
 ```{python}
+#| label: fig-circle-units
+#| fig-cap: The two classes (circles and crosses) and, numbered 1 to 4, the lines where each of the four hidden units equals one half.
 #| fig-width: 3.2
 #| fig-height: 3
-fig, ax = plt.subplots(figsize=(3.2, 3));
-ax.scatter(x[y==1,0], x[y==1,1], c='r', marker='o', s=7); ax.scatter(x[y==0,0], x[y==0,1], c='g', marker='x', s=12); plt.xlabel("$x_1$", fontsize=8); plt.ylabel("$x_2$", fontsize=8); plt.xlim(-10,10);
-ax.spines['top'].set_visible(False); ax.set_aspect('equal'); ax.tick_params(labelsize=6);
-for j in range(4):
-    abline(-w1[0,j]/w1[1,j], -b1[j]/w1[1,j])
-plt.tight_layout();
-plt.show();
+fig, ax = plt.subplots(figsize=(3.2, 3))
+ax.scatter(x[y==1,0], x[y==1,1], facecolors='none', edgecolors='black', marker='o', s=9, linewidths=0.6)
+ax.scatter(x[y==0,0], x[y==0,1], c='0.4', marker='x', s=12, linewidths=0.8)
+_ = ax.set_xlim(-10, 10)
+ax.set_aspect('equal')
+ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$"); ax.set_xticks([-10, -5, 0, 5, 10])
+low, high = ax.get_ylim()
+for j, ls in enumerate(["-", "--", "-.", ":"]):
+    s, c = float(-w1[0,j]/w1[1,j]), float(-b1[j]/w1[1,j])
+    abline(s, c, color='black', linestyle=ls, linewidth=1)
+    end = min(10, max((low - c)/s, (high - c)/s))
+    ax.annotate(str(j+1), (end, s*end + c), xytext=(2, -7 if j == 3 else 1), textcoords='offset points', fontsize=8, annotation_clip=False)
+plt.show()
 ```
 
-We can see that the model has learned to separate the two classes. Two of the lines, the two nearly parallel ones at the upper right, both cut off the same side of the cluster, so those two hidden units do largely the same job. We could have gotten away with using only three hidden units instead of four.
+We can see that the model has learned to separate the two classes. Two of the lines, the nearly parallel lines 3 and 4 at the upper right, both cut off the same side of the cluster, so those two hidden units do largely the same job. We could have gotten away with using only three hidden units instead of four.
 
 ## Advanced Optimization Methods
 
@@ -543,7 +564,7 @@ $$
 \theta^{k+1} = \theta^k - \frac{t_k}{\sqrt{c^{k+1}} + \epsilon} g(\theta^k)
 $$
 
-where $\epsilon$ is a small constant (e.g., $\epsilon = 10^{-8}$) to prevent division by zero. *RMSprop* [@hinton2012rmsprop] extends AdaGrad by using an exponentially weighted moving average of squared gradients:
+where $\epsilon$ is a small constant (e.g., $\epsilon = 10^{-8}$) to prevent division by zero. *RMSprop* [@hinton2012rmsprop] extends AdaGrad by using an exponentially weighted moving average of squared gradients with decay rate $\rho \in (0,1)$:
 
 $$
 c^{k+1} = \rho c^k + (1-\rho) g(\theta^k)^2
@@ -566,14 +587,16 @@ $$
 
 where $\hat{m}^{k+1} = m^{k+1}/(1-\beta_1^{k+1})$ and $\hat{c}^{k+1} = c^{k+1}/(1-\beta_2^{k+1})$ are bias-corrected estimates, with $m^0 = c^0 = 0$. The typical hyperparameter values are $\beta_1 = 0.9$, $\beta_2 = 0.999$, and $\epsilon = 10^{-8}$.
 
-| Method | Key Idea | Update Rule |
-|--------|----------|-------------|
+| Method | Key idea | Update rule |
+|-------------|---------------------------|------------------------------------------------------------|
 | SGD | Noisy gradient estimates | $\theta^{k+1} = \theta^k - t_k g^k$ |
 | Momentum | Accumulate gradient direction | $v^{k+1} = \mu v^k - t_k g^k$; $\theta^{k+1} = \theta^k + v^{k+1}$ |
 | Nesterov | Look-ahead gradient | $v^{k+1} = \mu v^k - t_k g(\theta^k + \mu v^k)$; $\theta^{k+1} = \theta^k + v^{k+1}$ |
-| AdaGrad | Per-parameter learning rates | Scale by $1/\sqrt{\sum g^2}$ |
-| RMSprop | Exponential moving average | Scale by $1/\sqrt{\text{EMA}(g^2)}$ |
-| Adam | Momentum + adaptive rates | Combines first and second moment estimates |
+| AdaGrad | Per-parameter learning rates | $c^{k+1}=c^k+(g^k)^2$; $\theta^{k+1} = \theta^k - t_k g^k/(\sqrt{c^{k+1}}+\epsilon)$ |
+| RMSprop | Exponential moving average | $c^{k+1}=\rho c^k+(1-\rho)(g^k)^2$; $\theta^{k+1}$ as in AdaGrad |
+| Adam | Momentum and adaptive rates | $\theta^{k+1} = \theta^k - t_k \hat m^{k+1}/(\sqrt{\hat c^{k+1}}+\epsilon)$ |
+
+: Update rules of the first-order methods, with $g^k = g(\theta^k)$ and all operations on vectors taken element by element. {#tbl-optimizers tbl-colwidths="[13,34,53]"}
 
 ### Second-Order Methods
 
@@ -587,9 +610,9 @@ We can see that SGD effectively approximates the inverse Hessian $\{\nabla^2 f(\
 
 
 ## Why Robbins-Monro?
-The Robbins-Monro algorithm was introduced in their seminal 1951 paper "A Stochastic Approximation Method" @robbins1951stochastic. The paper addressed the problem of finding the root of a function when only noisy observations are available.
+The Robbins-Monro algorithm was introduced in their seminal 1951 paper "A Stochastic Approximation Method" [@robbins1951stochastic]. The paper addressed the problem of finding the root of a function when only noisy observations are available.
 
-Consider a function $M(\theta)$ where we want to find $\theta^*$ such that $M(\theta^*) = \alpha$ for some target value $\alpha$. In the original formulation, $M(\theta)$ represents the expected value of some random variable $Y(\theta)$:
+Consider a function $M(\theta)$, the expected value of some random variable $Y(\theta)$, where we want to find $\theta^*$ such that $M(\theta^*) = \alpha$ for some target value $\alpha$:
 
 $$M(\theta) = \E{Y(\theta)} = \alpha$$
 
@@ -609,13 +632,13 @@ $$\sum_{n=1}^{\infty} a_n = \infty \quad \text{and} \quad \sum_{n=1}^{\infty} a_
 
 These conditions ensure that the algorithm can explore the entire space (first condition) while eventually converging (second condition).
 
-Under appropriate conditions on $M(\theta)$ (monotonicity and boundedness), the algorithm converges in mean square [@robbins1951stochastic] and almost surely [@blum1954approximation] to $\theta^*$:
+The algorithm converges to $\theta^*$ in mean square when $M(\theta)$ is increasing and the observations are bounded [@robbins1951stochastic]. When $M(\theta)$ is increasing with at most linear growth and the observations have bounded variance, it also converges almost surely [@blum1954approximation]:
 
 $$\lim_{n \to \infty} \theta_n = \theta^* \quad \text{almost surely}$$
 
-The convergence rate depends on the choice of step sizes. For $a_n = c/n$ with $c > 0$ and $c$ sufficiently large, the mean squared error $\E{(\theta_n - \theta^*)^2}$ decreases as $O(1/n)$ [@chung1954stochastic].
+The convergence rate depends on the choice of step sizes. For $a_n = c/n$ with $c$ sufficiently large, the mean squared error $\E{(\theta_n - \theta^*)^2}$ decreases as $O(1/n)$ [@chung1954stochastic].
 
-This foundational work established the theoretical basis for stochastic approximation methods that are now widely used in machine learning, particularly in stochastic gradient descent and related optimization algorithms.
+This work is the theoretical basis for the stochastic approximation methods that are now widely used in machine learning, particularly stochastic gradient descent.
 
 ### Connection to M-Estimation
 
@@ -638,7 +661,7 @@ First, define a function $B(\theta,\phi)$ that minorizes the objective $\ell(\th
 
 $$\theta^{(g+1)} = \arg\max_{\theta \in \Theta} B(\theta,\theta^{(g)})$$
 
-Maximizing $B(\theta,\theta^{(g)})$ over $\theta$ guarantees monotone improvement. To see this, we get a sequence of inequalities
+Maximizing $B(\theta,\theta^{(g)})$ over $\theta$ guarantees monotone improvement, by the sequence of inequalities
 
 $$\ell(\theta^{(0)}) = B(\theta^{(0)},\theta^{(0)}) \leq B(\theta^{(1)},\theta^{(0)}) \leq \ell(\theta^{(1)}) = B(\theta^{(1)},\theta^{(1)}) \leq \ldots$$
 
@@ -668,9 +691,9 @@ The EM algorithm and its extensions ECM and ECME are methods of computing maximu
 
 $$p(\theta\mid y) = \int p(\theta,z\mid y)dz = \int p(\theta\mid z,y)p(z\mid y)dz$$
 
-where distribution of the latent variables is $p(z\mid\theta,y) = p(y\mid\theta,z)p(z\mid\theta)/p(y\mid\theta)$.
+where the distribution of the latent variables is $p(z\mid\theta,y) = p(y\mid\theta,z)p(z\mid\theta)/p(y\mid\theta)$.
 
-In some cases, the complete data log-posterior is simple enough for $\arg\max_{\theta} \log p(\theta\mid z,y)$ to be computed in closed form. The EM algorithm alternates between the Expectation and Maximization steps for which it is named. The E-step and M-step computes
+In some cases, the complete data log-posterior is simple enough for $\arg\max_{\theta} \log p(\theta\mid z,y)$ to be computed in closed form. The EM algorithm alternates between the Expectation and Maximization steps for which it is named. The E-step and M-step compute
 
 $$Q(\theta,\theta^{(g)}) = \E[z\mid\theta^{(g)},y]{\log p(\theta\mid z,y)} = \int \log p(\theta\mid z,y)p(z\mid\theta^{(g)},y)dz$$
 
@@ -682,9 +705,9 @@ In problems with many parameters, the M-step of EM may be difficult. In this cas
 
 Seen through the optimization lens, ECM is a form of block coordinate ascent on a surrogate objective: it improves parameters one block at a time while holding the rest fixed. This contrasts with SGD, which takes small stochastic steps along noisy gradients of a single objective; both are iterative methods, but they trade off different sources of computational convenience (closed-form block updates versus cheap gradient estimates).
 
-In many cases we will have a parameter vector $\theta = (\beta,\nu)$ partitioned into its components and a missing data vector $z = (\lambda,\omega)$. Then we compute the $Q(\beta,\nu\mid\beta^{(g)},\nu^{(g)})$ objective function and then compute E- and M steps from this to provide an iterative algorithm for updating parameters. To update the hyperparameter $\nu$ we can maximize the observed-data posterior $p(\beta,\nu\mid y)$ with $\beta$ fixed at $\beta^{(g+1)}$. The algorithm can be summarized as follows:
+In many cases we will have a parameter vector $\theta = (\beta,\nu)$ partitioned into its components and a missing data vector $z = (\lambda,\omega)$. Then we compute the $Q(\beta,\nu\mid\beta^{(g)},\nu^{(g)})$ objective function and then compute E- and M steps from this to provide an iterative algorithm for updating parameters. To update the hyperparameter $\nu$ we can maximize the observed-data posterior $p(\beta,\nu\mid y)$ with $\beta$ fixed at $\beta^{(g+1)}$, which is an ECME step. The algorithm is:
 
-$$\beta^{(g+1)} = \arg\max_{\beta} Q(\beta\mid\beta^{(g)},\nu^{(g)}) \quad \text{where} \quad Q(\beta\mid\beta^{(g)},\nu^{(g)}) = \E[z\mid\beta^{(g)},\nu^{(g)},y]{\log p(\beta\mid\nu^{(g)},z,y)}$$
+$$\beta^{(g+1)} = \arg\max_{\beta} Q(\beta\mid\beta^{(g)},\nu^{(g)}) ~~ \text{where} ~~ Q(\beta\mid\beta^{(g)},\nu^{(g)}) = \E[z\mid\beta^{(g)},\nu^{(g)},y]{\log p(\beta\mid\nu^{(g)},z,y)}$$
 
 $$\nu^{(g+1)} = \arg\max_{\nu} \log p(\beta^{(g+1)},\nu\mid y)$$
 
@@ -695,13 +718,15 @@ Simulated Annealing (SA) [@kirkpatrick1983optimization] is a simulation-based ap
 
 $$\hat{\theta} = \arg\max_{\theta \in \Theta} H(\theta)$$
 
+It samples from the densities
+
 $$\pi_J(\theta) = \frac{e^{JH(\theta)}}{\int e^{JH(\theta)}d\mu(\theta)}$$
 
-where $J$ is an inverse temperature parameter. Instead of looking at derivatives and performing gradient-based optimization, you can simulate from the sequence of densities. This forms a time-inhomogeneous Markov chain, and under suitable regularity conditions on the relaxation schedule for the temperature we have $\theta^{(g)} \to \hat{\theta}$. The main caveat is that we need to know the criterion function $H(\theta)$ to evaluate the Metropolis probability for sampling from the sequence of densities. This is not always available.
+where $J$ is an inverse temperature parameter that is increased along the run, so that $\pi_J$ concentrates on the maximizers of $H$. Instead of looking at derivatives and performing gradient-based optimization, you can simulate from the sequence of densities. This forms a time-inhomogeneous Markov chain, and under suitable regularity conditions on the relaxation schedule for the temperature we have $\theta^{(g)} \to \hat{\theta}$. The main caveat is that we need to know the criterion function $H(\theta)$ to evaluate the Metropolis probability for sampling from the sequence of densities. This is not always available.
 
-An interesting generalization which is appropriate in latent variable mixture models is the following. Suppose that $H(\theta) = \E[z\mid\theta]{H(z,\theta)}$ is unavailable in closed-form where we assume that $H(z,\theta) \geq 0$ (if $H$ is bounded below, add a constant). In this case, we can use latent variable simulated annealing (LVSA) methods. Define a joint probability distribution for $z_J = (z_1,\ldots,z_J)$ as
+An interesting generalization which is appropriate in latent variable mixture models is the following. Suppose that $H(\theta) = \E[z\mid\theta]{H(z,\theta)}$ is unavailable in closed-form where we assume that $H(z,\theta) \geq 0$ (if $H$ is bounded below, add a constant). In this case, we can use latent variable simulated annealing (LVSA) methods. Define a joint probability distribution for $z_{1:J} = (z_1,\ldots,z_J)$ as
 
-$$\pi_J(z_J,\theta) \propto \prod_{j=1}^J H(z_j,\theta)p(z_j\mid\theta)\mu(\theta)$$
+$$\pi_J(z_{1:J},\theta) \propto \prod_{j=1}^J H(z_j,\theta)p(z_j\mid\theta)\mu(\theta)$$
 
 for some measure $\mu$ which ensures integrability of the joint. This distribution has the property that its marginal distribution on $\theta$ is given by
 
@@ -709,18 +734,18 @@ $$\pi_J(\theta) \propto \E[z\mid\theta]{H(z,\theta)}^J \mu(\theta) = e^{J \log H
 
 By the simulated annealing argument we see that this marginal collapses on the maximum of $\log H(\theta)$. The advantage of this approach is that it is typically straightforward to sample with MCMC from the conditionals:
 
-$$\pi_J(z_j\mid\theta) \propto H(z_j,\theta)p(z_j\mid\theta) \quad \text{and} \quad \pi_J(\theta\mid z_J) \propto \prod_{j=1}^J H(z_j,\theta)p(z_j\mid\theta)\mu(\theta)$$
+$$\pi_J(z_j\mid\theta) \propto H(z_j,\theta)p(z_j\mid\theta) \quad \text{and} \quad \pi_J(\theta\mid z_{1:J}) \propto \prod_{j=1}^J H(z_j,\theta)p(z_j\mid\theta)\mu(\theta)$$
 
 @jacquier2007mcmc apply this framework to finding MLE estimates for commonly encountered latent variable models. The LVSA approach is particularly useful when the criterion function involves complex integrals that make direct optimization challenging, but where sampling from the conditional distributions remains tractable.
 :::
 
 ## Conclusion
 
-This chapter has covered the computational foundations of training deep learning models. Several key insights emerge:
+This chapter has covered the computational foundations of training deep learning models.
 
 *Gradient Descent as the Foundation*: While classical statistical methods rely on second-order optimization (Newton-Raphson, BFGS), deep learning's scale demands first-order methods. Gradient descent, despite its simplicity, remains effective because it requires only gradient information, which scales linearly with the number of parameters.
 
-*Stochastic Approximation*: The Robbins-Monro framework provides theoretical justification for SGD: noisy gradient estimates, when properly scheduled, converge to the optimum of a convex problem. Mini-batch SGD exploits this insight, trading exact gradients for computational efficiency and, counterintuitively, often *better* generalization [@keskar2016largebatch].
+*Stochastic Approximation*: The Robbins-Monro framework provides theoretical justification for SGD: noisy gradient estimates, when properly scheduled, converge to the optimum of a convex problem. Mini-batch SGD exploits this insight, trading exact gradients for computational efficiency and often *better* generalization [@keskar2016largebatch].
 
 *Automatic Differentiation*: The backpropagation algorithm is simply reverse-mode automatic differentiation applied to neural networks. Understanding this connection reveals why modern frameworks (PyTorch, JAX) can automatically compute gradients for arbitrary computational graphs. The key insight is that reverse mode is efficient when outputs are few and parameters are many, precisely the situation in supervised learning.
 
@@ -728,7 +753,7 @@ This chapter has covered the computational foundations of training deep learning
 
 *Beyond Gradients*: The EM algorithm provides an alternative optimization paradigm for latent variable models, avoiding explicit gradient computation. Simulated annealing offers yet another approach, using stochastic sampling to escape local minima.
 
-The practical success of SGD and its variants remains somewhat surprising from a theoretical perspective. Why does an algorithm analyzed for convex optimization work so well on highly non-convex loss landscapes? Ongoing research suggests that the geometry of over-parameterized networks may be more benign than previously thought: saddle points abound [@dauphin2014identifying], but local minima tend to generalize well. Understanding these phenomena remains an active area of research at the intersection of optimization theory and deep learning.
+The practical success of SGD and its variants remains somewhat surprising from a theoretical perspective. Why does an algorithm analyzed for convex optimization work so well on highly non-convex loss landscapes? Ongoing research suggests that the geometry of over-parameterized networks may be more benign than previously thought: saddle points abound [@dauphin2014identifying], and local minima with a high training loss appear to be rare. Understanding these phenomena remains an active area of research at the intersection of optimization theory and deep learning.
 
 ## Exercises {.unnumbered}
 

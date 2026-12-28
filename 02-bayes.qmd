@@ -1,7 +1,7 @@
 {{< include ./misc/common.qmd >}}
 
 # Bayes' Rule
-> "*When the facts change, I change my mind. What do you do, sir?*"---John Maynard Keynes
+> "*When the facts change, I change my mind. What do you do, sir?*" (attributed to John Maynard Keynes)
 
 One of the key questions in the theory of learning is: *How do you update your beliefs in the presence of new information?* Bayes' rule provides the answer. Conditional probability can be interpreted as updating your probability of event $A$ after you have learned the new information that $B$ has occurred. In this sense, probability is also the language of how you'll change opinions in the light of new evidence. 
 
@@ -135,10 +135,10 @@ Craps is a fast-moving dice game with a complex betting layout. It's highly vola
 
 We need to know the probability of winning. The pay-out and probability of a \$1 bet are
 
-| Win | Prob   |
-|-----|--------|
-| 1   | 0.4929 |
-| -1  | 0.5071 |
+| Winnings (\$) | Probability |
+|:-------------:|:-----------:|
+| 1             | 0.4929      |
+| -1            | 0.5071      |
 
 
 This leads to an edge in favor of the house as 
@@ -153,26 +153,14 @@ P( \text{Win} ) = \sum_{ \mathrm{Point} } P ( \text{Win} \mid \mathrm{Point} ) P
 $$
 The set of $P(\text{Point})$ values is given by 
 
-::: {layout-ncol=2}
-
-| Value | Probability | Percentage |
-|-------|-------------|------------|
-| 2     | 1/36        | 2.78\%     |
-| 3     | 2/36        | 5.56\%     |
-| 4     | 3/36        | 8.33\%     |
-| 5     | 4/36        | 11.1\%     |
-| 6     | 5/36        | 13.9\%     |
-| 7     | 6/36        | 16.7\%     |
-
-| Value | Probability | Percentage |
-|-------|-------------|------------|
-| 8     | 5/36        | 13.9\%     |
-| 9     | 4/36        | 11.1\%     |
-| 10    | 3/36        | 8.33\%     |
-| 11    | 2/36        | 5.56\%     |
-| 12    | 1/36        | 2.78\%     |
-
-:::
+| Value | Probability | Percentage | Value | Probability | Percentage |
+|:-----:|:-----------:|:----------:|:-----:|:-----------:|:----------:|
+| 2 | 1/36 | 2.78\% | 8 | 5/36 | 13.9\% |
+| 3 | 2/36 | 5.56\% | 9 | 4/36 | 11.1\% |
+| 4 | 3/36 | 8.33\% | 10 | 3/36 | 8.33\% |
+| 5 | 4/36 | 11.1\% | 11 | 2/36 | 5.56\% |
+| 6 | 5/36 | 13.9\% | 12 | 1/36 | 2.78\% |
+| 7 | 6/36 | 16.7\% |  |  |  |
 
 The conditional probabilities $P( \text{Win} \mid \mathrm{Point} )$ are harder to calculate
 $$
@@ -227,7 +215,7 @@ The game set-up is as follows. A contestant is given the choice of 3 doors. Ther
 
 The question is, is it advantageous to switch? The answer is yes. The probability of winning if you switch is 2/3 and if you don't switch is 1/3.
 
-Conditional probabilities allow us to answer this question. Assume you pick door 1. Let event $A$ denote that the car is behind Door 2, and let event $B$ denote that the host opened Door 3, revealing a goat. We want to calculate $P(A\mid B)$, the probability the car is behind the door you should switch to. The prior probability that the car is behind Door 2 is $P(A) = 1/3$. If the car is behind Door 2; the host must open Door 3 (he cannot open Door 1 or show the car behind Door 2), so $P(B\mid A) = 1$. Bayes' rule gives us
+Conditional probabilities allow us to answer this question. Assume you pick door 1. Let event $A$ denote that the car is behind Door 2, and let event $B$ denote that the host opened Door 3, revealing a goat. We want to calculate $P(A\mid B)$, the probability the car is behind the door you should switch to. The prior probability that the car is behind Door 2 is $P(A) = 1/3$. If the car is behind Door 2, the host must open Door 3 (he cannot open Door 1 or show the car behind Door 2), so $P(B\mid A) = 1$. Bayes' rule gives us
 $$
 P(A\mid B) = \frac{P(B\mid A)P(A)}{P(B)} = \frac{1/3}{1/2} = \frac{2}{3}.
 $$
@@ -261,7 +249,7 @@ A similar Bayesian search located the wreckage of Air France flight 447, which f
 
 Many lives were saved by analysis of conditional probabilities performed by Abraham Wald during the Second World War [@mangel1984wald]. He was analyzing damage on the US planes that came back from bombing missions in Germany. Somebody suggested to analyze the distribution of the hits over different parts of the plane. The idea was to find a pattern in the damage and design a reinforcement strategy.
 
-After examining hundreds of damaged airplanes, researchers came up with the following table
+After examining hundreds of damaged airplanes, researchers came up with the following table:
 
 |              Location | Number of Planes |
 |----------------------:|-----------------:|
@@ -270,12 +258,12 @@ After examining hundreds of damaged airplanes, researchers came up with the foll
 |           Fuel system |               96 |
 | Wings, fuselage, etc. |              434 |
 
-We can convert those counts to probabilities
+We can convert those counts to probabilities:
 
 |              Location |      Probability |
 |----------------------:|-----------------:|
 |                Engine |             0.08 |
-|               Cockpit |              0.1 |
+|               Cockpit |             0.10 |
 |           Fuel system |             0.15 |
 | Wings, fuselage, etc. |             0.67 |
 
@@ -283,7 +271,7 @@ We can conclude that the most likely area to be damaged on the returned planes w
 $$
 P(\mbox{hit on wings or fuselage } \mid \mbox{returns safely}) = 0.67
 $$
-Wald realized that analyzing damages only on survived planes is not the right approach. Instead, he suggested that it is essential to calculate the inverse probability
+Wald realized that analyzing damage only on surviving planes is not the right approach. Instead, he suggested that it is essential to calculate the inverse probability
 $$
 P(\mbox{returns safely} \mid \mbox{hit on wings or fuselage }) = ?
 $$
@@ -320,7 +308,7 @@ $$
 $$
 :::
 
-Here, the odds of an event $H$ are defined as $O(H) = \frac{P(H)}{P(\neg H)}$. This separates the contribution of the evidence (Bayes factor) from the prior belief.
+Here, the odds of an event $H$ are the odds in favor, $O(H) = \frac{P(H)}{P(\neg H)}$, the inverse of the odds against that $O$ denoted in @sec-prob. This separates the contribution of the evidence (Bayes factor) from the prior belief.
 
 ::: {#exm-prosecutors-fallacy}
 ## The Prosecutor's Fallacy
@@ -374,12 +362,12 @@ if $P(G)$ is zero, it does not matter what the evidence is. Symmetrically, if th
 
 ::: {#exm-nakamura}
 ## Nakamura's Alleged Cheating
-In our paper @maharaj2023kramnik, we provide a statistical analysis of the recent controversy between Vladimir Kramnik (ex-world champion) and Hikaru Nakamura. Kramnik called into question Nakamura's 45.5 out of 46 win streak in a 3+0 online blitz contest at chess.com. In this example, we reproduce this paper and assess the weight of evidence using an a priori probabilistic assessment of Viswanathan Anand and the streak evidence of Kramnik. Our analysis shows that Nakamura has a 99.65 percent chance of not cheating given Anand's prior assumptions. 
+In our paper @maharaj2023kramnik, we provide a statistical analysis of the 2023 controversy between Vladimir Kramnik (ex-world champion) and Hikaru Nakamura. Kramnik called into question Nakamura's 45.5 out of 46 win streak in a 3+0 online blitz contest at chess.com. In this example, we reproduce this paper and assess the weight of evidence using an a priori probabilistic assessment of Viswanathan Anand and the streak evidence of Kramnik. Our analysis shows that Nakamura has a 99.65 percent chance of not cheating given Anand's prior assumptions. 
 
 We start by addressing the argument of Kramnik which is based on the fact that the probability of such a streak is very small. This falls into precisely the *Prosecutor's Fallacy*, as discussed in @exm-prosecutors-fallacy. We denote by $G$ the event of being guilty and $I$ the event of innocence. We use $E$ to denote evidence (streak of wins). Kramnik's argument is that because the probability of observing the streak is very low ($P(E\mid I)$ is small), it implies a high probability of cheating ($P(G\mid E)$ is high). As we have seen, this reasoning is flawed because it neglects the prior probability of cheating.
-The prosecutor's fallacy can lead to an overestimation of the strength of the evidence and may result in an unjust conviction. In the cheating problem, at the top level of chess, the prior probability of $P(G)$ is small! According to a statement by Viswanathan Anand, the probability of cheating is $1/10000$.
+The prosecutor's fallacy can lead to an overestimation of the strength of the evidence and may result in an unjust conviction. In the cheating problem, at the top level of chess, the prior probability $P(G)$ is small! In a newspaper interview, Viswanathan Anand put the rate of cheating online at about $1/10000$.
 
-![Viswanathan Anand's statement on the prior probability of cheating, as a news headline.](fig/anand-prior.png){width=50%}
+![Viswanathan Anand's statement on the prior probability of cheating, as a news headline.](fig/diagrams/02-bayes-anand-prior.png){width=50%}
 
 
 Given the prior ratio of cheaters to non-cheaters is $1/N$, meaning out of $N+1$ players, there is one cheater, the Bayes calculations require two main terms. The first one is the prior odds of innocence:
@@ -420,7 +408,7 @@ $$
 $$
 Here $q$ is the probability of winning a single game. Thus, for 45 wins in 46 games, we have $k = 45$ and $n = 46$. We encode the outcome of a game as $1$ for a win and $0$ for a loss or a draw. The probability of a win is $q = 0.8916$ (Nakamura's estimate, which he reported on his YouTube channel). The probability of a streak is then 0.029. The individual game win probability can also be calculated from the Elo rating difference between the players. 
 
-The Elo rating of Hikaru is 3300, and the average Elo rating of his opponents is 2950, according to Kramnik. The difference of 350 corresponds to the odds of winning of $wo = 10^{350/400} = 10^{0.875} = 7.5$. The probability of winning a single game is $q = wo/(1+wo) = 0.88$, close to Nakamura's own estimate of $0.8916$ that we use here.
+The Elo rating of Hikaru is 3300, and the average Elo rating of his opponents is 2950, according to Kramnik. The difference of 350 corresponds to the odds of winning of $wo = 10^{350/400} = 10^{0.875} = 7.5$. The expected score of a single game, which is the probability of winning if there are no draws, is $q = wo/(1+wo) = 0.88$, close to Nakamura's own estimate of $0.8916$ that we use here.
 
 Then we use Anand's prior of $N = 10000$ to get the posterior odds of innocence given the evidence of 45 wins in 46 games. These odds are 285. The probability of cheating is then 
 $$
@@ -443,7 +431,7 @@ print(1 / (1 + odds))
 print(N * p / (N * p + 1))
 ```
 
-For completeness, we perform a sensitivity analysis and also get the odds of not cheating for $N = 500$, which should be a high prior probability given the status of the player and the importance of the event. We get
+For completeness, we perform a sensitivity analysis and also get the probability of not cheating for $N = 500$, which should be a high prior probability of cheating given the status of the player and the importance of the event. We get
 $$
 	P(I\mid E) = \frac{Np}{Np+1} = 0.9345.
 $$
@@ -462,13 +450,14 @@ Indeed, the results of the Bayesian analysis contradict the results of a traditi
 #| label: fig-n-p
 #| fig-cap: "The combination of prior ($N$) and the probability of a streak ($p$) that gives posterior probability of innocence of 0.99."
 N <- seq(500, 10000, by = 250)
-plot(99 / N, N, xlab = "p", ylab = "N", type = "l", lwd = 3, col = "blue", xlim = c(0, 0.2), ylim = c(0, 10000), yaxt = "n")
-axis(2, at = seq(0, 10000, 2500))
+plot(99 / N, N, xlab = "Probability of the streak, p", ylab = "Prior odds of innocence, N",
+     type = "l", lwd = 2, xlim = c(0, 0.2), ylim = c(0, 10000), yaxt = "n")
+axis(2, at = seq(0, 10000, 2500), gap.axis = 0.1)
 ```
 
 :::
 
-David Hume discussed the problem similar to the Island problem in his essay "Of Miracles" [@hume1748enquiry]. Hume is making the following argument on miracles:
+David Hume discussed a problem similar to the Island problem in his essay "Of Miracles" [@hume1748enquiry]. Hume is making the following argument on miracles:
 
 > "*...no testimony is sufficient to establish a miracle, unless the testimony be of such a kind, that its falsehood would be more miraculous, than the fact, which it endeavors to establish; and even in that case there is a mutual destruction of arguments, and the superior only gives us an assurance suitable to that degree of force, which remains, after deducting the inferior.*"
 
@@ -504,13 +493,13 @@ P \left(  \mathrm{both} \; \; \mathrm{SIDS} \right)  = (1/8500) (1/8500) \approx
 $$
 This is a low probability. It is still not the answer to our question. We need a conditional probability, which brings us to Bayes' rule.
 
-First, some general comment on the likelihood ratio calculation used to assess the weight of evidence in favor of guilty v.s. innocent evidence. Bayes' rule will show that the evidence against her is far weaker than the court was told. We need the relative odds ratio. Let $I$ denote the event that Sally Clark is innocent and $G$ denotes guilty. Let $E$ denote the evidence. In most cases, $E$ contains a sequence $E_1, E_2, \ldots$ of 'facts' and we have to use the likelihood ratios in turn. Bayes' rule then tells you to combine via multiplicative fashion. If the likelihood ratio $P(E\mid G)/P(E\mid I)$ is $>1$, the odds shift toward guilt. If it is $<1$, they shift toward innocence. By Bayes' rule
+First, some general comment on the likelihood ratio calculation used to assess the weight of evidence in favor of guilt versus innocence. Bayes' rule will show that the evidence against her is far weaker than the court was told. We need the relative odds ratio. Let $I$ denote the event that Sally Clark is innocent and $G$ denotes guilty. Let $E$ denote the evidence. In most cases, $E$ contains a sequence $E_1, E_2, \ldots$ of 'facts' and we have to use the likelihood ratios in turn. Bayes' rule then tells you to combine them by multiplication. If the likelihood ratio $P(E\mid G)/P(E\mid I)$ is $>1$, the odds shift toward guilt. If it is $<1$, they shift toward innocence. By Bayes' rule
 $$
 \frac{P(I\mid E)}{P(G\mid E)} = \frac{P( E\text{ and } I)}{P( E\text{ and } G)}.
 $$
 If we further decompose $P(E \text{ and } I) = P(E\mid I )P(I)$ then we have to discuss the prior probability of innocence, namely $P(I)$. The decomposition thus forces us to state the prior probability of innocence.
 
-The underlying intuition that Bayes gives us in this example, is that of the two possible explanations of the data, both of which are unlikely, it is the relative likelihood comparison that should matter. Here is a case where the $p$-value would be non-sensible ($P(E\mid I) \neq P(I\mid E)$). Effectively comparing two rare event probabilities from the two possible models or explanations.
+The underlying intuition that Bayes gives us in this example, is that of the two possible explanations of the data, both of which are unlikely, it is the relative likelihood comparison that should matter. Here is a case where the $p$-value would be non-sensible ($P(E\mid I) \neq P(I\mid E)$). Effectively, we compare two rare event probabilities from the two possible models or explanations.
 
 Hence, putting these two together gives the odds of innocence as
 $$
@@ -550,7 +539,7 @@ It is not hard to come to a wrong conclusion if you don't take into account all 
 $$
 P(M) = 4936/125{,}000{,}000 = 0.00004 = 1/25{,}000.
 $$
-At the same year, about 3.5 million women were battered 
+In the same year, about 3.5 million women were battered 
 $$
 P(B) = 3.5/125 = 0.028. 
 $$
@@ -680,7 +669,7 @@ In the stock market, one can think of a type I error as not selling a losing sto
 
 : Sensitivity and Specificity. {#tbl-sensitivity tbl-colwidths="[30,22,25,23]"}
 
-Often it is convenient to write those four values in the form of a two-by-two matrix, called the confusion matrix:
+Often it is convenient to arrange the counts of the four outcomes in a two-by-two matrix, called the confusion matrix:
 
 | Actual/Predicted | Positive | Negative |
 |------------------|----------|----------|
@@ -724,11 +713,11 @@ The Apple Watch Series 4 can perform a single-lead ECG and detect atrial fibrill
 
 Take 100,000 people with a 2% prevalence of atrial fibrillation, a sensitivity of 98% and a specificity of 99%.
 
-| Predicted              | atrial fibrillation | no atrial fibrillation | Total  |
+| Actual/Predicted       | atrial fibrillation | no atrial fibrillation | Total  |
 |:-----------------------|:-------------------:|:----------------------:|:------:|
-| atrial fibrillation    |        1960         |          980           |  2940  |
-| no atrial fibrillation |         40          |         97020          | 97060  |
-| Total                  |        2000         |         98000          | 100000 |
+| atrial fibrillation    |        1960         |           40           |  2000  |
+| no atrial fibrillation |         980         |         97020          | 98000  |
+| Total                  |        2940         |         97060          | 100000 |
 
 However, what is the probability of a person having atrial fibrillation when atrial fibrillation is identified by the Apple Watch Series 4? We use Bayes' theorem to answer this question.
 $$
@@ -737,7 +726,7 @@ $$
 
 The conditional probability of having atrial fibrillation when the Apple Watch Series 4 detects atrial fibrillation is about 67% for this population with 2% prevalence.
 
-However, among younger users (under 55), the prevalence of atrial fibrillation is only about 0.1%. Applying Apple's own reported figures for the device, 98% sensitivity and 99.6% specificity (slightly higher than the 99% used in the table above), to this group, a Bayesian analysis by @yazdi2019apple finds the positive predictive value falls to about 20%, meaning the app incorrectly flags atrial fibrillation about 80% of the time. The calculation illustrates how dramatically the base rate (prevalence) affects the PPV, even when sensitivity and specificity are high.
+However, among younger users (under 55), the prevalence of atrial fibrillation is only about 0.1%. Applying Apple's own reported figures for the device, 98% sensitivity and 99.6% specificity (slightly higher than the 99% used in the table above), to this group, a Bayesian analysis by @yazdi2019apple finds the positive predictive value falls to about 20%, meaning that about 80% of the positive results in this group are false. The calculation illustrates how dramatically the base rate (prevalence) affects the PPV, even when sensitivity and specificity are high.
 
 The electrocardiogram app becomes more reliable in older individuals: the same analysis gives a positive predictive value of 76 percent among users between the ages of 60 and 64, 91 percent among those aged 70 to 74, and 96 percent for those older than 85.
 
@@ -791,10 +780,10 @@ elect2012 <- election.2012 %>%
 
 
 ```{r}
-#| layout-ncol: 2
+#| label: tbl-state-polls
 #| tbl-cap: "State polls of the 2012 election, averaged over the last seven days (first 5 and last 5 of the 46 rows)."
-knitr::kable(elect2012[1:5, ], longtable = TRUE)
-knitr::kable(elect2012[42:46, ], longtable = TRUE)
+knitr::kable(elect2012[c(1:5, 42:46), ], row.names = FALSE,
+             col.names = c("State", "Romney (%)", "Obama (%)", "Electoral votes"))
 ```
 
 For each state in `elect2012` we draw 1000 vote-share vectors (Romney, Obama, others) from the Dirichlet posterior with parameters $500 s_i/100 + 1$, where $s_i$ is the percentage of Romney, of Obama and of the others (the rest of the 100) in the state's row (a uniform prior updated by a hypothetical poll of 500 voters), and take the fraction of draws in which Obama's share exceeds Romney's as his win probability. A Dirichlet vector is a vector of independent gamma draws, with shapes $\alpha_1, \ldots, \alpha_K$ and a common scale, divided by their sum, which is how the function `rdirichlet` below draws it. The probability is stored in the column `Obama` of the data frame `win.probs` next to the electoral votes `EV`.
@@ -835,7 +824,7 @@ rownames(win.probs) <- win.probs$state
 
 library(usmap)
 plot_usmap(data = win.probs, values = "Obama") +
-  scale_fill_gradient(low = "white", high = "navy", name = "Obama Win Probability", label = scales::comma) + theme(legend.position = "right") + coord_sf(expand = FALSE)
+  scale_fill_gradient(low = "white", high = book_colors[4], name = "Obama Win Probability", label = scales::comma) + theme(legend.position = "right") + coord_sf(expand = FALSE)
 ```
  
 We use those probabilities to simulate the election and calculate the probability of Obama having 270 EV or more.
@@ -854,19 +843,14 @@ oprob
 ```{r}
 #| fig-height: 3
 #| label: fig-election-ev
-#| fig-cap: "Simulated electoral votes for Barack Obama in the 2012 United States Presidential Election, from the state polls. The vertical lines mark the 270 votes needed to win and the 332 votes that he won."
-library(lattice)
-# Lattice Graph
-densityplot(sim.EV,
-  plot.points = "rug", xlab = "Electoral Votes for Obama", ylim = c(0, 0.022),
-  panel = function(x, ...) {
-    panel.densityplot(x, ...)
-    panel.abline(v = 270)
-    panel.text(x = 270, y = 0.0205, "270 EV to Win", pos = 2, cex = 0.85)
-    panel.abline(v = 332)
-    panel.text(x = 332, y = 0.0205, "Actual: 332 EV", pos = 2, cex = 0.85)
-  }
-)
+#| fig-cap: "Simulated electoral votes for Barack Obama in the 2012 United States Presidential Election, from the state polls. The solid line marks the 270 votes needed to win and the dashed line the 332 votes that he won."
+hist(sim.EV, breaks = seq(min(sim.EV) - 2.5, max(sim.EV) + 5, by = 5), col = 3,
+     border = "white", main = "", xlab = "Electoral votes for Obama",
+     ylab = "Simulated elections", ylim = c(0, 1.2 * max(table(cut(sim.EV,
+       seq(min(sim.EV) - 2.5, max(sim.EV) + 5, by = 5))))))
+abline(v = c(270, 332), lty = c(1, 2), lwd = 2)
+text(c(270, 332), par("usr")[4], c("270 to win", "Actual: 332"), pos = 2, cex = 0.7, xpd = NA,
+     offset = 0.3)
 ```
  
 The simulation gives Obama a probability of `r round(100 * oprob)`% of reaching the 270 electoral votes needed to win, with `r round(mean(sim.EV))` electoral votes on average and a 90% interval of `r quantile(sim.EV, 0.05)` to `r quantile(sim.EV, 0.95)`. The actual result, 332 electoral votes, is above this average but inside the interval: `r round(100 * mean(sim.EV >= 332), 1)`% of the simulations reach it. Obama won Florida, where the poll average had him a little behind (a win probability of `r round(100 * win.probs["Florida", "Obama"])`%), and lost North Carolina, where the poll average was a tie. The model treats the states as independent, so its interval leaves out the risk of a polling error shared by many states. @fig-election-ev shows the distribution of the simulated outcomes, with the 270 votes needed to win and the actual result marked.
@@ -892,7 +876,7 @@ $$
 P(a,b,c) = P(a\mid b,c)P(b\mid c)P(c)
 $$
 
-Graphically, we can represent the relations between the variables known as a Directed Acyclic Graph (DAG), which is known as a Bayesian network. Each node represents a random variable and the arrows represent the conditional dependencies between the variables. When two nodes are connected, they are not independent in general. Consider the following three cases:
+Graphically, we can represent the relations between the variables by a Directed Acyclic Graph (DAG), which is known as a Bayesian network. Each node represents a random variable and the arrows represent the conditional dependencies between the variables. When two nodes are connected, they are not independent in general. Consider the following three cases:
 
 ::: {layout-ncol=2 layout-align="center"}
 
@@ -964,7 +948,7 @@ The $P(a \mid b,e)$ distribution is defined by @tbl-alarm.
 
 : Conditional probability of alarm given burglary and earthquake. {#tbl-alarm}
 
-![Bayesian network for alarm.](fig/bayes-net.png){#fig-bayes-net width=30%}
+![Bayesian network for alarm.](fig/diagrams/02-bayes-alarm-net.png){#fig-bayes-net width=44%}
 
 Now we can easily calculate $P(a=0 \mid b,e)$ from the property of a probability distribution $P(a=1 \mid b,e) + P(a=0 \mid b,e) = 1$. In addition, we are given $P(r=1 \mid e=1) = 0.5$ and $P(r=1 \mid e=0) = 0$. Further, based on historic data, we have $P(b) = 2\cdot10^{-4}$ and $P(e) = 10^{-2}$. @fig-bayes-net shows the network. Note that causal relations allowed us to have a more compact representation of the joint probability distribution. The original naive representation requires specifying $2^4 - 1 = 15$ parameters.
 
@@ -988,11 +972,16 @@ P(b \mid a) = \dfrac{P(b)}{P(b) + 10^{-3}(1-P(b))}
 $$
 
 ```{r}
-#| fig-cap: "Relationship between the prior and posterior."
+#| fig-cap: "Posterior probability of burglary given the alarm, as a function of the prior. The points mark the two priors discussed in the text."
 #| label: fig-alarm
-prior <- seq(0, .1, length.out = 200)
+prior <- seq(0, 0.01, length.out = 200)
 post <- prior / (prior + 0.001 * (1 - prior))
-plot(prior, post, type = "l", lwd = 3, col = "red", xlab = expression("prior" ~ P(b)), ylab = expression("posterior" ~ P(b ~ "|" ~ a)))
+plot(prior, post, type = "l", lwd = 2, xlab = expression("Prior probability of burglary" ~ P(b)),
+     ylab = expression("Posterior" ~ P(b ~ "|" ~ a)))
+pts <- c(0.0002, 0.001)
+val <- pts / (pts + 0.001 * (1 - pts))
+points(pts, val, pch = 19)
+text(pts, val, c("P(b) = 0.0002: 1/6", "P(b) = 0.001: 0.50"), pos = 4, cex = 0.7)
 ```
 
 Now, suppose that you hear on the radio about a small earthquake while driving. Then, using Bayesian conditioning,

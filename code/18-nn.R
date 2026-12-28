@@ -1,7 +1,6 @@
 # Code of chapter: Neural Networks
 # Every R chunk of the chapter in book order, including the ones the book does not print. Chunks the book does not run are commented out.
 # Run from the book folder: Rscript code/18-nn.R. Data are read from the data folder. Figures go to the graphics device (Rplots.pdf under Rscript).
-# Packages: scatterplot3d
 
 source("code/common.R")
 
@@ -41,16 +40,19 @@ x1 <- seq(-11, 11, length.out = 100)
 
 # [circle-lr]
 # Fit a logistic regression model
-fit <- glm(label ~ x1 + x2, data = as.data.frame(d), family = binomial(link = "logit"))
+fit <- glm(label ~ x1 + x2, data = as.data.frame(d),
+  family = binomial(link = "logit"))
 # Plot the training dataset
-plot(d[, 2], d[, 3], col = d[, 1] + 2, pch = 16 + d[, 1], xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
+plot(d[, 2], d[, 3], col = d[, 1] + 2, pch = 16 + d[, 1], xlab = expression(x[1]),
+  ylab = expression(x[2]), asp = 1)
 th <- fit$coefficients
 # Plot the decision boundary
 abline(-th[1] / th[3], -th[2] / th[3], col = 2)
 
 # [sep-lines]
-plot(d[, 2], d[, 3], col = d[, 1] + 2, pch = 16 + d[, 1], xlab = expression(x[1]), ylab = expression(x[2]), asp = 1)
-# Plot lines that separate one class (red) from another (green)
+plot(d[, 2], d[, 3], col = d[, 1] + 2, pch = 16 + d[, 1], xlab = expression(x[1]),
+  ylab = expression(x[2]), asp = 1)
+# Plot lines that separate the inner class (dots) from the outer class (triangles)
 lines(x1, -x1 - 6)
 text(-4.6, -3.6, 1)
 lines(x1, -x1 + 6)
@@ -92,7 +94,7 @@ predict_prob <- function(x) {
 predict_prob(c(0, 0))
 predict_prob(c(0, 10))
 
-# [circle-boundary]
+# [fig-circle-boundary]
 x1 <- seq(-11, 11, length.out = 100)
 x2 <- seq(-11, 11, length.out = 100)
 # Generate all combinations of (x1,x2) values
@@ -102,7 +104,9 @@ dim(gr)
 yhat <- apply(gr, 1, predict_prob)
 length(yhat)
 # Plot everything together
-image(x1, x2, matrix(yhat, ncol = 100), col = gray.colors(20, start = 0.6, end = 1), asp = 1, xlab = expression(x[1]), ylab = expression(x[2]))
+image(x1, x2, matrix(yhat, ncol = 100),
+  col = gray.colors(20, start = 0.6, end = 1), useRaster = TRUE, asp = 1,
+  xlab = expression(x[1]), ylab = expression(x[2]))
 lines(d[, 2], d[, 3], pch = c(21, 24)[d[, 1] + 1], bg = "white", xlab = "x1", ylab = "x2", type = "p")
 lines(x1, -x1 - 6)
 text(-4.6, -3.6, 1)
@@ -137,9 +141,9 @@ res <- optim(params, loss, method = "BFGS")
 o <- nn(res$par)
 plot(x, y)
 lines(x, o$yhat, lwd = 2)
-lines(x, 0.5 + o$z0[, 1], col = 2, lwd = 2, lty = 2)
-lines(x, 0.5 + o$z0[, 2], col = 3, lwd = 2, lty = 3)
-lines(x, 0.5 + o$z0[, 3], col = 4, lwd = 2, lty = 4)
+lines(x, 0.5 + o$z0[, 1], col = "gray30", lwd = 2, lty = 2)
+lines(x, 0.5 + o$z0[, 2], col = "gray30", lwd = 2, lty = 3)
+lines(x, 0.5 + o$z0[, 3], col = "gray30", lwd = 2, lty = 4)
 
 set.seed(8) # ovi
 params <- c(0, rnorm(3), 0, rnorm(3))
@@ -148,16 +152,14 @@ res <- optim(params, loss, method = "BFGS")
 o <- nn(res$par, f = tanh)
 plot(x, y, ylim = c(0.4, 0.95))
 lines(x, o$yhat, lwd = 2)
-lines(x, 0.5 * o$z0[, 1] + 0.9, lwd = 2, lty = 2, col = 2)
-lines(x, 0.5 * o$z0[, 2] + 0.9, lwd = 2, lty = 3, col = 3)
-lines(x, 0.5 * o$z0[, 3] + 0.9, lwd = 2, lty = 4, col = 4)
+lines(x, 0.5 * o$z0[, 1] + 0.9, lwd = 2, lty = 2, col = "gray30")
+lines(x, 0.5 * o$z0[, 2] + 0.9, lwd = 2, lty = 3, col = "gray30")
+lines(x, 0.5 * o$z0[, 3] + 0.9, lwd = 2, lty = 4, col = "gray30")
 
 set.seed(99) # gretzky
 x1 <- runif(200, -1, 1)
 x2 <- runif(200, -1, 1)
 y <- 0.5 + 0.1 * x1 + 0.2 * x2 + 0.5 * x1 * x2 + rnorm(length(x1), 0, 0.02)
-library("scatterplot3d")
-s3d <- scatterplot3d(x1, x2, y, pch = 16, cex.axis = 0.5, xlab = expression(x[1]), ylab = expression(x[2]), zlab = "y")
 x <- cbind(x1, x2)
 nn <- function(W, f = relu) {
   b0 <- W[1]
@@ -171,12 +173,14 @@ nn <- function(W, f = relu) {
 }
 W <- c(0, rnorm(4), 0, rnorm(2))
 loss <- function(W) sum((nn(W, f = tanh)$yhat - y)^2)
-res <- optim(W, fn = loss, method = "BFGS")
+res <- optim(W, fn = loss, method = "BFGS", control = list(maxit = 1000))
 o <- nn(res$par, f = tanh)
-s3d$points3d(x1, x2, o$yhat, col = 2, pch = 1)
-s3d$points3d(x1, x2, 0.5 * o$z0[, 1] + 0.9, col = 3, pch = 2, cex = 0.5)
-s3d$points3d(x1, x2, 0.5 * o$z0[, 2] + 0.9, col = 4, pch = 3, cex = 0.5)
-legend("top", c("data", "network output", "hidden unit 1 (rescaled)", "hidden unit 2 (rescaled)"), pch = c(16, 1, 2, 3), col = c(1, 2, 3, 4), bty = "n", cex = 0.6, ncol = 2, xpd = NA, inset = c(0, -0.16))
+par(mfrow = c(1, 2))
+plot(fitted(lm(y ~ x1 + x2)), y, xlab = "Fitted value, linear model", ylab = "Observed y")
+abline(0, 1, lwd = 2)
+plot(o$yhat, y, xlab = "Fitted value, neural network", ylab = "Observed y")
+abline(0, 1, lwd = 2)
+par(mfrow = c(1, 1))
 
 # ---- Activation Functions --------------------------------------------------
 
