@@ -316,7 +316,7 @@ where $\mu$ is the mean and $\sigma^2$ is the variance.
 
 @fig-betadistributions illustrates the Beta distribution for different values of $\alpha$ and $\beta$.
 ```{r}
-#| fig-height: 3
+#| fig-height: 2.2
 #| code-fold: true
 #| code-summary: "Plot Beta distributions"
 #| fig-cap: "Beta densities for five choices of $\\alpha$ and $\\beta$."
@@ -355,7 +355,7 @@ legend("top",
     expression(paste(alpha, " = 2, ", beta, " = 2")),
     expression(paste(alpha, " = 5, ", beta, " = 2"))
   ),
-  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 2,
+  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 3,
   seg.len = 3, text.width = 0.16
 )
 ```
@@ -623,6 +623,7 @@ for_byscore <- table(factor(team_for, levels = 0:4)) / length(team_for)
 ```
 
 ```{r}
+#| label: fig-mu-goals
 #| fig-cap: "Histogram vs Poisson Model Prediction of Goals Scored by MU."
 #| fig-height: 2.5
 lambda_for <- mean(team_for)
@@ -671,7 +672,8 @@ lmb_h <- (28 + 9) / 38
 
 Now we simulate 100 games between the teams:
 
-```{r sim}
+```{r}
+#| label: tbl-simulated-scores
 #| echo: true
 #| tbl-cap: "Scores of 100 simulated games: goals of Manchester United (rows) and of Hull (columns)."
 set.seed(19) # Yzerman
@@ -923,6 +925,7 @@ $$
 For example, on January 3 of 2019 the close was 1016.06 and the previous close was 1045.85; then the log-return is $\log(1016.06/1045.85) = -0.0289$. The Normal distribution is a first approximation for log-returns, and it is the basis of the Black-Scholes model, which prices options [@blackscholes1973pricing]. The data show heavier tails than the Normal, as we see below.  
 
 ```{r} 
+#| label: fig-google-returns
 #| echo: true
 #| fig-cap: "Histogram of the daily log-returns of Google stock."
 p <- read.csv("data/GOOG2019.csv")$Adj.Close

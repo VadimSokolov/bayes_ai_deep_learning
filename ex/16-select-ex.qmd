@@ -404,7 +404,7 @@ Both select degree 5, with a CV error of 27.55 for $k=5$ and 27.56 for $k=10$.
 ::: {#exr-}
 ## Wine Clustering
 
-Use `wine.csv` containing 6,497 wines with 11 chemical properties, color (red/white), and quality ratings.
+Use `wine.csv` from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip), containing 6,497 wines with 11 chemical properties, color (red/white), and quality ratings.
 
 a) Scale the 11 chemical features and perform k-means clustering with K=2. What do the clusters correspond to?
 b) Use AIC/BIC to choose K. Try K=2 to 50 and plot the information criteria.
@@ -491,7 +491,7 @@ Key finding: Raw feature regression outperforms cluster-based regression because
 ::: {#exr-explainability-methods}
 ## Explaining a Black-Box Classifier: Importance, PDP, and Shapley
 
-Use the German credit data (`credit.csv`) to fit a random forest classifier predicting `Default` from `duration`, `amount`, `installment`, `age`, and `history` (recode `history` into `good`, `poor`, `terrible`, as in earlier chapters). Dedicated explanation packages such as `fastshap`, `iml`, or `DALEX` may not be installed in every environment; check with `requireNamespace()` and, if they are unavailable, implement the following by hand.
+Use the German credit data (`credit.csv` in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip)) to fit a random forest classifier predicting `Default` from `duration`, `amount`, `installment`, `age`, and `history` (recode `history` into `good`, `poor`, `terrible`, as in earlier chapters). Dedicated explanation packages such as `fastshap`, `iml`, or `DALEX` may not be installed in every environment; check with `requireNamespace()` and, if they are unavailable, implement the following by hand.
 
 a) Split the data 70/30 into training and test sets and fit a random forest. Compute the baseline test accuracy. Compute permutation variable importance for each of the five features: shuffle the feature's values in the test set, re-predict, and record the drop in accuracy relative to the baseline. Average over several shuffles per feature and rank the features.
 b) For the feature with the largest permutation importance, construct a partial dependence plot: sweep that feature over a grid of values, overwrite it in the training data at each grid point, and average the model's predicted probability of default over all other (unchanged) rows.

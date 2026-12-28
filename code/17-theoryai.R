@@ -45,17 +45,17 @@ b <- matrix(c(baseball$BattingAverage, baseball$SeasonAverage, baseball$JS), 3, 
 hi <- match(c("Clemente", "Munson", "Alvis"), baseball$LastName)
 
 par(mar = c(0.5, 2.5, 0.3, 0.5))
-matplot(a, b, type = "n", xlab = "", ylab = "Batting average", xaxt = "n", xlim = c(0.5, 3.4), ylim = c(0.13, 0.42))
+matplot(a, b, type = "n", xlab = "", ylab = "Batting average", xaxt = "n", xlim = c(0.5, 3.4), ylim = c(0.127, 0.41))
 matlines(a, b, lty = 1, lwd = 1, col = "gray60")
 matlines(a[, hi], b[, hi], lty = 1:3, lwd = 2, col = 1)
-# Names from the top down, at least 0.0095 apart
+# Names from the top down, at least 0.01 apart
 o <- order(-baseball$BattingAverage)
 ly <- baseball$BattingAverage
-for (i in 2:length(o)) ly[o[i]] <- min(ly[o[i]], ly[o[i - 1]] - 0.0095)
+for (i in 2:length(o)) ly[o[i]] <- min(ly[o[i]], ly[o[i - 1]] - 0.01)
 text(0.83, ly, baseball$LastName, cex = 0.7, adj = 1)
 segments(0.85, ly, 0.98, baseball$BattingAverage, lwd = 0.5, col = "gray60")
 text(3.05, b[3, hi] + c(0, 0.004, -0.004), baseball$LastName[hi], cex = 0.7, adj = 0)
-text(1:3, 0.14, c("First 45\nat bats", "Season\naverage", "J-S\nestimator"), cex = 0.75)
+text(1:3, 0.133, c("First 45\nat bats", "Season\naverage", "J-S\nestimator"), cex = 0.75)
 
 # [fig-clemente]
 # Data source: https://www.baseball-almanac.com/players/hittinglogs.php?p=clemero01&y=1970
@@ -111,6 +111,7 @@ sparse_indices <- which(beta_true != 0)
 # Generate response
 y <- X %*% beta_true + sigma * rnorm(n)
 
+# [fig-lasso-paths]
 # Fit LASSO path using glmnet
 library(glmnet)
 lasso_fit <- glmnet(X, y, alpha = 1)

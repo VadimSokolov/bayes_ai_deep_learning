@@ -85,7 +85,7 @@ These files are not made from the chapters. The scripts of the first table belon
 
 ## Drawn figures
 
-The pictures of `fig/diagrams/` are drawn by the scripts of `misc/diagrams/`, one script per picture or group of pictures, with the name of the chapter in front (except `02-bayes-anand-prior.png`, a cropped screenshot, and `06-hyp-bandit-simulations.png`, which a chunk of chapter 6 draws). Run a script from the book folder, for example `python misc/diagrams/14-tree-chess.py`. A few scripts read their numbers back from an earlier picture in `fig/`. The Mermaid diagrams have their sources in `fig/mermaid/`.
+The pictures of `fig/diagrams/` are drawn by the scripts of `misc/diagrams/`, one script per picture or group of pictures, with the name of the chapter in front (except `02-bayes-anand-prior.png`, a cropped screenshot, and `06-hyp-bandit-simulations.png`, which a chunk of chapter 6 draws). Run a script from the book folder, for example `python misc/diagrams/14-tree-kernel.py`. A few scripts read their numbers back from an earlier picture in `fig/`. The box and arrow diagrams have their TikZ sources in `fig/tikz/`; `python misc/tikz/render.py ID` draws one.
 
 ## License
 

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[b/.style={box, one, minimum width=66pt}]
+  \node[plain, one] (q) at (0,0) {$36+59$};
+  \foreach \n/\y/\t/\a/\b/\c in {u/21/{size, approximately}/{36: 22 to 38}/{59: 50 to 59}/{sum: 88 to 97}, l/-21/{last digit, exactly}/{36 ends in 6}/{59 ends in 9}/{sum ends in 5}} {
+    \node[b] (\n1) at (82,\y) {\a};
+    \node[b] (\n2) at (164,\y) {\b};
+    \node[b] (\n3) at (254,\y) {\c};
+    \node[lab] at (123,\y) {$+$};
+    \draw[flow] (\n2) -- (\n3);
+    \node[lab, one] at (123,\y+15) {\t};
+  }
+  \node[key, one] (r) at (316,0) {95};
+  \foreach \n in {u,l} { \draw[flow] (q) |- (\n1); \draw[flow] (\n3) -| (r); }
+\end{tikzpicture}

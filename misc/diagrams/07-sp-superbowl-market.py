@@ -12,7 +12,7 @@ NINERS = {23: ('7-3', 5, -19), 81: ('21-6', 2, -11), 166: ('28-13', 0, -11), 178
           210: ('31-29', 4, -11), 248: ('34-31', -3, 5)}
 QUARTERS = {31: 'End of Q1', 84: 'End of Q2', 117: 'Start of Q3', 197: 'End of Q3', 248: 'End of Q4'}
 
-fig, (a, c) = plt.subplots(2, 1, figsize=(5.5, 3.4), sharex=True, height_ratios=[3, 1], layout='constrained')
+fig, (a, c) = plt.subplots(2, 1, figsize=(5.5, 2.7), sharex=True, height_ratios=[3, 1], layout='constrained')
 for ax in (a, c):
     for x0, x1 in ((84, 117), (127, 156)):
         ax.axvspan(x0, x1, color='0.93', lw=0)

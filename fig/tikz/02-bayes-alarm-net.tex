@@ -1,0 +1,7 @@
+\begin{tikzpicture}[v/.style={ellipse, draw=black!80, one, minimum width=78pt, inner xsep=0pt, inner ysep=3pt}]
+  \node[v] (b) at (0,0) {Burglary $b$};
+  \node[v] (e) at (104,0) {Earthquake $e$};
+  \node[v] (a) at (0,-34) {Alarm $a$};
+  \node[v] (r) at (104,-34) {Radio $r$};
+  \foreach \p/\q in {b/a, e/a, e/r} \draw[flow] (\p) -- (\q);
+\end{tikzpicture}

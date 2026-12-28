@@ -1,0 +1,13 @@
+\begin{tikzpicture}[b/.style={box, one}, node distance=13pt]
+  \node[b, minimum width=57pt] (a) at (0,0) {$\sqrt{0.64}$};
+  \node[b, minimum width=57pt, right=of a] (b) {$\sqrt{64}=8$};
+  \node[b, minimum width=104pt, right=of b] (c) {$0.8$};
+  \node[b, right=of c] (d) {$5\times 0.8=4$};
+  \node[b, minimum width=57pt] (e) at (0,-25) {hint: $4$};
+  \node[b, minimum width=57pt, right=of e] (f) {$4/5=0.8$};
+  \node[b, minimum width=104pt, right=of f] (g) {“$\cos(23423)\approx 0.8$”};
+  \node[b, right=of g] (h) {$5\times 0.8=4$};
+  \foreach \u/\w in {a/b, b/c, c/d, e/f, f/g, g/h} \draw[flow] (\u) -- (\w);
+  \node[io, one, left=6pt of a] {Faithful};
+  \node[io, one, left=6pt of e] {Unfaithful};
+\end{tikzpicture}

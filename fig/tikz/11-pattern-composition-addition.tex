@@ -1,0 +1,14 @@
+\begin{tikzpicture}[f/.style={var, fill=shade, minimum size=20pt}]
+  \node[io, one] (x) at (0,0) {$x$};
+  \foreach \i in {1,2,3} \node[f] (f\i) at (44*\i,0) {$f_\i$};
+  \node[io, one] (y) at (176,0) {$y$};
+  \foreach \p/\q in {x/f1, f1/f2, f2/f3, f3/y} \draw[flow] (\p) -- (\q);
+  \begin{scope}[yshift=-52pt]
+    \node[io, one] (x) at (0,0) {$x$};
+    \foreach \i/\v in {1/23, 2/0, 3/-23} \node[f] (g\i) at (66,\v) {$f_\i$};
+    \node[f] (s) at (132,0) {$+$};
+    \node[io, one] (y) at (176,0) {$y$};
+    \foreach \i in {1,2,3} { \draw[flow] (x) -- (g\i); \draw[flow] (g\i) -- (s); }
+    \draw[flow] (s) -- (y);
+  \end{scope}
+\end{tikzpicture}

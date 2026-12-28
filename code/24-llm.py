@@ -23,7 +23,7 @@ letter_counts = Counter(c.lower() for c in cat_text if c.isalpha())
 # Sort by frequency
 sorted_letter_counts = sorted(letter_counts.items(), key=lambda x: x[1], reverse=True)
 
-# [plot-letter-frequencies]
+# [fig-letters]
 import matplotlib.pyplot as plt
 plt.style.use("code/book.mplstyle")
 sorted_letter_counts = sorted_letter_counts[:26];  # Limit to top 26 letters
@@ -43,7 +43,7 @@ random.seed(42)  # Fix the seed for reproducibility
 gentext = random.choices(letters, weights=counts, k=20)
 print("Generated letters:", ''.join(gentext))
 
-# [bigram-heatmap]
+# [fig-bigrams]
 from collections import defaultdict
 bigram_counts = defaultdict(int)
 for i in range(len(cat_text) - 1):
@@ -119,7 +119,7 @@ words = [s[0] for s in suggestions]
 probabilities = [s[1] for s in suggestions]
 # Plotting the next word suggestions with their log probabilities
 plt.style.use("code/book.mplstyle")
-plt.figure(figsize=(5.5, 2.6))
+plt.figure(figsize=(5.5, 2.1))
 plt.plot(indices, np.log10(probabilities), marker='o', color='0.35', markerfacecolor='black', markeredgecolor='black', linestyle='-', linewidth=1)
 plt.xticks(indices, words, rotation=45, ha='right');
 plt.ylim(-1.8, -0.4)
@@ -182,7 +182,7 @@ models = [
     ("Llama 3.1", 2024.6, 405, False, (-26, -14)),
     ("DeepSeek-V3", 2024.98, 671, True, (-36, 6)),
 ]
-fig, ax = plt.subplots(figsize=(5.5, 3))
+fig, ax = plt.subplots(figsize=(5.5, 2.3))
 for name, year, size, moe, offset in models:
     ax.plot(year, size, "o", color="black", markerfacecolor="white" if moe else "black")
     ax.annotate(name, (year, size), textcoords="offset points", xytext=offset, fontsize=7)

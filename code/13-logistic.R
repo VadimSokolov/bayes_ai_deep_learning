@@ -19,11 +19,13 @@ xnew <- -1
 (pnorm(yt))
 (pred <- predict(probitModel, list(x = c(xnew)), type = "response"))
 
+# [fig-probit-density]
 u <- seq(-4, 4, length.out = 100)
 nd <- dnorm(u)
 plot(u, nd, type = "l", lwd = 2, xlab = "Linear predictor", ylab = "Density")
 polygon(c(-4, u[u < yt], yt, yt), c(0, nd[u < yt], dnorm(yt), 0), col = 3)
 
+# [fig-logit-probit]
 logitModel <- glm(y ~ x, family = binomial(link = "logit"))
 pred_logit <- predict(logitModel, list(x = x), type = "response")
 pred_probit <- predict(probitModel, list(x = x), type = "response")
@@ -54,6 +56,7 @@ nbareg %>%
   mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
   kable(digits = 3)
 
+# [fig-favorite-spread]
 s <- seq(0, 30, length = 100)
 fit <- exp(s * nbareg$coef[1]) / (1 + exp(s * nbareg$coef[1]))
 plot(s, fit, typ = "l", col = 4, lwd = 2, ylim = c(0.5, 1), xlab = "Point spread", ylab = "Probability favorite wins")
@@ -148,7 +151,7 @@ glm.fit %>%
   mutate(p.value = format.pval(p.value, digits = 2, eps = 0.001)) %>%
   kable(digits = 3)
 
-# [betting-prob-plot]
+# [fig-betting-prob]
 x <- seq(0.15, 0.45, length.out = 100)
 y <- predict(glm.fit, newdata = data.frame(public_prob = x), type = "response")
 plot(x, y,
@@ -161,7 +164,7 @@ legend("topleft",
   col = c("black", "gray50"), lty = c(1, 2), lwd = c(2, 1)
 )
 
-# [betting-confusion]
+# [tbl-race-rates]
 pred <- predict(glm.fit, type = "response")
 confusion_matrix <- table(
   factor(race_df$win, levels = c(0, 1), labels = c("Actual: lost", "Actual: won")),
@@ -169,7 +172,7 @@ confusion_matrix <- table(
 )
 # Convert to rates
 cm_rates <- prop.table(confusion_matrix, margin = 1)
-cm_rates %>% kable(digits = 3, caption = "Share of each row, threshold 0.3.")
+cm_rates %>% kable(digits = 3)
 
 # [betting-roc-fn]
 roc <- function(p, y, ...) {
@@ -192,7 +195,7 @@ roc <- function(p, y, ...) {
   return(list(specificity = specificity, sensitivity = sensitivity, alpha = alpha))
 }
 
-# [betting-roc-plot]
+# [fig-betting-roc]
 res <- roc(p = pred, y = race_df$win)
 plot(1 - res$specificity, res$sensitivity,
   type = "l", bty = "n",
@@ -235,7 +238,7 @@ boxplot(field_size ~ factor(venue, levels = c("HV", "ST"), labels = c("Happy Val
 glm.venue <- glm(win ~ public_prob + venue_ST, data = race_df, family = binomial)
 fs_mean <- tapply(race_df$field_size, race_df$venue, mean)
 
-# [betting-adjusted]
+# [fig-betting-ten]
 # Predictions for 10-horse races at each venue
 x_hv <- data.frame(
   public_prob = seq(0.2, 0.4, length.out = 50),
@@ -259,7 +262,7 @@ legend("topleft",
   col = c(1, 2), lwd = 2, lty = c(1, 2)
 )
 
-# [betting-payoff]
+# [fig-betting-payoff]
 # Recalculate predictions using our betting model from the earlier example
 pred_bet <- predict(glm.fit2, type = "response")
 res_bet <- roc(p = pred_bet, y = race_df$win)
@@ -362,7 +365,7 @@ bayesian_logit_pg <- function(y, X, n_iter = 5000, burn_in = 1000) {
   beta_samples[(burn_in + 1):n_iter, , drop = FALSE]
 }
 
-# [bayesian-logit-implementation]
+# [fig-bayes-logit]
 library("BayesLogit")
 
 # Bayesian Logistic Regression with Polya-Gamma Data Augmentation

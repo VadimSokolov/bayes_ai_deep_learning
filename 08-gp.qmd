@@ -204,6 +204,7 @@ print(par)
 
 The `optim` function returns the hyperparameters that maximize the log-likelihood function. We can now use those hyperparameters to make predictions about the output values at new inputs $x_*$.
 ```{r}
+#| label: fig-gp-hyperparameters
 #| fig-cap: 'Posterior distribution over $y_*$ with the hyperparameters estimated by maximum likelihood. Lines as in @fig-gp-sin; the draws, the band and $\sin(x)$ lie almost on the posterior mean.'
 set.seed(4) # Bobby Orr
 l = par[2]; sigma = par[1]
@@ -356,6 +357,7 @@ p = predGP(gp, XX)
 ```
 
 ```{r}
+#| label: fig-motorcycle-fit
 #| fig-height: 2
 #| fig-cap: 'Motorcycle accident data. Solid line: posterior mean. Shaded band: 90% interval for a new reading, including the noise.'
 #| cache: false
@@ -371,6 +373,7 @@ ggplot() +
 
 The predictive interval is nearly constant, with a standard deviation between 23 and 25 g over the whole grid, because the estimated noise dominates the uncertainty about the mean function. The acceleration values were not measured evenly: the histogram of time values shows more data points in the first half of the time range, most of all between 15 and 20 ms.
 ```{r}
+#| label: fig-motorcycle-times
 #| fig-cap: Histogram of the times of the 133 readings.
 hist(X, main = "", xlab = "Time (ms)", col = 3)
 ```

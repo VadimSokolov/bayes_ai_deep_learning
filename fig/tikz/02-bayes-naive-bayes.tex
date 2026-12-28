@@ -1,0 +1,7 @@
+\begin{tikzpicture}[v/.style={ellipse, draw=black!80, one, minimum width=52pt, inner xsep=0pt, inner ysep=3pt}]
+  \node[v] (s) at (0,0) {Species};
+  \foreach \t/\x in {Small/-66, Red/0, Crested/66} {
+    \node[v] (\t) at (\x,-34) {\t};
+    \draw[flow] (s) -- (\t);
+  }
+\end{tikzpicture}

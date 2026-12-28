@@ -7,7 +7,7 @@ Thus far we have discussed making decisions under uncertainty (@sec-Decisions an
 
 What if we can choose which data to collect *while* the experiment is running? This leads to sequential (or adaptive) experimental design, in which each new observation is selected on the basis of the data gathered so far, creating a feedback loop between data generation and decision-making.
 
-![Sequential experimental design](fig/mermaid/09-rl-sequential-design.png){#fig-rl-loop width=85% fig-alt="A loop in which a decision on the next sample collects data from the system under study, and observing the system feeds the next decision."}
+![Sequential experimental design](fig/tikz/09-rl-sequential-design.svg){#fig-rl-loop fig-alt="A loop in which a decision on the next sample collects data from the system under study, and observing the system feeds the next decision."}
 
 This framework supports a wide range of applications and is implemented through several key algorithms. In this chapter, we will consider the most widely used among them: (i) Multi-Armed Bandits, (ii) Q-Learning, (iii) Policy Gradients, and (iv) Bayesian Optimization. One of the first practical demonstrations of reinforcement learning (then called *trial-and-error learning*) was Claude Shannon's 1950s mechanical mouse *Theseus*, which learned to find its way through a maze [@shannon1952maze].
 
@@ -72,7 +72,8 @@ bandit <- function(x, n, alpha = 1, beta = 1, ndraws = 5000) {
 }
 ```
 Say we have three arms with 20, 30, and 40 sessions that have generated 12, 20, and 30 conversions. We assume a uniform prior for each arm $\theta_i \sim \text{Beta}(1,1)$ and generate 6 samples from the posterior of $\theta \mid y^t$.
-```{r bandit-example, echo=1:4}
+```{r, echo=1:4}
+#| label: tbl-bandit-draws
 #| tbl-cap: "Six posterior draws of the conversion rates of the three arms."
 x <- c(12, 20, 30)
 n <- c(20, 30, 40)
@@ -83,20 +84,23 @@ knitr::kable(prob, digits = 2, col.name = c("$\\theta_1$", "$\\theta_2$", "$\\th
 ```
 Now, we calculate the posterior probabilities $w_{at} = P(a \text{ is optimal } \mid y^t)$ for each of the three arms.
 ```{r, echo=1}
+#| label: tbl-bandit-six
 #| tbl-cap: "Posterior probability that each arm is the best, from six draws."
 wat <- table(factor(max.col(prob), levels = 1:3)) / 6
 knitr::kable(t(wat), digits = 2)
 ```
 Thus far, the third arm is the most likely to be optimal, with probability 67%. Now, we calculate the regret for each of the six draws from the posterior of $\theta \mid y^t$.
 ```{r, echo=1}
+#| label: tbl-bandit-regret
 #| tbl-cap: "Regret of each of the six draws."
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
 knitr::kable(t(regret), digits = 2)
 ```
 We compute the value row by row by subtracting the element in column 3 from the largest element of that row (arm 3 is the champion, because it has the highest chance of being optimal), and dividing by that same column 3 entry. All rows but 1 and 3 are zero. In the first row, the value is $(0.63-0.58)/0.58 = 0.09$, because column 2 is 0.05 larger than column 3. If we keep going down each row, we get a distribution of values that we could plot in a histogram. We can generate one for a larger number of draws (10000), redrawn from the same posteriors rather than continuing the six above.
 ```{r, echo=c(2,3)}
+#| label: fig-regret
 #| fig-cap: "The histogram of the value remaining in an experiment (regret). The dashed vertical line is the 95th percentile, or the potential value remaining."
-#| fig-height: 3
+#| fig-height: 2
 set.seed(17)
 prob <- bandit(x, n, ndraws = 10000)
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
@@ -104,6 +108,7 @@ hist(regret, breaks = 10, xlab = "Regret", main = "")
 abline(v = quantile(regret, 0.95), lwd = 2, lty = 2)
 ```
 ```{r, echo=1}
+#| label: tbl-bandit-best
 #| tbl-cap: "Posterior probability that each arm is the best, from 10000 draws."
 wat <- table(factor(max.col(prob), levels = 1:3)) / 10000
 knitr::kable(t(wat), digits = 2)
@@ -324,7 +329,7 @@ We can consider a simpler example, a Markov reward process. This is a special ca
 ## Student Example
 The graph below represents possible states (nodes) and transitions (links). Each node has a reward assigned to it, which corresponds to the reward function $R(s)$. The transition probabilities are shown on the links. The graph represents a Markov Chain where transitions are probabilistic and not controlled by an agent. The chain is adapted from the student example in David Silver's UCL lectures on reinforcement learning [@silver2015lectures].
 
-![Markov reward process of the student example: rewards in the nodes, transition probabilities on the arrows.](fig/diagrams/09-rl-student-chain.png){#fig-rl-student width=100% fig-alt="A Markov chain over the states Facebook, Class 1, Class 2, Class 3, Pub, Pass, Fail and Sleep, with a reward for each state and a transition probability on each arrow."}
+![Markov reward process of the student example: rewards in the nodes, transition probabilities on the arrows.](fig/tikz/09-rl-student-chain.svg){#fig-rl-student fig-alt="A Markov chain over the states Facebook, Class 1, Class 2, Class 3, Pub, Pass, Fail and Sleep, with a reward for each state and a transition probability on each arrow."}
 
 There are no actions here, only transitions, so this is a Markov reward process rather than a full MDP. If we pick an initial state and sample a trajectory (a path on the graph above) by following the transition probabilities out of each state, we get a random walk on the graph. Sleep absorbs the walk: once there, it stays there and collects reward 0 forever. The reward for each state is shown in the graph. Counting from the state we currently occupy, the discounted value of the trajectory is
 $$
@@ -334,7 +339,8 @@ where $\gamma$ is the discount factor. The discount factor is a number between 0
 
 We can calculate sample returns $G_t$ for this Markov Chain. We first read in the reward vector:
 ```{r}
-#| tbl-cap: Rewards
+#| label: tbl-student-rewards
+#| tbl-cap: "Rewards of the Student example."
 # Reward function
 R <- read.csv("data/student-reward.tab", header = T, sep = "\t", row.names = 1)
 t(R) %>% knitr::kable()
@@ -342,6 +348,7 @@ getR <- function(s) R[s, ]
 ```
 and then the transition probability matrix:
 ```{r}
+#| label: tbl-student-transitions
 #| tbl-cap: "Transition probability matrix of the Student example."
 # Read transition probability matrix
 p <- read.csv("data/student-mdp.tab",
@@ -357,6 +364,7 @@ knitr::kable(disp, align = "r")
 
 Now we check that all of the rows sum to 1:
 ```{r}
+#| label: tbl-student-row-sums
 #| tbl-cap: "Transition probability matrix row sums."
 p <- as.matrix(p)
 rowSums(p) %>%
@@ -381,12 +389,14 @@ tr <- function(s, m) {
 
 Now, we generate 6 trajectories of length 5 starting from state "Pub":
 ```{r}
+#| label: tbl-student-trajectories
 #| tbl-cap: "Six sample trajectories of length 5 from Pub."
 traj <- t(replicate(6, tr("Pub", 5)))
 knitr::kable(traj, col.names = paste("Step", 0:5))
 ```
 Now we can calculate the discounted value $G_t$ of each of the trajectories:
 ```{r}
+#| label: tbl-student-returns
 #| tbl-cap: "Discounted value $G_t$ of each trajectory, in the order of the rows of the table of trajectories."
 trajR <- apply(traj, 1:2, getR)
 disc <- 0.5^(0:5)
@@ -398,6 +408,7 @@ trajR %*% disc %>%
 
 We can calculate the discounted value for 1000 trajectories, where `getR(s)` returns the reward of state `s` from the reward table above.
 ```{r echo=T}
+#| label: fig-pub-value
 #| fig-cap: "Discounted value of 1000 trajectories from Pub."
 # Value function of a trajectory
 value <- function(s, m, gamma = 0.5) {
@@ -417,6 +428,7 @@ $$
 V = (I - \gamma P)^{-1} R,
 $$
 ```{r}
+#| label: tbl-student-values
 #| echo: true
 #| tbl-cap: "Exact state values."
 gamma <- 0.5
@@ -1097,7 +1109,7 @@ acq <- function(p, fstar) {
 
 We will use the taxi fleet simulator from [Emukit project](https://github.com/amzn/emukit-playground) [@paleyes2023emukit]. For a given demand (the frequency of trip requests) and the number of taxis in the fleet, it simulates the taxi fleet operations and calculates the profit. The simulator is a black-box function, meaning it does not have an analytical form and can only be evaluated at specific points. The goal is to find the optimal number of taxis in the fleet that maximizes the profit. We will use Bayesian optimization to solve this problem.
 
-![Taxi Simulator Visualization.](fig/emukit-taxi.png){width=50% fig-alt="Screenshot of the Emukit playground taxi simulator, a drawing of a city."}
+![Taxi Simulator Visualization.](fig/emukit-taxi.png){#fig-taxi-simulator width=50% fig-alt="Screenshot of the Emukit playground taxi simulator, a drawing of a city."}
 
 We start with an initial set of three designs $x = (10,90,30)$, where $x$ is the number of taxis in the fleet, and observe the corresponding profits $(3.1, 3.6, 6.6)$. When $x=10$, the demand for taxis exceeds the supply and passengers need to wait for their rides, leading to missed profit opportunities. At another extreme, when we have 90 taxis, the profit is slightly better. However, there are many empty taxis, which is not profitable. The optimal number of taxis must be somewhere in the middle. Finally, we try 30 taxis and observe that the profit is higher than both of our previous attempts. However, should we increase or decrease the number of taxis from here? We can use Bayesian optimization to answer this question. First, we use a convenience function, `plotgp`, that plots the GP emulator: the observations, the posterior median and a 90% band.
 

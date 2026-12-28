@@ -1,0 +1,16 @@
+\begin{tikzpicture}[q/.style={box}, l/.style={plain, one, minimum width=40pt}, node distance=17pt and 26pt]
+  \node[q] (a) {Moves in a straight line?\\King, Queen, Rook, Bishop, Knight, Pawn};
+  \node[q, below=of a] (b) {Moves diagonally?\\King, Queen, Rook, Bishop, Pawn};
+  \node[q, below=of b] (c) {Moves horizontally?\\Bishop, King, Queen};
+  \node[q, below=of c] (d) {Many squares?\\King, Queen};
+  \node[l, right=of a] (kn) {Knight};
+  \node[q, right=of b] (e) {Many squares?\\Rook, Pawn};
+  \node[l, right=of e] (p) {Pawn};
+  \node[l] (r) at (e |- c) {Rook};
+  \node[l, right=of c] (bi) {Bishop};
+  \node[l, right=of d] (k) {King};
+  \node[l, left=of d] (qu) {Queen};
+  \foreach \u/\w in {a/b, b/c, c/d, e/r} \draw[flow] (\u) -- node[lab, right=2pt, pos=0.42] {yes} (\w);
+  \draw[flow] (d) -- node[lab, above] {yes} (qu);
+  \foreach \u/\w in {a/kn, b/e, e/p, c/bi, d/k} \draw[flow] (\u) -- node[lab, above] {no} (\w);
+\end{tikzpicture}

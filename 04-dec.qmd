@@ -226,7 +226,7 @@ Higher values of $\gamma$ imply greater concavity, meaning the agent is more ris
 @fig-risk-aversion compares log utility ($\gamma=1$) with power utility for $\gamma = 2$. As $\gamma$ increases, the utility function becomes more curved ("bends" more). This means that losses (moving left from $W=1$) hurt much more in utility terms than equivalent gains (moving right) help.
 
 ```{r}
-#| fig-height: 3
+#| fig-height: 2
 #| fig-cap: "Log utility ($\\gamma = 1$) and power utility ($\\gamma = 2$). Dashed lines mark the two outcomes 0.5 and 1.5 of the gamble and its mean 1."
 #| label: fig-risk-aversion
 w <- seq(0.2, 2, length.out = 500)
@@ -249,7 +249,7 @@ ggplot(df, aes(x = w)) +
     color = "Utility Type",
     linetype = "Utility Type"
   ) +
-  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm"))
+  theme(legend.position = "inside", legend.position.inside = c(0.85, 0.25), legend.key.width = unit(1, "cm"))
 ```
 
 To see this concretely, consider a simple gamble with two equally likely outcomes: wealth $w_1 = 0.5$ and $w_2 = 1.5$. The expected wealth is $\E{W} = 0.5(0.5) + 0.5(1.5) = 1.0$.
@@ -259,6 +259,8 @@ For a risk-neutral agent ($\gamma=0$), the utility is linear, so the value of th
 The next table shows how the Certainty Equivalent decreases, and the Risk Premium increases as the risk aversion parameter $\gamma$ grows.
 
 ```{r}
+#| label: tbl-certainty-equivalents
+#| tbl-cap: "Impact of risk aversion on the valuation of a gamble with outcomes 0.5 and 1.5."
 #| echo: false
 w1 <- 0.5
 w2 <- 1.5
@@ -292,8 +294,7 @@ results$RiskPremium <- E_W - results$CE
 knitr::kable(results,
   digits = 3,
   format.args = list(nsmall = 3),
-  col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium"),
-  caption = "Impact of risk aversion on the valuation of a gamble with outcomes {0.5, 1.5}."
+  col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium")
 )
 ```
 :::
@@ -814,7 +815,7 @@ Formally, we have two binary variables, $D=1$ that indicates you have a disease 
 
 Sometimes it is more intuitive to describe probabilities using a tree rather than tables.
 
-![Probability tree for the test: the probability of disease on the first branches, and of the test result given disease status on the second.](fig/mermaid/04-dec-medical-tree.png){#fig-medical-tree width=45% fig-align="center" fig-alt="A probability tree from disease status D to test result T, with branch probabilities 0.02 and 0.98 for D, then 0.95 and 0.05 (if D=1) or 0.01 and 0.99 (if D=0) for T."}
+![Probability tree for the test: the probability of disease on the first branches, and of the test result given disease status on the second.](fig/tikz/04-dec-medical-tree.svg){#fig-medical-tree fig-align="center" fig-alt="A probability tree from disease status D to test result T, with branch probabilities 0.02 and 0.98 for D, then 0.95 and 0.05 (if D=1) or 0.01 and 0.99 (if D=0) for T."}
 
 The result is counter-intuitive. Rather than relying on Bayesian math to help us with this, let us consider another illustration. Imagine that the above story takes place in a small town, 
 with $1{,}000$ people. From the prior $P(D)=0.02$, we know that 2 percent, or 20 people, are sick, and $980$ are healthy. If we administer the test to everyone, the most probable result is that 19 of the 20 sick people test positive. Since the test has a 1 percent error rate, however, it is also probable that 9.8 of the healthy people test positive, we round it to 10.
@@ -824,11 +825,11 @@ Now if the doctor sends everyone who tests positive to the national hospital, th
 Let's extend the example and add the utility  of the test and the utility of the treatment. Then the decision problem is to treat $a_T$ or not to treat $a_N$. The Q-function is the function of the state $S \in \{D_0,D_1\}$ and the action $A \in \{a_T,a_N\}$.
 
 | S/A   | $a_T$ | $a_N$ |
-|-------|-------|-------|
+|:------|:------|:------|
 | $D_0$ | 90    | 100   |
 | $D_1$ | 90    | 0     |
 
-: Utility by state and action. 
+: Utility by state and action. {#tbl-utility-state-action}
 
 Then expected utility of the treatment is 90, and of no treatment is 98. A huge difference. Given our prior knowledge, we should not treat everyone.
 ```{r}
@@ -921,7 +922,7 @@ characteristics.
 
 
 
-![Mudslide decision tree. On each branch: the probability (where an outcome is left to chance), the cost of the branch and the expected total cost.](fig/diagrams/04-dec-mudslide.png){#fig-mudslide width=100% fig-alt="A decision tree for building a wall against a mudslide: build or not, slide or not, and whether the wall holds, with the probability, the cost and the expected cost on each branch."}
+![Mudslide decision tree (square: decision, circles: chance). On each branch: the probability (where an outcome is left to chance), the cost of the branch and the expected total cost.](fig/tikz/04-dec-mudslide.svg){#fig-mudslide fig-alt="A decision tree for building a wall against a mudslide: build or not, slide or not, and whether the wall holds, with the probability, the cost and the expected cost on each branch."}
 
 The first dollar value is the cost of the edge, e.g., the cost of building the wall is \$10,000. The second dollar value is the expected cost of going down that branch. For example, if you build the wall and there is a mudslide, the expected cost is \$15,000. If you build the wall and there is no mudslide, the expected cost is \$10,000. The expected cost of building the wall is \$10,050. The expected cost of not building the wall is \$1,000. The expected cost of building the wall is greater than the expected cost of not building the wall, so you should not build the wall. The dollar value at the leaf nodes is the expected cost of going down that branch. For example, if you build the wall and there is a mudslide and the wall does not hold, the expected cost is \$110,000.
 
@@ -1108,6 +1109,7 @@ If both players use tit-for-tat starting with Red, they remain synchronized fore
 The more challenging case arises when $B$ employs an alternating strategy. Suppose $B$ plays Red, Blue, Red, Blue, and so on. Then the sequence unfolds as follows: in round 1, $(A,B) = (R,R)$ so $A$ wins \$3; in round 2, $A$ copies $B$'s Red while $B$ switches to Blue, giving $(R,B)$ and $B$ wins \$2; in round 3, $A$ copies Blue while $B$ plays Red, giving $(B,R)$ and $B$ wins \$2; this pattern of $B$ winning \$2 continues indefinitely. After the first round, tit-for-tat becomes permanently out of phase with the alternating opponent, and $A$ never collects again: the cumulative payoff freezes at the \$3 won in round 1.
 
 ```{r}
+#| label: fig-tit-for-tat
 #| fig-cap: "Cumulative payoff for player A using tit-for-tat against different opponent strategies over 50 rounds. The curves for Always Red and Tit-for-Tat coincide on the top line."
 set.seed(17)
 n_rounds <- 50
@@ -1210,6 +1212,8 @@ ggplot(results_long, aes(
 The simulation reveals that tit-for-tat performs excellently against cooperative or consistent opponents, collecting the full \$3 every round against Always Red and against another tit-for-tat player. Those two cases are in fact the same series: both settle into mutual Red from the opening round, so the curves coincide exactly; the figure draws Always Red as a wide light line and Tit-for-Tat as a dashed dark line on top of it. Against random play tit-for-tat averages about \$1 per round, which is precisely the one-shot value $E(A)=1$ computed earlier. The reason is that copying a random opponent reproduces its previous draw, which matches the current one half the time, and a match is equally likely to be red-red or blue-blue, giving $\frac{1}{2}(\frac{1}{2}\cdot 3 + \frac{1}{2}\cdot 1)=1$. It does worst against the alternating strategy, which exploits the one-round lag inherent in the copying mechanism and holds $A$ to nothing after the opening round.
 
 ```{r}
+#| label: tbl-average-payoffs
+#| tbl-cap: "Average payoff per round (last 20 rounds)."
 # Average per-round payoff in the last 20 rounds
 # Calculate average payoffs for last 20 rounds
 payoff_summary <- data.frame(
@@ -1225,7 +1229,6 @@ payoff_summary <- data.frame(
 )
 
 kable(payoff_summary,
-  caption = "Average payoff per round (last 20 rounds)",
   digits = 2
 )
 ```

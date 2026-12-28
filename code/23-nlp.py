@@ -27,10 +27,11 @@ X = model.wv[words]
 pca = PCA(n_components=2)
 result = pca.fit_transform(X)
 
+# [fig-word2vec-pca]
 import matplotlib.pyplot as plt
 
 # create a scatter plot of the projection
-fig, ax = plt.subplots(figsize=(5.5, 2.8))
+fig, ax = plt.subplots(figsize=(5.5, 2.2))
 ax.scatter(result[:, 0], result[:, 1], s=15, color='0.3')
 ax.set_xlabel('PC 1')
 ax.set_ylabel('PC 2')

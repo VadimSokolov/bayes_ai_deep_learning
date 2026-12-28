@@ -1,4 +1,4 @@
-"""Boxes and arrows in the look of the Mermaid pictures (grey fills, Helvetica), drawn with matplotlib so that no browser is needed.
+"""Boxes and arrows (grey fills, Helvetica) for the pictures that need matplotlib. Pure box and arrow diagrams are drawn in TikZ, see misc/tikz/render.py.
 
   python3 misc/diagrams/NAME.py      writes fig/diagrams/NAME.png (400 dpi, for a text block 5.5 in wide)
 

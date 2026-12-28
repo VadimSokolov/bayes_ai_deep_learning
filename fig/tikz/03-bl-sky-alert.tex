@@ -1,0 +1,8 @@
+\begin{tikzpicture}[every node/.append style={minimum size=20pt}]
+  \node[var] (M) at (0,15) {$M$};
+  \node[var] (G) at (0,-15) {$G$};
+  \node[var] (C) at (48,15) {$C$};
+  \node[var] (L) at (48,-15) {$L$};
+  \node[var] (R) at (96,15) {$R$};
+  \foreach \p/\q in {M/C, G/C, C/R, L/R} \draw[flow] (\p) -- (\q);
+\end{tikzpicture}

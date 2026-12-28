@@ -54,7 +54,7 @@ def run(d, ax):
 
 # [fig-double-descent-grid]
 # Create 2x2 subplot grid
-fig, axes = plt.subplots(2, 2, figsize=(5.5, 4.6))
+fig, axes = plt.subplots(2, 2, figsize=(5.5, 3.4))
 
 # Plot each degree in its respective subplot
 run(1, axes[0, 0])   # Top left

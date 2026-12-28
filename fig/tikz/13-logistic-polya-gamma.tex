@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+  \node[var] (b) at (0,18) {$\beta$};
+  \node[obs] (x) at (0,-18) {$X$};
+  \node[var] (p) at (64,0) {$\psi$};
+  \node[var] (o) at (128,18) {$\omega$};
+  \node[obs] (y) at (128,-18) {$y$};
+  \foreach \p/\q in {b/p, x/p, p/o, p/y} \draw[flow] (\p) -- (\q);
+  \node[io, one, left=2pt of b] {coefficients};
+  \node[io, one, left=2pt of x] {data};
+  \node[io, below=1pt of p] {linear\\predictor};
+  \node[io, one, right=2pt of o] {Polya-Gamma auxiliary};
+  \node[io, one, right=2pt of y] {observed outcomes};
+\end{tikzpicture}

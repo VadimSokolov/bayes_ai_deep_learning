@@ -53,7 +53,7 @@ The skip-gram model predicts surrounding context words within a fixed window giv
 
 Consider the sentence "The man loves his son" with "loves" as the center word and a context window of size 2. The skip-gram model aims to maximize the probability of generating the context words "the," "man," "his," and "son" given the center word "loves." This relationship can be visualized as follows:
 
-![](fig/mermaid/23-nlp-skipgram.png){width=80% fig-align="center" fig-alt="The center word loves with arrows to the four context words the, man, his and son."}
+![](fig/tikz/23-nlp-skipgram.svg){fig-align="center" fig-alt="The sentence the man loves his son, with arrows from the center word loves to the four context words."}
 
 The mathematical foundation assumes conditional independence among context words given the center word, allowing the joint probability to factorize:
 
@@ -90,7 +90,7 @@ $$P(\text{loves} \mid \text{the}, \text{man}, \text{his}, \text{son})$$
 
 The CBOW architecture can be visualized as multiple context words converging to predict a single center word:
 
-![](fig/mermaid/23-nlp-cbow.png){width=80% fig-align="center" fig-alt="The four context words the, man, his and son with arrows to the center word loves."}
+![](fig/tikz/23-nlp-cbow.svg){fig-align="center" fig-alt="The sentence the man loves his son, with arrows from the four context words to the center word loves."}
 
 The key difference from skip-gram lies in how CBOW handles multiple context words. Rather than treating each context word independently, CBOW averages their embeddings. For a center word $w_c$ with context words $w_{o_1}, \ldots, w_{o_{2m}}$, the conditional probability is:
 
@@ -176,12 +176,13 @@ pca = PCA(n_components=2)
 result = pca.fit_transform(X)
 ```
 ```{python}
+#| label: fig-word2vec-pca
 #| fig-cap: "First two principal components of 14 Word2Vec vectors trained on War and Peace."
 #| fig-width: 5.5
 import matplotlib.pyplot as plt
 
 # create a scatter plot of the projection
-fig, ax = plt.subplots(figsize=(5.5, 2.8))
+fig, ax = plt.subplots(figsize=(5.5, 2.2))
 ax.scatter(result[:, 0], result[:, 1], s=15, color='0.3')
 ax.set_xlabel('PC 1')
 ax.set_ylabel('PC 2')
@@ -245,7 +246,7 @@ $$
 \alpha_i = \frac{\exp(s_i)}{\sum_{j=1}^m \exp(s_j)}.
 $$
 
-![](fig/mermaid/23-nlp-keyvalue.png){width=55% fig-align="center" fig-alt="The query q and each key k produce a weight alpha(q, k) for the matching value v, and the output is the sum of the weighted values."}
+![](fig/tikz/23-nlp-keyvalue.svg){fig-align="center" fig-alt="The query q is compared with each key k, which gives a weight alpha(q, k) for the matching value v, and the output is the sum of the weighted values."}
 
 ::: {#ex-kernel-smoothing}
 *Kernel smoothing as attention.* In Nadaraya-Watson regression [@nadaraya1964estimating; @watson1964smooth], similarity kernels determine how much weight to give each observation. Suppose $y_1,\ldots,y_n$ are observed at spatial locations $x^{(i)}\in\mathbb{R}^2$ (@fig-kernel-smoothing). We want to predict at an unobserved location $q$.
@@ -543,7 +544,7 @@ Causal masking and a one-position shift make the decoder predict the next token 
 
 Here `<BOS>` starts the target and `<EOS>` ends it. Before softmax, the decoder replaces score $s_{ij}$ by $-\infty$ whenever $j>i$. At position 2, the decoder can use `<BOS>`, "Le," and the encoded English source to predict "chat," but cannot inspect the target inputs "chat" or "dort" at later positions. During training, the observed prefix is supplied at every position, so all next-token losses can be computed in parallel. During generation, later inputs depend on earlier generated tokens, so tokens are produced sequentially.
 
-![Encoder-decoder Transformer. Input tokens are embedded and given positional encodings, then passed through $N$ encoder blocks of multi-head self-attention and feed-forward layers. Each decoder block applies masked self-attention, then cross-attention over the encoder output, then a feed-forward layer; a linear projection and softmax produce the next-token distribution.](fig/mermaid/23-nlp-transformer.png){#fig-transformer width=95% fig-alt="Encoder and decoder stacks side by side, with the encoder output feeding the cross-attention layer of the decoder, which ends in a linear layer and softmax that give the output probabilities."}
+![Encoder-decoder Transformer. Input tokens are embedded and given positional encodings, then passed through $N$ encoder blocks of multi-head self-attention and feed-forward layers. Each decoder block applies masked self-attention, then cross-attention over the encoder output, then a feed-forward layer; a linear projection and softmax produce the next-token distribution.](fig/tikz/23-nlp-transformer.svg){#fig-transformer fig-alt="Encoder stack above the decoder stack, with the encoder output feeding the cross-attention layer of the decoder, which ends in a linear layer and softmax that give the output probabilities."}
 
 ### Position-Wise Feed-Forward Network
 
@@ -605,7 +606,7 @@ The original models trained on BookCorpus (800 million words from over 11,000 bo
 
 @fig-bert-comparison contrasts ELMo, GPT, and BERT. ELMo already provided contextual features by combining separate forward and backward LSTMs [@peters2018deep]. GPT uses causal Transformer attention; BERT conditions jointly on both directions through its encoder. Thus attention did not introduce contextual representations, but changed how they could be computed.
 
-![Comparison of ELMo, GPT, and BERT architectures.](fig/diagrams/23-nlp-contextual.png){#fig-bert-comparison width=100% fig-alt="Three architecture sketches side by side: ELMo with separate forward and backward LSTMs, GPT with left-to-right Transformer blocks, and BERT with bidirectional Transformer blocks."}
+![Comparison of ELMo, GPT, and BERT architectures.](fig/tikz/23-nlp-contextual.svg){#fig-bert-comparison fig-alt="Three architecture sketches side by side: ELMo with separate forward and backward LSTMs, GPT with left-to-right Transformer blocks, and BERT with bidirectional Transformer blocks."}
 
 The original BERT configurations were:
 
@@ -620,7 +621,7 @@ Both used a vocabulary of about 30,000 WordPiece tokens and a maximum sequence l
 
 Pretrained contextual encoders remain useful when a task needs a label, an extracted span, or a representation for retrieval. Sequence-level tasks produce one output per sequence or sequence pair; token-level tasks produce outputs at individual positions; sequence-to-sequence tasks generate a new sequence. @fig-nlp-taxonomy maps these distinctions to architectures.
 
-![Common combinations of pretrained representations, architectures and tasks. The map is not complete: recurrent networks with attention, for example, were used for translation before the Transformer. The links from the Transformers to the tasks are solid, those from the other architectures dashed.](fig/diagrams/23-nlp-taxonomy.png){#fig-nlp-taxonomy width=100% fig-alt="Three columns of boxes: pretrained representations on the left feed architectures in the middle, which serve sequence-level, token-level and sequence-to-sequence tasks on the right."}
+![Common combinations of pretrained representations, architectures and tasks, each marked with a dot. The map is not complete: recurrent networks with attention, for example, were used for translation before the Transformer.](fig/tikz/23-nlp-taxonomy.svg){#fig-nlp-taxonomy fig-alt="A grid with five architectures as columns: MLP, CNN, RNN, attention and Transformer. Rows for pretrained representations and for tasks on sequences, on tokens and from sequence to sequence carry a dot for each common combination. The Transformer has a dot for every task."}
 
 ### A Sentiment Decision
 

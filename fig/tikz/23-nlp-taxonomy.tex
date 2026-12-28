@@ -1,0 +1,9 @@
+\begin{tikzpicture}[r/.style={io, one, anchor=west, inner xsep=0pt}, g/.style={io, anchor=west, align=left, inner xsep=0pt}]
+  \foreach \t/\x in {MLP/202, CNN/234.5, RNN/267.5, Attention/309.5, Transformer/364.5} { \node[io, one] at (\x,17) {\t}; }
+  \foreach \t/\y in {{Word2Vec, GloVe}/0, {BERT, RoBERTa}/-13.5, {GPT, T5}/-27, Sentiment analysis/-46, Text classification/-59.5, Natural language inference/-73, Semantic similarity/-86.5,
+    Part-of-speech tagging/-105.5, Question answering/-119, Named entity recognition/-132.5, Machine translation/-151.5, Text summarization/-165} { \node[r] at (62,\y) {\t}; }
+  \foreach \t/\y in {Pretrained/-13.5, Tasks on\\sequences/-66.2, Tasks on\\tokens/-119, Sequence to\\sequence/-158.2} \node[g] at (0,\y) {\t};
+  \foreach \x/\l in {202/{0,-46,-73}, 234.5/{0,-46,-59.5}, 267.5/{0,-46,-73,-105.5}, 309.5/{-13.5,-73,-86.5,-119}, 364.5/{-13.5,-27,-46,-59.5,-73,-86.5,-105.5,-119,-132.5,-151.5,-165}}
+    \foreach \y in \l \fill (\x,\y) circle[radius=2.6];
+  \foreach \y in {8.5, -36.5, -96, -142} \draw[draw=black!45, line width=0.4pt] (0,\y) -- (390.5,\y);
+\end{tikzpicture}

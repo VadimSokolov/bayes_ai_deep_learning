@@ -27,7 +27,7 @@ Over the last three decades, a major shift has occurred from "hardcoded" experti
 
 The key concept behind many modern AI systems is pattern-recognition. A "pattern" is a prediction rule that maps an input to an expected output, and "learning a pattern" means fitting a good prediction rule to a dataset. In AI, prediction rules are often referred to as "models." The process of using data to find a good prediction rule is often called "training the model." Mathematically, we can express this as learning a function $f$ that maps inputs $x$ to outputs $y$, so that $y = f(x)$.
 
-![Pattern Recognition Process](fig/mermaid/00-intro-pattern-recognition.png){#fig-pattern-rec width=85% fig-alt="A flow from input data x through an algorithm f to a prediction y."}
+![Pattern Recognition Process](fig/tikz/00-intro-pattern-recognition.svg){#fig-pattern-rec fig-alt="A flow from input data x through an algorithm f to a prediction y."}
 
 For instance, in a large language model, $x$ represents a question and $y$ represents the answer. In a chess game, $x$ represents the board position and $y$ represents the best move. The learning process involves finding the function $f$ that best captures the relationship between inputs and outputs by examining many examples of input-output pairs in a training dataset. Deep learning excels at discovering complex, nonlinear functions $f$ when the relationship between $x$ and $y$ is too intricate to specify manually, such as the mapping from raw pixel values to semantic image content, or from question text to answer text.
 
@@ -63,7 +63,7 @@ Andrej Karpathy's talk, ["Software Is Changing (Again),"](https://youtu.be/LCEmi
 | *Software 2.0* | Neural-net *weights* | Curate data & train | Hugging Face |
 | *Software 3.0* | Natural-language *prompts* | Guide and verify | Prompt libraries |
 
-: Three software paradigms.
+: Three software paradigms. {#tbl-software-paradigms}
 
 This success in software engineering serves as a blueprint. The patterns established here (iterative planning, tool use, and verification) are already spreading to high-stakes fields like *finance* and *healthcare*, where agents will likely follow a similar trajectory of adoption.
 
@@ -107,7 +107,7 @@ The synthesis of these perspectives suggests that successfully navigating the AI
 
 The most visible manifestation of the new AI age is Large Language Models. ChatGPT reached an estimated 100 million users within two months of its November 2022 launch. Unlike previous innovations requiring infrastructure changes, AI chatbots provide immediate value through simple web interfaces.
 
-![Time to reach one million users (open circles) and 100 million users (filled circles). Approximate values read from a [chart by Kyle Hailey](https://johnnosta.medium.com/the-most-important-chart-in-100-years-1095915e1605), except the two months for ChatGPT to reach 100 million, which is the estimate in the text. For Netflix, one million is counted from the start of subscriptions in 1999 and 100 million from the start of streaming in 2007.](fig/diagrams/00-intro-adoption.png){width=80%}
+![Time to reach one million users (open circles) and 100 million users (filled circles). Approximate values read from a [chart by Kyle Hailey](https://johnnosta.medium.com/the-most-important-chart-in-100-years-1095915e1605), except the two months for ChatGPT to reach 100 million, which is the estimate in the text. For Netflix, one million is counted from the start of subscriptions in 1999 and 100 million from the start of streaming in 2007.](fig/diagrams/00-intro-adoption.png){#fig-adoption width=80%}
 
 LLMs have found immediate applications across industries: chatbots handle routine customer inquiries, and in a controlled trial developers using a coding assistant completed a programming task 55.8% faster [@peng2023impact]; contract review is another candidate. The pattern is consistent: LLMs excel at processing, summarizing, and generating text-heavy work that previously required skilled human labor. Most deployments involve human oversight, but they fundamentally change the economics of knowledge work.
 
@@ -237,7 +237,7 @@ Modern SailGP boats build on this foundation. Key metrics like *Velocity Made Go
 
 The system performs "inverse inference" on the physical environment: observing the boat's performance updates beliefs about unseen wind patterns, allowing crews to make optimal decisions in split seconds. Success depends as much on the ability to collect, process, and act on real-time data as on traditional sailing skills.
 
-![The SailGP boat of the British team in San Francisco Bay, May 2023. Photo: Gregory Varnum, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SailGP_Season_3_Grand_Final_-_San_Francisco_-_May_2023_%283270%29_35.jpg), CC BY-SA 4.0, [creativecommons.org/licenses/by-sa/4.0](https://creativecommons.org/licenses/by-sa/4.0/).](fig/sailgp-san-francisco-2023.jpg){width=60% fig-alt="A racing catamaran with a tall wing sail rides on its foils above the water, with the shore and other boats behind it"}
+![The SailGP boat of the British team in San Francisco Bay, May 2023. Photo: Gregory Varnum, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SailGP_Season_3_Grand_Final_-_San_Francisco_-_May_2023_%283270%29_35.jpg), CC BY-SA 4.0, [creativecommons.org/licenses/by-sa/4.0](https://creativecommons.org/licenses/by-sa/4.0/).](fig/sailgp-san-francisco-2023.jpg){#fig-sailgp width=60% fig-alt="A racing catamaran with a tall wing sail rides on its foils above the water, with the shore and other boats behind it"}
 :::
 
 ::: {#exm-alpha-series}

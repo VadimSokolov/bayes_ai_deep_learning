@@ -1,0 +1,8 @@
+\begin{tikzpicture}[node distance=15pt]
+  \node[box] (a) {Draft model\\proposes $K$ tokens};
+  \node[key, right=of a] (b) {Target model scores\\all $K$ in parallel};
+  \node[box, right=of b] (c) {Accept\\a prefix};
+  \node[box, right=of c] (d) {Add one token\\from the target};
+  \foreach \u/\w in {a/b, b/c, c/d} \draw[flow] (\u) -- (\w);
+  \draw[flow] (d.south) -- +(0,-13) -| node[lab, above, pos=0.25] {next round} (a);
+\end{tikzpicture}

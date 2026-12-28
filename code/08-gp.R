@@ -73,6 +73,7 @@ loglik = function(par, X, Y) {
 par = optim(c(1,1), loglik, X=X, Y=Y)$par
 print(par)
 
+# [fig-gp-hyperparameters]
 set.seed(4) # Bobby Orr
 l = par[2]; sigma = par[1]
 predplot = function(X, Y, XX, YY, l, sigma, ...) {
@@ -146,6 +147,7 @@ jmleGP(gp, drange = c(0.01, 500), grange = c(1e-6, 5))
 XX = matrix(seq(2.4, 55, length = 499), ncol=1)
 p = predGP(gp, XX)
 
+# [fig-motorcycle-fit]
 q1 = qnorm(0.05, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q2 = qnorm(0.95, mean = p$mean, sd = sqrt(diag(p$Sigma)))
 q3 = qnorm(0.5, mean = p$mean, sd = sqrt(diag(p$Sigma)))
@@ -155,4 +157,5 @@ ggplot() +
   geom_ribbon(aes(x=XX,ymin=q1, ymax=q2), alpha=0.2) +
   labs(x = "Time (ms)", y = "Acceleration (g)")
 
+# [fig-motorcycle-times]
 hist(X, main = "", xlab = "Time (ms)", col = 3)

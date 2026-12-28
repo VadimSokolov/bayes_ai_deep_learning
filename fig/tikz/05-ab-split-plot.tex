@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+  \foreach \i/\w/\a/\b/\f in {1/flood/X/Y/white, 2/drip/Y/X/strong, 3/drip/X/Y/strong, 4/flood/Y/X/white} {
+    \begin{scope}[xshift=78*\i pt]
+      \draw[line width=1pt, fill=\f] (-32,0) rectangle (32,28);
+      \draw (0,0) -- (0,28);
+      \node[one] at (-16,14) {\a};
+      \node[one] at (16,14) {\b};
+      \node[io] at (0,43) {Whole plot \i\\\w};
+    \end{scope}
+  }
+\end{tikzpicture}

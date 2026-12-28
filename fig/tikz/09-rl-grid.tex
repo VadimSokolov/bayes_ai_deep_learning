@@ -1,0 +1,4 @@
+\begin{tikzpicture}[c/.style={draw=frame, minimum width=27pt, minimum height=22pt, inner sep=0pt}]
+  \foreach \s [evaluate=\s as \x using {27*mod(\s-1,3)}, evaluate=\s as \y using {-22*int((\s-1)/3)}] in {1,...,8} \node[c] at (\x,\y) {\s};
+  \node[c, fill=strong] at (54,-44) {G};
+\end{tikzpicture}

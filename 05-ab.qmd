@@ -29,6 +29,8 @@ You work as a quant for a trading firm, and you have developed a new algorithm t
 
 ## Hypothesis Testing
 
+A hypothesis test compares an observed statistic with the values that it could take by chance alone. Our first example is centuries old.
+
 ::: {#exm-pyx}
 ### Pyx Trial
 
@@ -61,7 +63,7 @@ xbar <- mean(survey_sample)
 A second sample gives a sample mean of `r xbar`. Now, we simulate 2000 samples and calculate the sample mean for each sample. 
 ```{r}
 #| cache: true
-#| label: mi-vote-plot
+#| label: fig-mi-vote
 #| fig-cap: Histogram of sample means from 2000 simulated samples.
 #| echo: true
 prep <- replicate(2000, mean(sample(allcoins, size = 100, replace = FALSE)))
@@ -213,6 +215,7 @@ $$
 
 Let us use a simple simulated dataset to demonstrate the central limit theorem. We generate 100 outcomes of a Bernoulli trial with $p=0.3$ and calculate the mean of this sample $\hat p$. We repeat it 2000 times and compare the empirical distribution of $\hat p$ with $N(0.3, 0.046^2)$.
 ```{r}
+#| label: fig-sample-proportions
 #| echo: true
 #| fig-cap: "Density of 2000 simulated sample proportions (solid) and its normal approximation (dashed)."
 set.seed(1)
@@ -300,6 +303,8 @@ That is a $5$-sigma event in terms of the distribution of $X$. Meaning that -21.
 
 ### Other Applications
 
+The same steps work for a single proportion, for the difference between two groups, and for small samples.
+
 ::: {#exm-coke}
 #### Coke vs Pepsi
 A classic hypothesis test is whether people can tell the difference between Coke and Pepsi. We run a double blind experiment, neither the experimenter or subject know the allocation. Pepsi claimed that more than half of Diet Coke drinkers said they preferred to drink Diet Pepsi. That is our alternative hypothesis. The data come from a random sample of $100$ drinkers. We find that $56$ favor Pepsi.
@@ -322,6 +327,7 @@ The $Z$-score now with the null standard error $\sqrt{ p_0(1-p_0)/n} = 0.05$
 $$Z = \frac{ \hat{p} - p_0 }{ \sqrt{p_0(1-p_0)/n}} = \frac{ 0.56-0.5}{0.05} = 1.2 < 1.64$$
 Let's take the usual $\alpha = 0.05$. 
 ```{r}
+#| label: tbl-coke-test
 #| echo: true
 #| tbl-cap: "One-sided test of p = 1/2, 56 of 100 drinkers."
 prop.test(56, 100, alternative = "greater", conf.level = 0.95) %>% fmt_prop_test()
@@ -344,6 +350,7 @@ To complete our analysis, we need to determine the critical region and calculate
 
 This procedure can be implemented in `R` in the `prop.test` function.
 ```{r}
+#| label: tbl-avonex-test
 #| echo: true
 #| tbl-cap: "One-sided test of p = 0.95, 45 of 75 patients satisfied."
 prop.test(45, 75, 0.95, alternative = "less") %>% fmt_prop_test()
@@ -367,6 +374,7 @@ We need to test whether these are equal. With a $95$% confidence interval for $(
 Since this confidence interval does not contain zero, we have evidence that the proportion of deaths from coronary problems is significantly higher among Viagra users compared to the general population. Despite the small proportions involved, the standard errors are small due to the large sample sizes in both groups, but the comparison is observational and the groups are not adjusted for age or other differences. For hypothesis testing, we would use a one-sided test with a significance level of $\alpha = 0.01$ to test whether the proportion of deaths is higher in the Viagra group. The difference in proportions can be analyzed as follows:
 
 ```{r}
+#| label: tbl-pfizer-test
 #| echo: true
 #| tbl-cap: "One-sided test of equal death rates, Viagra users against other men."
 prop.test(x = c(77, 11), n = c(6000000, 1500000), alternative = "greater",
@@ -414,6 +422,8 @@ The $t$-test confirms that with the $t$-statistic of 20 on 13 degrees of freedom
 
 
 ## A/B Testing Applications
+
+Each example in this section compares two groups that differ in one thing: the page they saw, whether somebody yawned near them, or the search algorithm that served them.
 
 ::: {#exm-simcity}
 ### SimCity
@@ -514,19 +524,20 @@ For tech giants, even small improvements in metrics can lead to massive gains. L
 | failure        |  745  |  672  |
 | total          |  2500 |  2500 |
 
-  : Clicks on a search result for two algorithms, 2500 requests each.
+  : Clicks on a search result for two algorithms, 2500 requests each. {#tbl-search-clicks}
 
 
 The probability of success is estimated to be $\hat{p}_1 = 1755/2500 = 0.702$ for the current algorithm and $\hat{p}_2 = 1828/2500 = 0.731$ for the new algorithm. We can calculate the 95% confidence interval for both estimated proportions.
 
 ```{r}
+#| label: tbl-algo-intervals
+#| tbl-cap: "95% Confidence Interval for the Proportions."
 #| echo: true
 p1 <- 1755 / 2500
 p2 <- 1828 / 2500
 Algo1 <- round(p1 + c(-1.96, 1.96) * sqrt(p1 * (1 - p1) / 2500), 3)
 Algo2 <- round(p2 + c(-1.96, 1.96) * sqrt(p2 * (1 - p2) / 2500), 3)
-kable(rbind(Algo1, Algo2), digits = 3, col.names = c("Lower", "Upper"),
-  caption = "95% Confidence Interval for the Proportions")
+kable(rbind(Algo1, Algo2), digits = 3, col.names = c("Lower", "Upper"))
 ```
 The intervals slightly overlap, but as @exm-simcity showed, the overlap of two separate intervals is not a test of the difference. The right tool is a confidence interval for the difference of the proportions. Since $\hat p_1$ and $\hat p_2$ are approximately normal, so is their difference
 $$
@@ -554,6 +565,8 @@ $$
 
 ## Challenges in A/B Testing
 
+An A/B test is cheap to run, so in practice many are run at once, and some of the differences will look significant by chance alone.
+
 ### Multiple Testing {#sec-multiple-testing}
 Consider this simple multiple-testing scenario. If we want to test 1000 hypotheses and we test each hypothesis one-by-one, say the ground truth is that only 10% (100) of those hypotheses have a real effect (the null is false). Using $\alpha=0.05$ rule, we assume that out of 900 true nulls $0.05 \cdot 900 = 45$ will show up as positive (false positives). Now we run our one-by-one hypothesis tests (with power 0.8, the probability of rejecting a false null), and our procedure correctly identified 80 out of 100 true positives and incorrectly identified 45 false positives and 20 false negatives. Now, among 125 hypotheses identified as positives, 45 in fact are not! Another way to look at it is to calculate the probability of at least one false positive $P(\mbox{at least one false positive}) = 1 - (1-0.05)^{1000} \approx 1$ for independent tests when all nulls are true. We are almost guaranteed to see at least one false positive.
 ```{r}
@@ -572,7 +585,7 @@ One way to deal with the problem is to lower the cut-off to $\alpha/m$. This app
    $H_0$ False         FN               TD         $T_1$
       Total           $N$              $D$          $m$
 
-Table: Classification of results for a testing procedure. T/F = True/False, D/N = Discovery/Non-discovery. We observe $m$, $D$ and $N$.
+Table: Classification of results for a testing procedure. T/F = True/False, D/N = Discovery/Non-discovery. We observe $m$, $D$ and $N$. {#tbl-testing-outcomes}
 
 A more practical approach is to use the *False Discovery Rate*
 $$
@@ -583,7 +596,8 @@ which is the expected proportion of false positives among all significant result
 Benjamini and Hochberg developed a procedure based on FDR to perform multiple testing [@benjamini1995controlling]. Under their procedure, we put individual $p$-values in order from smallest to largest. Then we choose the largest $p_k$ value that is at most $(k/m)Q$ where $Q$ is the false discovery rate you choose. Then all hypotheses with index $i \le k$ are significant. Benjamini and Hochberg showed that under this procedure the FDR $\le Q$ when the tests are independent, and Benjamini and Yekutieli later showed that it also holds under positive dependence [@benjamini2001control].
 
 As an example, @garcia-arenzana2014calorie tested associations of 25 dietary variables with mammographic density, an important risk factor for breast cancer, in Spanish women. Ordered by $p$-value, the first seven of their 25 tests are shown below with the Benjamini--Hochberg critical value $(k/25)Q$ for $Q = 0.25$.
-```{r cancer-diad}
+```{r}
+#| label: tbl-diet-tests
 #| tbl-cap: Dietary variables and mammographic density, first seven of 25 tests by rank
 d <- read.csv("data/cancer-diet.csv")
 knitr::kable(d[1:7, ], booktabs = TRUE, digits = 3,
@@ -666,7 +680,7 @@ Ultimately, both randomized trials and observational data play important roles i
 #| fig-cap: "Densities of party vote shares and of turnout across polling stations with observers (solid) and without (dashed)."
 #| layout-ncol: 3
 #| fig-width: 1.8
-#| fig-height: 1.6
+#| fig-height: 1.3
 #| fig-subcap:
 #|  - "United Russia Share"
 #|  - "Turnout Share"
@@ -696,7 +710,7 @@ obs_density(com_share, "Share of votes")
 #| label: fig-russianfraud2
 #| fig-cap: "Mean vote share of each party and mean turnout, with 99% confidence intervals, at polling stations without observers (open circles) and with observers (filled circles)."
 #| fig-width: 5.5
-#| fig-height: 2.6
+#| fig-height: 2.1
 dl <- d %>% dplyr::select(ends_with("_share"), all_observers, uik)
 dl <- dl %>% pivot_longer(cols = c(er_share, apple_share, turnout_share, sr_share, ldpr_share, com_share), names_to = "party", values_to = "share")
 df2 <- dl %>%
@@ -768,7 +782,7 @@ In a split-plot design, the experimental units are nested:
 
 This design is a compromise. By restricting randomization of the main factor to larger blocks, we sacrifice some precision in estimating the main effect of Factor A (irrigation). However, we gain higher precision in estimating the effect of Factor B (fertilizer) and the interaction between A and B, because comparisons between fertilizers are made within the same whole plot, holding the irrigation method constant.
 
-![A split-plot design: irrigation (flood or drip) is randomized to whole plots, fertilizer (X or Y) to the subplots within each.](fig/diagrams/05-ab-split-plot.png){width="80%" fig-alt="Four large plots in a row, irrigated by flood, drip, drip and flood, each split into two subplots with fertilizers X and Y in random order; the plots with drip irrigation are shaded"}
+![A split-plot design: irrigation (flood or drip) is randomized to whole plots, fertilizer (X or Y) to the subplots within each.](fig/tikz/05-ab-split-plot.svg){#fig-split-plot fig-alt="Four large plots in a row, irrigated by flood, drip, drip and flood, each split into two subplots with fertilizers X and Y in random order; the plots with drip irrigation are shaded"}
 
 This hierarchical structure is not limited to agriculture. In modern industrial and medical experiments, we often see similar structures. For instance, in a hospital trial, a new sanitation protocol (Factor A) might be applied to entire hospital wings (Whole Plots) because it's hard to have different protocols for adjacent rooms, while individual patients within those wings (Subplots) might be randomized to receive different medications (Factor B). Understanding these constraints is needed to ensure that the statistical analysis accounts for the correlations among subplots within the same whole plot; ignoring this nesting leads to underestimated standard errors and overconfident conclusions for the whole-plot factor.
 

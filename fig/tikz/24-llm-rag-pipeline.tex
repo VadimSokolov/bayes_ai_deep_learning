@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=16pt]
+  \node[io, one] (d) {Documents};
+  \node[box, one, right=of d] (c) {Chunk, embed};
+  \node[box, one, right=of c] (v) {Vector DB};
+  \node[box, one, right=31pt of v] (p) {Prompt};
+  \node[key, one, right=of p] (l) {LLM};
+  \node[io, one, right=of l] (a) {Answer};
+  \node[box, one] (e) at ($(c)+(0,-28)$) {Embed};
+  \node[io, one] (q) at (d |- e) {Query};
+  \foreach \s/\t in {d/c, c/v, p/l, l/a, q/e} \draw[flow] (\s) -- (\t);
+  \draw[flow] (v) -- node[lab, above] {top-$k$} (p);
+  \draw[flow] (e) -| (v);
+  \draw[flow] (q.south) -- +(0,-7) -| (p);
+\end{tikzpicture}

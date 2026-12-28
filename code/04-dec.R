@@ -28,8 +28,9 @@ ggplot(df, aes(x = w)) +
     color = "Utility Type",
     linetype = "Utility Type"
   ) +
-  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm"))
+  theme(legend.position = "inside", legend.position.inside = c(0.85, 0.25), legend.key.width = unit(1, "cm"))
 
+# [tbl-certainty-equivalents]
 w1 <- 0.5
 w2 <- 1.5
 p <- 0.5
@@ -62,8 +63,7 @@ results$RiskPremium <- E_W - results$CE
 knitr::kable(results,
   digits = 3,
   format.args = list(nsmall = 3),
-  col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium"),
-  caption = "Impact of risk aversion on the valuation of a gamble with outcomes {0.5, 1.5}."
+  col.names = c("Risk Aversion ($\\gamma$)", "Certainty Equivalent", "Risk Premium")
 )
 
 # ---- Allais Paradox: Independence Axiom ------------------------------------
@@ -121,6 +121,7 @@ sprintf("P(T=1) : %.4f, P(T=0) : %.4f, E[U(a)] : %.1f", pt, pt0,
 
 # ---- Marble Game -----------------------------------------------------------
 
+# [fig-tit-for-tat]
 set.seed(17)
 n_rounds <- 50
 
@@ -218,6 +219,7 @@ ggplot(results_long, aes(
   ) +
   theme(legend.position = "right", legend.key.width = unit(1.2, "cm"))
 
+# [tbl-average-payoffs]
 # Average per-round payoff in the last 20 rounds
 # Calculate average payoffs for last 20 rounds
 payoff_summary <- data.frame(
@@ -233,6 +235,5 @@ payoff_summary <- data.frame(
 )
 
 kable(payoff_summary,
-  caption = "Average payoff per round (last 20 rounds)",
   digits = 2
 )

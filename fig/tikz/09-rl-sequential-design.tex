@@ -1,0 +1,6 @@
+\begin{tikzpicture}
+  \node[box, one] (d) {Decision on next sample};
+  \node[box, one, right=48pt of d] (s) {System under study};
+  \draw[flow] ([yshift=4pt]d.east) -- node[lab, above] {collect} ([yshift=4pt]s.west);
+  \draw[flow] ([yshift=-4pt]s.west) -- node[lab, below] {observe} ([yshift=-4pt]d.east);
+\end{tikzpicture}

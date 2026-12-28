@@ -1,0 +1,15 @@
+\widest\wa{$\partial f/\partial w=x\,\sigma'(v_2)$}
+\widest\wb{$\partial f/\partial v_1=\sigma'(v_2)$}
+\begin{tikzpicture}[node distance=13pt, a/.style={box, minimum width=\wa+8pt, minimum height=29pt, inner xsep=2pt}, b/.style={a, minimum width=\wb+8pt}]
+  \node[a] (x) {$x$\\$dx=1$};
+  \node[b, right=of x] (v1) {$v_1=wx$\\$dv_1=w$};
+  \node[b, right=of v1] (v2) {$v_2=v_1+b$\\$dv_2=dv_1$};
+  \node[b, right=of v2] (v3) {$v_3=\sigma(v_2)$\\$dv_3=\sigma'(v_2)\,dv_2$};
+  \node[a, below=22pt of x] (r1) {$\partial f/\partial w=x\,\sigma'(v_2)$\\$\partial f/\partial x=w\,\sigma'(v_2)$};
+  \node[b] (r2) at (v1 |- r1) {$\partial f/\partial v_1=\sigma'(v_2)$\\$\partial f/\partial b=\sigma'(v_2)$};
+  \node[b] (r3) at (v2 |- r1) {$\partial f/\partial v_2=\sigma'(v_2)$};
+  \node[b] (r4) at (v3 |- r1) {$f=v_3$\\$\partial f/\partial v_3=1$};
+  \foreach \p/\q in {x/v1, v1/v2, v2/v3, r4/r3, r3/r2, r2/r1} \draw[flow] (\p) -- (\q);
+  \node[io, one, anchor=south west, inner xsep=0pt] at (x.north west) {Forward mode};
+  \node[io, one, anchor=south west, inner xsep=0pt] at (r1.north west) {Reverse mode};
+\end{tikzpicture}

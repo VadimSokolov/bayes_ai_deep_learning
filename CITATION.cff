@@ -10,8 +10,8 @@ authors:
   given-names: Vadim
   orcid: https://orcid.org/0000-0002-6618-2965
   affiliation: George Mason University
-version: 1.1.0
-doi: 10.5281/zenodo.25707157
+version: 1.1.1
+doi: 10.5281/zenodo.25731493
 date-released: '2026-12-28'
 license: CC-BY-4.0
 repository-code: https://github.com/VadimSokolov/bayes_ai_deep_learning
@@ -35,7 +35,7 @@ abstract: 'Modern AI rests on one principle: learning from data under uncertaint
   Three parts follow the way the ideas developed. Bayesian learning covers probability, utility and decisions, A/B testing, hypothesis testing, stochastic processes, Gaussian processes and reinforcement learning. Statistical learning covers data and pattern matching, regression, logistic regression, tree models, forecasting and model selection. Deep learning covers neural networks and their theory, stochastic gradient descent, quantile neural networks, language models and AI agents. Worked examples come from finance, sports, medicine, marketing and operations, with code in R and Python and exercises at the end of every chapter.
 
 
-  Unlike treatments that present machine learning as a toolbox of algorithms, this book treats uncertainty as a first class concern and shows how linear regression, logistic regression and neural networks sit inside one probabilistic framework. Readers learn to quantify what a model does not know, to turn a prediction into a decision, and to see why large language models hallucinate. The chapter on AI agents, rewritten for this version, treats the choice between acting and asking as a decision problem and the evaluation of an agent as inference from a finite number of trials.
+  Unlike treatments that present machine learning as a toolbox of algorithms, this book treats uncertainty as a first class concern and shows how linear regression, logistic regression and neural networks sit inside one probabilistic framework. Readers learn to quantify what a model does not know, to turn a prediction into a decision, and to see why large language models hallucinate. The chapter on tree models, rewritten for this version, goes from a single tree to random forests, boosting and Bayesian additive regression trees, and compares their errors on the same data. The chapter on AI agents treats the choice between acting and asking as a decision problem and the evaluation of an agent as inference from a finite number of trials. All datasets come in one archive with the release.
 
 
   The book grew out of courses the authors teach to MBA students at the University of Chicago Booth School of Business and to engineering students at George Mason University. It assumes introductory statistics and high school calculus and suits graduate students, data scientists and practitioners who want the mathematics behind the methods.'
@@ -51,7 +51,7 @@ preferred-citation:
     orcid: https://orcid.org/0000-0002-6618-2965
     affiliation: George Mason University
   year: 2026
-  doi: 10.5281/zenodo.25707157
+  doi: 10.5281/zenodo.25731493
   url: https://vsokolov.org/books/bayes_ai_deep_learning/
   publisher:
     name: Independently published

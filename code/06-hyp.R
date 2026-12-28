@@ -135,7 +135,7 @@ rownames(death_table) <- c("A", "B")
 colnames(death_table) <- c("Death", "Survival")
 fisher_result <- fisher.test(death_table, alternative = "greater")
 
-# [ulcer-plot-posteriors]
+# [fig-death-rates]
 p_grid <- seq(0, 0.2, length.out = 500)
 plot(p_grid, dbeta(p_grid, alpha_A, beta_A),
   type = "l", col = 1, lwd = 2,
@@ -151,7 +151,7 @@ legend("topright",
 abline(v = alpha_A / (alpha_A + beta_A), col = 1, lty = 2)
 abline(v = alpha_B / (alpha_B + beta_B), col = 4, lty = 2)
 
-# [ulcer-sensitivity]
+# [tbl-prior-sensitivity]
 # Prior sensitivity analysis
 set.seed(456)
 n_sims <- 100000
@@ -195,8 +195,7 @@ results <- sapply(1:nrow(priors), function(i) {
 priors$`Prior Mean` <- round(priors$alpha / (priors$alpha + priors$beta), 3)
 priors$`P(p_A > p_B | data)` <- round(results, 3)
 knitr::kable(priors[, c("Prior", "Prior Mean", "P(p_A > p_B | data)")],
-  col.names = c("Prior", "Prior mean", "$P(p_A > p_B \\mid \\text{data})$"),
-  caption = "Sensitivity of posterior probability to prior specification"
+  col.names = c("Prior", "Prior mean", "$P(p_A > p_B \\mid \\text{data})$")
 )
 
 # ---- Bayesian Sequential Trial for a Rare Disease --------------------------
@@ -228,7 +227,7 @@ n_treatment <- n_max_per_arm
 control_outcomes <- rbinom(n_control, 1, p_control_true)
 treatment_outcomes <- rbinom(n_treatment, 1, p_treatment_true)
 
-# [berry-sequential]
+# [tbl-sequential-trial]
 # Storage for results
 results <- data.frame(
   interim = integer(),
@@ -288,8 +287,7 @@ knitr::kable(results,
   col.names = c(
     "Look", "$n$ per arm", "$x_C$",
     "$x_T$", "$P(p_T > p_C \\mid \\text{data})$", "Decision"
-  ),
-  caption = "Sequential analysis of one simulated trial."
+  )
 )
 
 # [fig-berry-posteriors]

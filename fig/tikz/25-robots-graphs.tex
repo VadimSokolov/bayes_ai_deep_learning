@@ -1,0 +1,9 @@
+\begin{tikzpicture}[a/.style={circle, draw=black!80, fill=shade, minimum size=12pt, inner sep=0pt}]
+  \foreach \x/\t/\m in {0/Pipeline/5, 136/Supervisor/10, 272/All to all/30} { \node[io, one] at (\x,42) {\t}; \node[io, one] at (\x,-40) {\m\ messages}; }
+  \foreach \i/\x/\y in {1/-32/14, 2/0/14, 3/32/14, 4/32/-14, 5/0/-14, 6/-32/-14} \node[a] (p\i) at (\x,\y) {};
+  \foreach \u/\w in {1/2, 2/3, 3/4, 4/5, 5/6} \draw[flow] (p\u) -- (p\w);
+  \node[a, fill=strong] (s) at (136,18) {};
+  \foreach \i in {1,...,5} { \node[a] (w\i) at (136+22*\i-66,-18) {}; \draw (s) -- (w\i); }
+  \foreach \i in {1,...,6} \node[a] (g\i) at ($(272,0)+(60*\i:24 and 24)$) {};
+  \foreach \i/\j in {1/2,1/3,1/4,1/5,1/6,2/3,2/4,2/5,2/6,3/4,3/5,3/6,4/5,4/6,5/6} \draw (g\i) -- (g\j);
+\end{tikzpicture}

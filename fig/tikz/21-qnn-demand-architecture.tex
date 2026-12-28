@@ -1,0 +1,17 @@
+\widest\enc{LSTM or Transformer}
+\begin{tikzpicture}[e/.style={box, one, anchor=west, inner xsep=4pt, minimum width=\enc+8pt}, i/.style={io, one, anchor=east}]
+  \foreach \n/\t [count=\k from 0] in {p/Product ID, c/Category, s/Sales history, f/Numeric features} \node[i] (\n) at (0,-21*\k) {\t};
+  \node[i] (t) at (0,-90) {Quantile level $\tau$};
+  \node[e] (ep) at (11,0) {Embedding};
+  \node[e] (ec) at (11,-21) {Embedding};
+  \node[e] (es) at (11,-42) {LSTM or Transformer};
+  \node[e] (et) at (11,-90) {Cosine embedding};
+  \node[box, anchor=west, minimum height=80pt] (F) at ($(ec.east)!0.5!(es.east)+(11,0)$) {Feature\\fusion};
+  \node[key, right=17pt of F] (H) {Quantile head\\$g\bigl(h_t\circ\phi(\tau)\bigr)$};
+  \node[io, right=10pt of H] (q) {Forecast\\$q(x_t,\tau)$};
+  \foreach \a/\b in {p/ep, c/ec, s/es, t/et} \draw[flow] (\a) -- (\b);
+  \foreach \a in {ep, ec, es, f} \draw[flow] (\a) -- (\a -| F.west);
+  \draw[flow] (F) -- node[lab, above] {$h_t$} (H);
+  \draw[flow] (et) -| node[lab, above, pos=0.25] {$\phi(\tau)$} (H);
+  \draw[flow] (H) -- (q);
+\end{tikzpicture}

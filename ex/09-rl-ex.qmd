@@ -6,15 +6,9 @@
 Consider a simple grid world where a robot can move in 4 directions. The state is the robot's position, and the reward is $-1$ for each step, including the step into the goal (to encourage efficiency), and the goal is terminal with value 0.
 
 In a 3×3 grid:
-```
-+---+---+---+
-| 1 | 2 | 3 |
-+---+---+---+
-| 4 | 5 | 6 |
-+---+---+---+
-| 7 | 8 | G |
-+---+---+---+
-```
+
+![](fig/tikz/09-rl-grid.svg){fig-align="center" fig-alt="Grid of three rows and three columns. The cells are numbered from 1 at the top left to 8, and the last cell, at the bottom right, is the goal G."}
+
 State 9 is the goal (G). Discount factor $\gamma = 0.9$.
 
 a) Write the Bellman optimality equation for this problem.

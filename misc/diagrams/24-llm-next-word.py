@@ -8,7 +8,7 @@ plt.style.use("code/book.mplstyle")
 plt.rcParams["pdf.fonttype"] = 42
 words = ["learn", "help", "augment", "analyze", "process", "think", "enhance", "automate", "provide", "assist"]
 logp = [-0.5572, -1.2696, -1.3442, -1.4121, -1.4732, -1.4732, -1.4868, -1.4935, -1.5682, -1.6496]
-fig, ax = plt.subplots(figsize=(5.5, 2.6))
+fig, ax = plt.subplots(figsize=(5.5, 2.1))
 ax.plot(range(10), logp, marker="o", color="0.35", markerfacecolor="black", markeredgecolor="black", linestyle="-", linewidth=1)
 ax.set_xticks(range(10), words, rotation=45, ha="right")
 ax.set_ylim(-1.8, -0.4)

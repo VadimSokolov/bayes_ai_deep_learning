@@ -1,0 +1,14 @@
+\begin{tikzpicture}[w/.style={plain, one, minimum width=42pt}]
+  \node[w] (c) at (0,0) {capital};
+  \node[w] (s) at (0,-21) {state};
+  \node[w] (d) at (0,-46) {Dallas};
+  \node[box, one, minimum width=64pt] (a) at (74,-10.5) {say a capital};
+  \node[box, one, minimum width=64pt] (t) at (74,-46) {Texas};
+  \node[key, one] (u) at (158,-28) {say Austin};
+  \node[w] (r) at (232,-28) {Austin};
+  \foreach \p in {c, s} \draw[flow] (\p.east) -- (a.west);
+  \draw[flow] (d) -- (t);
+  \draw[flow] (a.east) -- (u.170);
+  \draw[flow] (t.east) -- (u.190);
+  \draw[flow] (u) -- (r);
+\end{tikzpicture}

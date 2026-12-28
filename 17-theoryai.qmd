@@ -295,23 +295,23 @@ We can see that the James-Stein estimator has a lower MSE than the observed batt
 #| label: fig-js-slope
 #| fig-cap: "First 45 at-bats, season average and James-Stein estimate for each player."
 #| fig-width: 5.5
-#| fig-height: 4.2
+#| fig-height: 3.5
 a <- matrix(rep(1:3, nrow(baseball)), 3, nrow(baseball))
 b <- matrix(c(baseball$BattingAverage, baseball$SeasonAverage, baseball$JS), 3, nrow(baseball), byrow = TRUE)
 hi <- match(c("Clemente", "Munson", "Alvis"), baseball$LastName)
 
 par(mar = c(0.5, 2.5, 0.3, 0.5))
-matplot(a, b, type = "n", xlab = "", ylab = "Batting average", xaxt = "n", xlim = c(0.5, 3.4), ylim = c(0.13, 0.42))
+matplot(a, b, type = "n", xlab = "", ylab = "Batting average", xaxt = "n", xlim = c(0.5, 3.4), ylim = c(0.127, 0.41))
 matlines(a, b, lty = 1, lwd = 1, col = "gray60")
 matlines(a[, hi], b[, hi], lty = 1:3, lwd = 2, col = 1)
-# Names from the top down, at least 0.0095 apart
+# Names from the top down, at least 0.01 apart
 o <- order(-baseball$BattingAverage)
 ly <- baseball$BattingAverage
-for (i in 2:length(o)) ly[o[i]] <- min(ly[o[i]], ly[o[i - 1]] - 0.0095)
+for (i in 2:length(o)) ly[o[i]] <- min(ly[o[i]], ly[o[i - 1]] - 0.01)
 text(0.83, ly, baseball$LastName, cex = 0.7, adj = 1)
 segments(0.85, ly, 0.98, baseball$BattingAverage, lwd = 0.5, col = "gray60")
 text(3.05, b[3, hi] + c(0, 0.004, -0.004), baseball$LastName[hi], cex = 0.7, adj = 0)
-text(1:3, 0.14, c("First 45\nat bats", "Season\naverage", "J-S\nestimator"), cex = 0.75)
+text(1:3, 0.133, c("First 45\nat bats", "Season\naverage", "J-S\nestimator"), cex = 0.75)
 ```
 
 @fig-clemente shows the season dynamics for Clemente: his running batting average (cumulative hits over cumulative at-bats) against the number of at-bats, with dashed lines at his season average (145/412), his James-Stein estimate and his average after the first 45 at-bats. The early values are noise: they sit near or above .400, and no American or National League hitter has finished a season above .400 since Ted Williams hit .406 in 1941.
@@ -792,6 +792,7 @@ y <- X %*% beta_true + sigma * rnorm(n)
 ```
 Then we use `glmnet` package to fit the Lasso model and visualize the coefficient paths. We will also perform cross-validation to select the optimal regularization parameter $\lambda$.
 ```{r, echo=TRUE}
+#| label: fig-lasso-paths
 #| fig-cap: "LASSO coefficient paths. Dark lines, labeled at the right, are the predictors with nonzero true coefficients. The top axis gives the number of nonzero coefficients, and the penalty grows from right to left."
 # Fit LASSO path using glmnet
 library(glmnet)
@@ -1636,7 +1637,7 @@ For the Bernoulli-Laplace prior $\beta \sim (1-\theta)\delta_0 + \theta \text{La
 #| code-summary: "Posterior mean functions for Bernoulli-Gaussian (left) and Bernoulli-Laplace (right) priors"
 #| fig-cap: "Posterior mean functions for Bernoulli-Gaussian (left) and Bernoulli-Laplace (right) priors."
 #| label: fig-posterior-means
-#| fig-height: 3
+#| fig-height: 2.2
 #| fig-width: 5.5
 
 library(ggplot2)
@@ -1721,7 +1722,7 @@ grid.arrange(p1, p2, ncol = 2)
 #| code-summary: Penalty functions of the Bernoulli-Gaussian (left) and the Bernoulli-Laplace (right) posterior mean
 #| fig-cap: "Penalty functions of the Bernoulli-Gaussian (left) and the Bernoulli-Laplace (right) posterior mean."
 #| label: fig-penalty-functions
-#| fig-height: 3
+#| fig-height: 2.2
 #| fig-width: 5.5
 
 # Penalty function computation (numerical approximation)
@@ -1827,6 +1828,8 @@ As the slab parameters increase, both priors approach hard thresholding behavior
 
 
 ## Advanced Topics in Regularization
+
+This section collects results that extend the ideas above. We begin with a duality for integrals of the likelihood and the identities behind scale mixtures of normals, use them for quantile regression and for limiting cases, and end with ridge regression in the canonical basis and trend filtering.
 
 ### The Vertical Likelihood Duality
 
@@ -1943,7 +1946,7 @@ The James-Stein estimator's success stems from its ability to "borrow strength" 
 A central theme throughout this chapter is the duality between Bayesian priors and regularization penalties. Every regularization term $\lambda \phi(f)$ corresponds to a prior distribution through the relationship $\lambda\phi(f) = -\log p(f)$, up to a constant, making maximum a posteriori (MAP) estimation equivalent to penalized optimization. This duality provides both theoretical justification for regularization methods and practical guidance for prior specification:
 
 | Method                | Penalty         | Prior         | Key Property/Behavior                                 |
-|-----------------------|----------------------|---------------------------|-------------------------------------------------------|
+|:----------------------|:---------------------|:--------------------------|:------------------------------------------------------|
 | Ridge      | $\beta^2$     | Gaussian           | Grows Quadratically. Shrinks slowly. Encourages smoothness and numerical stability         |
 | Lasso      | $|\beta|$     | Laplace            | Grows Linearly. Shrinks strongly. Induces sparsity but shrinks strong signals            |
 | Bridge     | $|\beta|^\alpha$| Exponential power  | Interpolates between subset selection, Lasso and Ridge.            |
@@ -1951,7 +1954,7 @@ A central theme throughout this chapter is the duality between Bayesian priors a
 | Horseshoe  | $-\log\log(1 + 2\tau^2/\beta^2)$ | Horseshoe          | Grows almost flat for large signals. Shrinks slowly. Optimal sparsity with strong signals preserved. $\tau$ is a scale parameter.       |
 | Subset selection      | $I(\beta \neq 0)$     | Spike-and-slab     |  Shrinks strongly. Exact sparsity through hard thresholding. Computationally hard.     |
 
-: Penalty types and their corresponding prior distributions. {.tab-small tbl-colwidths="[15,18,13,54]"}
+: Penalty types and their corresponding prior distributions. {.tab-small #tbl-penalties tbl-colwidths="[15,18,13,54]"}
 
 This mapping reveals why certain penalties work well for particular problem types and guides the selection of appropriate regularization strategies based on problem structure and prior beliefs about the solution. @fig-horseshoe shows level sets of the penalties that correspond to different priors.
 

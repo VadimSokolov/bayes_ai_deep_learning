@@ -633,7 +633,7 @@ The plot of the prices (@fig-south-sea-prices), from the database of @frehen2013
 ```{r}
 #| label: fig-south-sea-prices
 #| echo: false
-#| fig-height: 3
+#| fig-height: 2.2
 #| fig-cap: "Share prices of the South Sea Company and three other companies, August 1719 to December 1720 (Gregorian dates). Data of @frehen2013new."
 d <- read.csv("data/sea_bubble.csv", header = TRUE)
 d$date <- as.Date(d$Gregorian.Date, format = "%d-%m-%Y")
@@ -749,7 +749,7 @@ The first term captures diffusive volatility from continuous fluctuations, while
 
 The 2008 financial crisis revealed another important feature: volatility itself experiences sudden jumps. The VIX index (a measure of market volatility expectations) rose sharply in the weeks after the Lehman Brothers collapse. To capture this, we extend the model to allow jumps in both returns and volatility.
 
-![Volatility and returns with a common jump $J_t$ (SVCJ).](fig/diagrams/07-sp-svcj.png){#fig-sv width=65%}
+![Volatility and returns with a common jump $J_t$ (SVCJ).](fig/tikz/07-sp-svcj.svg){#fig-sv fig-alt="Graph with three time points. Volatility v at one time leads to volatility and to the return y at the next time, and the jump J at each time leads to both volatility and return at that time."}
 
 The graphical structure of this model is shown in @fig-sv, illustrating how the latent volatility process $v_t$ evolves over time and influences the observed returns $y_t$, with jumps $J_t$ affecting both processes simultaneously.
 

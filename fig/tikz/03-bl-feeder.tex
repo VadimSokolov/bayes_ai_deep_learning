@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+  \node[var] (m) at (0,20) {$m$};
+  \node[var] (a) at (0,-20) {$\alpha$};
+  \node[var] (l) at (56,0) {$\lambda_i$};
+  \node[obs] (y) at (104,0) {$y_i$};
+  \node[io, one] (n) at (80,-25) {$i=1,\dots,6$};
+  \begin{scope}[on background layer]
+    \node[draw=frame, rounded corners=3.5pt, inner sep=5pt, fit=(l)(y)(n)] {};
+  \end{scope}
+  \foreach \p/\q in {m/l, a/l, l/y} \draw[flow] (\p) -- (\q);
+\end{tikzpicture}

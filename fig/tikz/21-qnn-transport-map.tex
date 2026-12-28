@@ -1,0 +1,14 @@
+\widest\enc{Embedding $\phi(Z)$}
+\begin{tikzpicture}[e/.style={box, one, anchor=west, minimum width=\enc+10pt}]
+  \node[io, one, anchor=east] (y) at (0,0) {Data $Y$};
+  \node[io, one, anchor=east] (z) at (0,-24) {Latent noise $Z$};
+  \node[e] (S) at (12,0) {Statistics $S(Y)$};
+  \node[e] (P) at (12,-24) {Embedding $\phi(Z)$};
+  \node[key, anchor=west] (H) at ($(S.east)!0.5!(P.east)+(16,0)$) {Transport\\map $H$};
+  \node[io, right=12pt of H] (t) {Posterior\\draw $\theta$};
+  \draw[flow] (y) -- (S);
+  \draw[flow] (z) -- (P);
+  \draw[flow] (S) -- (S -| H.west);
+  \draw[flow] (P) -- (P -| H.west);
+  \draw[flow] (H) -- (t);
+\end{tikzpicture}

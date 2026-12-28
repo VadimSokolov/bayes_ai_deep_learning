@@ -434,7 +434,7 @@ def run(d, ax):
 #| fig-cap: "Minimum-norm Legendre fits (solid) of degree 1, 5, 20 and 50 to 20 noisy observations (circles) of $\\sin(5x)$ (dashed), with test and training MSE. The degree 20 curve leaves the panel."
 
 # Create 2x2 subplot grid
-fig, axes = plt.subplots(2, 2, figsize=(5.5, 4.6))
+fig, axes = plt.subplots(2, 2, figsize=(5.5, 3.4))
 
 # Plot each degree in its respective subplot
 run(1, axes[0, 0])   # Top left

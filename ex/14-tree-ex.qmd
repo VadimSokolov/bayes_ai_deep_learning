@@ -376,7 +376,7 @@ e) **FALSE**. OOB error and CV error estimate the same quantity (expected test e
 ::: {#exr-}
 ## California Housing: Model Comparison
 
-Use `CAhousing.csv` containing median home values for California census tracts. Create derived variables: `AveBedrms = totalBedrooms/households`, `AveRooms = totalRooms/households`, `AveOccupancy = population/households`.
+Use `CAhousing.csv` from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip), containing median home values for California census tracts. Create derived variables: `AveBedrms = totalBedrooms/households`, `AveRooms = totalRooms/households`, `AveOccupancy = population/households`.
 
 a) Fit a LASSO regression with interactions: `log(medianHouseValue) ~ .^2`. Use cross-validation to select $\lambda$.
 b) Fit a CART tree to predict `log(medianHouseValue)`. Use CV to determine if pruning helps.

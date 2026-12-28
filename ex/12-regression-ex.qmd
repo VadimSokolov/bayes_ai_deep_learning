@@ -512,7 +512,7 @@ e) **TRUE**. With $n$ observations and $p+1$ parameters (including intercept), t
 ::: {#exr-}
 ## House Data Analysis
 
-Use the `homes2004.csv` data file (variable dictionary in `homes2004code.txt`).
+Use the `homes2004.csv` data file (variable dictionary in `homes2004code.txt`), both in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip).
 
 a) Plot relationships between home value and 2-3 predictors. Tell a story about what drives home prices.
 b) Regress `log(VALUE)` onto all variables except mortgage (`AMMORT`) and purchase price (`LPRICE`). 
@@ -596,7 +596,7 @@ cat("Ratio:", round(mse_outsample / mse_insample, 2), "x\n")
 ::: {#exr-}
 ## Orange Juice Price Elasticity
 
-Use the `oj_thin.csv` data containing weekly sales of three OJ brands (Dominicks, Minute Maid, Tropicana) across stores. Variables include `sales`, `price`, `brand`, and `feat` (whether the brand was featured in ads).
+Use the `oj_thin.csv` data from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip), containing weekly sales of three OJ brands (Dominicks, Minute Maid, Tropicana) across stores. Variables include `sales`, `price`, `brand`, and `feat` (whether the brand was featured in ads).
 
 a) Fit a log-log regression: `log(sales) ~ log(price) + brand`. Interpret the price coefficient as an elasticity.
 b) Add an interaction `log(price)*brand`. How do brand-specific elasticities differ?

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[node distance=20pt, b/.style={box, minimum width=66pt}]
+  \node[io] (p) {Pretrained\\model};
+  \node[b, right=of p] (s) {Supervised\\fine-tuning};
+  \node[b, right=of s] (g) {Generate\\responses};
+  \node[b, right=of g] (h) {Human\\ranking};
+  \node[b, below=16pt of h] (r) {Reward\\model};
+  \node[key, minimum width=66pt] (o) at (r -| g) {Policy\\optimization};
+  \node[io] (a) at (r -| s) {Aligned\\model};
+  \foreach \u/\w in {p/s, s/g, g/h, h/r, r/o, o/a} \draw[flow] (\u) -- (\w);
+\end{tikzpicture}

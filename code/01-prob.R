@@ -8,6 +8,7 @@ source("code/common.R")
 
 # ---- Probability and Uncertainty -------------------------------------------
 
+# [fig-coin-proportion]
 set.seed(89)
 N <- 30
 y <- rbinom(N, 1, 0.5)
@@ -24,6 +25,7 @@ p <- 177100 * 0.5^25
 
 # ---- Discrete CDF ----------------------------------------------------------
 
+# [fig-discrete-cdf]
 plot(ecdf(1:6), main = "", ylab = expression(F(x)))
 
 # ---- Continuous CDF for Uniform Distribution -------------------------------
@@ -37,6 +39,7 @@ plot(ecdf(rnorm(500)), main = "", ylab = expression(F[n](x)), do.points = FALSE,
 
 # ---- Uber ------------------------------------------------------------------
 
+# [fig-travel-times]
 d <- read.csv("data/dc_travel_time.csv")
 # use evening travel times (column 18) and convert from seconds to minutes
 evening_tt <- d[, 18] / 60
@@ -44,14 +47,15 @@ day_tt <- d[, 15] / 60
 evening_tt <- evening_tt[!is.na(evening_tt)] # remove missing observations
 hist(evening_tt, breaks = seq(18, 30, 2), freq = FALSE, main = "", xlab = "Travel time (min)", col = "grey80")
 
-# [ex-travel]
+# [tbl-travel-times]
 bins <- hist(evening_tt, breaks = 3, plot = F)
-knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Bin midpoint (min)", "Probability"), caption = "Empirical probabilities of evening travel times in 5-minute bins.", digits = c(1, 2), format.args = list(digits = 3))
+knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Bin midpoint (min)", "Probability"), digits = c(1, 2), format.args = list(digits = 3))
 
 0.05 * 17.5 + 0.77 * 22.5 + 0.18 * 27.5
 
 # ---- Coin Toss -------------------------------------------------------------
 
+# [fig-binomial-pmf]
 barplot(dbinom(0:20, size = 20, prob = 0.3),
   names.arg = 0:20, col = "lightblue", ylim = c(0, 0.2),
   xlab = "Number of Heads", ylab = "Probability"
@@ -59,6 +63,7 @@ barplot(dbinom(0:20, size = 20, prob = 0.3),
 
 # ---- Poisson Distribution --------------------------------------------------
 
+# [fig-poisson-pmf]
 # Create x values
 x <- 0:20
 
@@ -128,14 +133,16 @@ survey <- matrix(c(0.03, 0.12, 0.07, 0.02, 0.13, 0.11, 0.01, 0.13, 0.14, 0.01, 0
 rownames(survey) <- c("Y = low (0)", "Y = medium (1)", "Y = high (2)", "Y = very high (3)")
 colnames(survey) <- c("X = 0 (low)", "X = 1 (medium)", "X = 2 (high)")
 
-knitr::kable(survey, caption = "Joint distribution of salary ($Y$, rows) and happiness ($X$, columns) in a hypothetical survey.", align = "c")
+# [tbl-salary-happiness]
+knitr::kable(survey, align = "c")
 
 0.01 + 0.13 + 0.14
 
 # ---- Marginal --------------------------------------------------------------
 
+# [tbl-occupations]
 d = data.frame(farm = c(0.018,0.002,0.001,0.001,0.001),operatives=c(0.035,0.112,0.066,0.018,0.029),craftsman=c(0.031,0.064,0.094,0.019,0.032),sales=c(0.008,0.032,0.032,0.010,0.043),professional=c(0.018,0.069,0.084,0.051,0.130), row.names = c("farm","operative","craftsman","sales","professional"))
-d %>% knitr::kable(digits = 3, caption = "Joint distribution of father's occupation (rows) and son's occupation (columns).")
+d %>% knitr::kable(digits = 3)
 
 # ---- Portfolio Means, Standard Deviations and Correlation ------------------
 

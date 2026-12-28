@@ -1,0 +1,8 @@
+\begin{tikzpicture}[node distance=15pt, b/.style={box, minimum height=29pt}]
+  \node[b] (a) {Data\\collection};
+  \node[b, right=of a] (c) {Pretraining};
+  \node[b, right=of c] (d) {Instruction\\tuning};
+  \node[b, right=of d] (e) {Alignment};
+  \node[b, right=of e] (f) {Deployment};
+  \foreach \p/\q in {a/c, c/d, d/e, e/f} \draw[flow] (\p) -- (\q);
+\end{tikzpicture}

@@ -18,7 +18,7 @@ bandit <- function(x, n, alpha = 1, beta = 1, ndraws = 5000) {
   prob
 }
 
-# [bandit-example]
+# [tbl-bandit-draws]
 x <- c(12, 20, 30)
 n <- c(20, 30, 40)
 set.seed(17) # Kharlamov
@@ -26,18 +26,22 @@ prob <- bandit(x, n, ndraws = 6)
 rownames(prob) <- c("1", "2", "3", "4", "5", "6")
 knitr::kable(prob, digits = 2, col.name = c("$\\theta_1$", "$\\theta_2$", "$\\theta_3$"), row.names = T)
 
+# [tbl-bandit-six]
 wat <- table(factor(max.col(prob), levels = 1:3)) / 6
 knitr::kable(t(wat), digits = 2)
 
+# [tbl-bandit-regret]
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
 knitr::kable(t(regret), digits = 2)
 
+# [fig-regret]
 set.seed(17)
 prob <- bandit(x, n, ndraws = 10000)
 regret <- (apply(prob, 1, max) - prob[, 3]) / prob[, 3]
 hist(regret, breaks = 10, xlab = "Regret", main = "")
 abline(v = quantile(regret, 0.95), lwd = 2, lty = 2)
 
+# [tbl-bandit-best]
 wat <- table(factor(max.col(prob), levels = 1:3)) / 10000
 knitr::kable(t(wat), digits = 2)
 
@@ -84,11 +88,13 @@ plot(d$rules - 1, d$quality / 1000,
 
 # ---- Student Example -------------------------------------------------------
 
+# [tbl-student-rewards]
 # Reward function
 R <- read.csv("data/student-reward.tab", header = T, sep = "\t", row.names = 1)
 t(R) %>% knitr::kable()
 getR <- function(s) R[s, ]
 
+# [tbl-student-transitions]
 # Read transition probability matrix
 p <- read.csv("data/student-mdp.tab",
   header = T, sep = "\t", row.names = 1, check.names = FALSE
@@ -100,6 +106,7 @@ disp <- as.data.frame(lapply(p, function(x) ifelse(x == 0, "", as.character(x)))
 )
 knitr::kable(disp, align = "r")
 
+# [tbl-student-row-sums]
 p <- as.matrix(p)
 rowSums(p) %>%
   t() %>%
@@ -117,15 +124,18 @@ tr <- function(s, m) {
   return(traj)
 }
 
+# [tbl-student-trajectories]
 traj <- t(replicate(6, tr("Pub", 5)))
 knitr::kable(traj, col.names = paste("Step", 0:5))
 
+# [tbl-student-returns]
 trajR <- apply(traj, 1:2, getR)
 disc <- 0.5^(0:5)
 trajR %*% disc %>%
   t() %>%
   knitr::kable(col.names = paste("Run", 1:6))
 
+# [fig-pub-value]
 # Value function of a trajectory
 value <- function(s, m, gamma = 0.5) {
   traj <- tr(s, m)
@@ -136,6 +146,7 @@ vpub <- replicate(1000, value("Pub", 6))
 hist(vpub, main = "", xlab = "Discounted reward")
 mean(vpub)
 
+# [tbl-student-values]
 gamma <- 0.5
 V <- solve(diag(nrow(p)) - gamma * p, R[rownames(p), ])
 names(V) <- rownames(p)

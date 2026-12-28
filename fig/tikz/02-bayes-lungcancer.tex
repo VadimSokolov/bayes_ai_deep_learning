@@ -1,0 +1,12 @@
+\widest\one{Nonsmoker}
+\begin{tikzpicture}[f/.style={plain, one, anchor=west}, p/.style={lab, fill=white, inner xsep=2pt, inner ysep=0.5pt}]
+  \node[f] (w) at (0,0) {Woman};
+  \node[f, minimum width=\one+10pt] (s) at ($(w.east)+(52,13)$) {Smoker};
+  \node[f, minimum width=\one+10pt] (n) at ($(w.east)+(52,-13)$) {Nonsmoker};
+  \node[f, fill=shade] (a) at ($(s.east)+(42,0)$) {Cancer: $13xy$};
+  \node[f, fill=shade] (b) at ($(n.east)+(42,0)$) {Cancer: $x(1-y)$};
+  \draw[flow] (w.east) -- node[p] {$y$} (s.west);
+  \draw[flow] (w.east) -- node[p] {$1-y$} (n.west);
+  \draw[flow] (s) -- node[p] {$13x$} (a);
+  \draw[flow] (n) -- node[p] {$x$} (b);
+\end{tikzpicture}

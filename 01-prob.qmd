@@ -10,6 +10,7 @@ Probability deals with randomness and provides a language to communicate uncerta
 Assigning probabilities to events is a challenging problem. Often, the probability will be applied to analyze the results of experiments (observed data). Consider the coin-tossing example. Say event $A$ represents a Head. Then, to empirically estimate the probability of event $A$, $P(A)$, we can repeat the tossing experiment $N$ times and count $n$, the number of times $A$ occurred.
 
 ```{r}
+#| label: fig-coin-proportion
 #| fig-cap: "Proportion of heads after $N$ trials. The dashed line marks 0.5."
 #| echo: true
 
@@ -175,7 +176,7 @@ The Kentucky Derby happens once a year, the first Saturday in May. In horse raci
 There was a long period where favorites rarely won. Only six favorites have won in the 35 year period from 1979 to 2013:
 
 | Horse Name         | Year | Odds  |
-|--------------------|------|-------|
+|:-------------------|:-----|:------|
 | Spectacular Bid    | 1979 | 3/5   |
 | Fusaichi Pegasus   | 2000 | 2.3/1 |
 | Smarty Jones       | 2004 | 4.1/1 |
@@ -183,18 +184,18 @@ There was a long period where favorites rarely won. Only six favorites have won 
 | Big Brown          | 2008 | 2.4/1 |
 | Orb                | 2013 | 5.4/1 |
 
-: Kentucky Derby favorites who won, 1979 to 2013.
+: Kentucky Derby favorites who won, 1979 to 2013. {#tbl-derby-favorites}
 
 From 2014 to 2017 the favorite won every year:
 
 | Horse Name         | Year | Odds  |
-|--------------------|------|-------|
+|:-------------------|:-----|:------|
 | California Chrome  | 2014 | 5/2   |
 | American Pharoah   | 2015 | 2.9/1 |
 | Nyquist            | 2016 | 2.3/1 |
 | Always Dreaming    | 2017 | 4.7/1 |
 
-: Winning favorites, 2014 to 2017.
+: Winning favorites, 2014 to 2017. {#tbl-derby-recent}
 
 The most famous favorite to win is Secretariat (1973), who won with odds of 3/2 in a record time of 1 minute 59 and 2/5 seconds. The only other winner to break two minutes was Monarchos in 2001, at odds of 10.5/1.
 :::
@@ -381,11 +382,11 @@ The independence assumption underlying this calculation does not account for the
 Sample averages can have paradoxical behavior. This is related to the field of causation and the property of confounding. Let's compare Derek Jeter's and David Justice's batting averages. In both 1995 and 1996, Justice had a higher batting average than Jeter did. However, when you combine the two seasons, Jeter shows a higher batting average than Justice! This is just a property of averages, and finer subset selection can change your average effects.
 
 |               | 1995    |       | 1996    |       | Combined |       |
-|---------------|---------|-------|---------|-------|----------|-------|
+|:--------------|:--------|:------|:--------|:------|:---------|:------|
 | Derek Jeter   | 12/48   | 0.250 | 183/582 | 0.314 | 195/630  | 0.310 |
 | David Justice | 104/411 | 0.253 | 45/140  | 0.321 | 149/551  | 0.270 |
 
-: Batting averages (hits/at bats and average) of Derek Jeter and David Justice, 1995 and 1996.
+: Batting averages (hits/at bats and average) of Derek Jeter and David Justice, 1995 and 1996. {#tbl-batting}
 
 This situation is known as *Simpson's paradox* [@simpson1951interpretation], and it arises through confounding. It occurs when two separate and different populations are aggregated to give misleading conclusions. The example shows that if $A,B,C$ are events, it is possible to have the three inequalities
 \begin{align*}
@@ -472,6 +473,7 @@ The CDF of $X$, $F(x)$, is calculated as follows:
 
 Graphically, the CDF of a discrete random variable is a step function that increases at the value of each possible outcome. It's flat between these outcomes because a discrete random variable can only take specific, distinct values.
 ```{r}
+#| label: fig-discrete-cdf
 #| echo: true
 #| fig-cap: CDF of a discrete random variable.
 plot(ecdf(1:6), main = "", ylab = expression(F(x)))
@@ -493,7 +495,7 @@ $$
 P(25 \le X \le 27) = \int_{25}^{27} p(x)dx = (27-25)/10 = 0.2
 $$
 
-![Uniform Distribution: Probability of temperature being between 25 and 27.](fig/uniform.svg){width=60%}
+![Uniform Distribution: Probability of temperature being between 25 and 27.](fig/uniform.svg){#fig-uniform-density width=60%}
 
 
 The cumulative distribution function for a continuous random variable is defined similarly to the CDF of a discrete one as
@@ -574,6 +576,7 @@ An expected value of a random variable, denoted by $\E{X}$ is a weighted average
 ## Uber
 Let's look at the histogram of travel times from Arlington to Annandale, Virginia.
 ```{r} 
+#| label: fig-travel-times
 #| fig-cap: "Evening travel times from Arlington to Annandale, Virginia (22 observations)."
 d <- read.csv("data/dc_travel_time.csv")
 # use evening travel times (column 18) and convert from seconds to minutes
@@ -584,9 +587,11 @@ hist(evening_tt, breaks = seq(18, 30, 2), freq = FALSE, main = "", xlab = "Trave
 ```
 
 From this dataset, we can empirically estimate the probabilities of observing different values of travel times:
-```{r ex-travel}
+```{r}
+#| label: tbl-travel-times
+#| tbl-cap: "Empirical probabilities of evening travel times in 5-minute bins."
 bins <- hist(evening_tt, breaks = 3, plot = F)
-knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Bin midpoint (min)", "Probability"), caption = "Empirical probabilities of evening travel times in 5-minute bins.", digits = c(1, 2), format.args = list(digits = 3))
+knitr::kable(data.frame("tt" = bins$mids, "Probability" = bins$counts / length(evening_tt)), col.names = c("Bin midpoint (min)", "Probability"), digits = c(1, 2), format.args = list(digits = 3))
 ```
 
 There is a small chance (5%) I can get to Annandale in 20 minutes or less, which probably happens on a holiday, and a non-trivial chance (18%) to travel for 25 to 30 minutes, possibly due to a sports game or bad weather. Most of the time (77%), our travel time is between 20 and 25 minutes. We represent each bin by its midpoint: 17.5, 22.5 and 27.5 minutes. However, when Uber shows you the travel time, it uses the expected value as a forecast rather than the full distribution. Specifically, you will be given an expected travel time of 23 minutes. 
@@ -799,6 +804,9 @@ The law of large numbers underpins Bayesian inference and computational statisti
 
 
 ## Binomial, Poisson, and Normal Distributions
+
+The binomial distribution counts successes in a fixed number of trials, the Poisson counts events in an interval of time or space, and the normal describes quantities that are sums of many small effects. We start with a single trial that has two outcomes.
+
 ### Bernoulli Distribution
 The formal model of a coin toss was described by Bernoulli. He modeled the notion of *probability* for a coin toss, now known as the Bernoulli distribution, where $X \in \{0,1\}$ and $P(X=1)=p, P(X=0) = 1-p$. Laplace gave us the *principle of insufficient reason*: where you would list out the possibilities and then place equal probability on each of the outcomes. Essentially, the discrete uniform distribution on the set of possible outcomes.
 
@@ -851,6 +859,7 @@ which counts the number of ways of getting $x$ successes in $n$ trials and $n!=n
 Plot below shows the probability mass function of a Binomial distribution with $n = 20$ and $p = 0.3$.
 
 ```{r}
+#| label: fig-binomial-pmf
 #| fig-cap: "Probability Mass Function of a Binomial Distribution (n = 20, p = 0.3)."
 #| echo: true
 barplot(dbinom(0:20, size = 20, prob = 0.3),
@@ -867,7 +876,7 @@ The table below shows the expected value and variance of a Binomial random varia
 |    Expected value     |         $\mu = \E{X} = n p$          |
 |       Variance        | $\sigma^2 = \Var{X} = n p ( 1 - p )$ |
 
-: Mean and Variance of Binomial.
+: Mean and Variance of Binomial. {#tbl-binomial-moments}
 
 For large sample sizes $n$, this distribution is approximately normal with mean $np$ and variance of $np(1-p)$.
 
@@ -890,7 +899,7 @@ The probability distribution of $X$ is Binomial with parameters $n = 3, p= 1/2$,
 |  TTH   |  1  |    $(1-p)^2 p$ |
 |  TTT   |  0  |      $(1-p)^3$ |
 
-: Outcomes of three coin flips.
+: Outcomes of three coin flips. {#tbl-coin-flips}
 
 ### Poisson Distribution
 The Poisson distribution is a discrete probability distribution that expresses the probability of a given number of events occurring in a fixed interval of time or space if these events occur with a known constant mean rate and independently of the time since the last event. You can think of Poisson distribution as a limiting case of the Binomial distribution when the number of trials $n$ is large and the probability of success $p$ is small, such that $np = \lambda$ remains constant. Think of a soccer game where the goal is the "successful" event of interest. The soccer team does not have a predefined number of attempts to score a goal. Rather, they continuously try to score a goal until they do. The number of goals scored in a game is the number of events occurring in a fixed interval of time. The mean number of goals scored in a game is the mean rate of events occurring in a fixed interval of time. 
@@ -906,6 +915,7 @@ for $k = 0, 1, 2, 3, \ldots$, where $\lambda$ is both the mean and variance of t
 Plot below shows the probability mass function of a Poisson distribution with $\lambda = 1, 5, 10$.
 
 ```{r}
+#| label: fig-poisson-pmf
 #| fig-cap: "Probability mass function of the Poisson distribution with $\\lambda = 1, 5, 10$."
 # Create x values
 x <- 0:20
@@ -936,7 +946,7 @@ We write $X \sim \text{Poisson}(\lambda)$ to denote that $X$ follows a Poisson d
 |   Expected value     |   $\mu = \E{X} = \lambda$   |
 |      Variance        | $\sigma^2 = \Var{X} = \lambda$ |
 
-: Mean and Variance of Poisson.
+: Mean and Variance of Poisson. {#tbl-poisson-moments}
 
 ::: {#exm-poisson}
 ## Customer Arrivals
@@ -1091,7 +1101,9 @@ colnames(survey) <- c("X = 0 (low)", "X = 1 (medium)", "X = 2 (high)")
 ```
 
 ```{r, echo=F}
-knitr::kable(survey, caption = "Joint distribution of salary ($Y$, rows) and happiness ($X$, columns) in a hypothetical survey.", align = "c")
+#| label: tbl-salary-happiness
+#| tbl-cap: "Joint distribution of salary ($Y$, rows) and happiness ($X$, columns) in a hypothetical survey."
+knitr::kable(survey, align = "c")
 ```
 
 Each cell of the table is the joint probability, e.g., 14% of people have a very high income level and are very happy. In a real survey, such joint probabilities would be calculated by counting and taking proportions.

@@ -1,9 +1,9 @@
 {
  "edition": "1",
  "pdf": {
-  "bytes": 28744540,
+  "bytes": 25930983,
   "file": "pdf/bayes_ai_deep_learning.pdf",
-  "pages": 791,
+  "pages": 783,
   "parts": [
    {
     "first_page": "i",
@@ -71,131 +71,131 @@
    {
     "first_page": "293",
     "key": "9",
-    "last_page": "328",
-    "pages": 36,
+    "last_page": "326",
+    "pages": 34,
     "title": "Chapter 9. Reinforcement Learning"
    },
    {
-    "first_page": "331",
+    "first_page": "329",
     "key": "10",
-    "last_page": "344",
+    "last_page": "342",
     "pages": 14,
     "title": "Chapter 10. Unreasonable Effectiveness of Data"
    },
    {
-    "first_page": "345",
+    "first_page": "343",
     "key": "11",
-    "last_page": "358",
+    "last_page": "356",
     "pages": 14,
     "title": "Chapter 11. Pattern Matching"
    },
    {
-    "first_page": "359",
+    "first_page": "357",
     "key": "12",
-    "last_page": "400",
+    "last_page": "398",
     "pages": 42,
     "title": "Chapter 12. Linear Regression"
    },
    {
-    "first_page": "401",
+    "first_page": "399",
     "key": "13",
-    "last_page": "428",
+    "last_page": "426",
     "pages": 28,
     "title": "Chapter 13. Logistic Regression and Generalized Linear Models"
    },
    {
-    "first_page": "429",
+    "first_page": "427",
     "key": "14",
-    "last_page": "462",
-    "pages": 34,
+    "last_page": "456",
+    "pages": 30,
     "title": "Chapter 14. Tree Models"
    },
    {
-    "first_page": "463",
+    "first_page": "457",
     "key": "15",
-    "last_page": "502",
+    "last_page": "496",
     "pages": 40,
     "title": "Chapter 15. Forecasting"
    },
    {
-    "first_page": "503",
+    "first_page": "497",
     "key": "16",
-    "last_page": "534",
+    "last_page": "528",
     "pages": 32,
     "title": "Chapter 16. Model Selection"
    },
    {
-    "first_page": "535",
+    "first_page": "529",
     "key": "17",
-    "last_page": "584",
+    "last_page": "578",
     "pages": 50,
     "title": "Chapter 17. Statistical Learning Theory and Regularization"
    },
    {
-    "first_page": "587",
+    "first_page": "581",
     "key": "18",
-    "last_page": "604",
+    "last_page": "598",
     "pages": 18,
     "title": "Chapter 18. Neural Networks"
    },
    {
-    "first_page": "605",
+    "first_page": "599",
     "key": "19",
-    "last_page": "624",
+    "last_page": "618",
     "pages": 20,
     "title": "Chapter 19. Theory of Deep Learning"
    },
    {
-    "first_page": "625",
+    "first_page": "619",
     "key": "20",
-    "last_page": "648",
+    "last_page": "642",
     "pages": 24,
     "title": "Chapter 20. Gradient Descent"
    },
    {
-    "first_page": "649",
+    "first_page": "643",
     "key": "21",
-    "last_page": "668",
+    "last_page": "662",
     "pages": 20,
     "title": "Chapter 21. Quantile Neural Networks"
    },
    {
-    "first_page": "669",
+    "first_page": "663",
     "key": "22",
-    "last_page": "692",
+    "last_page": "686",
     "pages": 24,
     "title": "Chapter 22. Natural Language Processing"
    },
    {
-    "first_page": "693",
+    "first_page": "687",
     "key": "23",
-    "last_page": "730",
-    "pages": 38,
+    "last_page": "722",
+    "pages": 36,
     "title": "Chapter 23. Large Language Models"
    },
    {
-    "first_page": "731",
+    "first_page": "723",
     "key": "24",
-    "last_page": "742",
+    "last_page": "734",
     "pages": 12,
     "title": "Chapter 24. AI Agents"
    },
    {
-    "first_page": "743",
+    "first_page": "735",
     "key": "",
-    "last_page": "774",
+    "last_page": "766",
     "pages": 32,
     "title": "References"
    },
    {
-    "first_page": "775",
+    "first_page": "767",
     "key": "",
-    "last_page": "779",
+    "last_page": "771",
     "pages": 5,
     "title": "Index"
    }
   ],
-  "sha256": "cb4b04d78b5d8837f17c0fb70fdbd7bdab30e2aec5a7e45285a96e66670cc686"
+  "sha256": "fb78d1326c1dd4662475406f9bc56774cf54ab768a9eb69aed0514fd352931a4"
  },
  "results": {
   "bayesian_bridge_bartlett_fejer_mixture": {
@@ -204,7 +204,7 @@
    "fingerprint": "b7dd68815804",
    "label": "res-bartlett-fejer-mixture",
    "number": "17.11.1",
-   "page": "566",
+   "page": "560",
    "printed": "Section 17.11.1",
    "verified_fingerprint": "b7dd68815804",
    "verified_on": "2026-10-12"
@@ -237,7 +237,7 @@
    "fingerprint": "07525994e038",
    "label": "res-meu-quantile-network",
    "number": "21.6.1",
-   "page": "662",
+   "page": "655",
    "printed": "Section 21.6.1",
    "verified_fingerprint": "07525994e038",
    "verified_on": "2026-10-23"
@@ -245,13 +245,13 @@
   "nakamura_streak_posterior_innocence": {
    "environment": "exm",
    "file": "02-bayes.qmd",
-   "fingerprint": "e4447a61cffe",
+   "fingerprint": "3ef1131bbbaf",
    "label": "exm-nakamura",
    "number": "2.10",
    "page": "76",
    "printed": "Example 2.10",
-   "verified_fingerprint": "e4447a61cffe",
-   "verified_on": "2026-12-27"
+   "verified_fingerprint": "3ef1131bbbaf",
+   "verified_on": "2026-12-28"
   },
   "polya_gamma_gibbs_sampler_logistic": {
    "environment": "res",
@@ -259,7 +259,7 @@
    "fingerprint": "6b29e87043dd",
    "label": "res-polya-gamma-gibbs",
    "number": "13.7.1",
-   "page": "424",
+   "page": "422",
    "printed": "Section 13.7.1",
    "verified_fingerprint": "6b29e87043dd",
    "verified_on": "2026-10-12"
@@ -270,7 +270,7 @@
    "fingerprint": "d586fd901baf",
    "label": "thm-polya-gamma-identity",
    "number": "13.1",
-   "page": "424",
+   "page": "422",
    "printed": "Theorem 13.1",
    "verified_fingerprint": "d586fd901baf",
    "verified_on": "2026-11-02"
@@ -292,7 +292,7 @@
    "fingerprint": "8498e3c047b2",
    "label": "res-quantile-trend-filtering",
    "number": "21.8",
-   "page": "664",
+   "page": "657",
    "printed": "Section 21.8",
    "verified_fingerprint": "8498e3c047b2",
    "verified_on": "2026-11-02"
@@ -302,6 +302,13 @@
  "zenodo": {
   "concept_doi": "10.5281/zenodo.23603836",
   "doi": "10.5281/zenodo.25707157",
+  "draft": {
+   "doi": "10.5281/zenodo.25731493",
+   "html": "https://zenodo.org/deposit/25731493",
+   "id": 25731493,
+   "reserved_on": "2026-12-28",
+   "version": "1.1.1"
+  },
   "html": "https://zenodo.org/records/25707157",
   "latest_id": 25707157,
   "tag": "v1.1.0",

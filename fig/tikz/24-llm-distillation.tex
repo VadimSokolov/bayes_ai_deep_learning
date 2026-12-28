@@ -1,0 +1,22 @@
+\widest\w{Soft predictions, $T>1$}
+\begin{tikzpicture}[p/.style={plain, one, anchor=west, minimum width=\w+10pt}, m/.style={box, one, minimum width=48pt}]
+  \node[io, one] (i) at (0,-22) {Input};
+  \node[m] (t) at (54,0) {Teacher};
+  \node[m] (s) at (54,-33) {Student};
+  \node[p] (a) at (93,0) {Soft targets, $T>1$};
+  \node[p] (b) at (93,-22) {Soft predictions, $T>1$};
+  \node[p] (c) at (93,-44) {Predictions, $T=1$};
+  \node[p] (d) at (93,-66) {True labels};
+  \node[box, anchor=west, minimum width=70pt, inner xsep=2pt] (k) at ($(a.east)!0.5!(b.east)+(14,0)$) {KL loss\\$L_{\mathrm{soft}}$};
+  \node[box, anchor=west, minimum width=70pt, inner xsep=2pt] (x) at ($(c.east)!0.5!(d.east)+(14,0)$) {Cross-entropy\\$L_{\mathrm{hard}}$};
+  \node[key, anchor=west, inner xsep=4pt] (l) at ($(k.east)!0.5!(x.east)+(14,0)$) {$\alpha L_{\mathrm{soft}}\,+$\\$(1-\alpha)L_{\mathrm{hard}}$};
+  \draw[flow] (i.north) |- (t);
+  \draw[flow] (i.south) |- (s);
+  \draw[flow] (t) -- (a);
+  \draw[flow] (s.east) -- +(7,0) |- (b);
+  \draw[flow] (s.east) -- +(7,0) |- (c);
+  \foreach \u/\w in {a/k, b/k, c/x, d/x} \draw[flow] (\u) -- (\u -| \w.west);
+  \draw[flow] (k) -| (l);
+  \draw[flow] (x) -| ([xshift=-8pt]l.south);
+  \draw[flow] ([xshift=12pt]l.south) |- node[lab, above, pos=0.78] {update the student} (54,-87) -- (s);
+\end{tikzpicture}

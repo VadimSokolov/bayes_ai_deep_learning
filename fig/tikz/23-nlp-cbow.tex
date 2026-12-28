@@ -1,0 +1,8 @@
+\begin{tikzpicture}[node distance=13pt]
+  \node[key, one] (c) {loves};
+  \node[plain, one, left=of c] (b) {man};
+  \node[plain, one, left=of b] (a) {the};
+  \node[plain, one, right=of c] (d) {his};
+  \node[plain, one, right=of d] (e) {son};
+  \foreach \n/\s/\h in {a/-9/18, b/-3/8, d/3/8, e/9/18} \draw[flow] (\n.north) -- +(0,\h) -| ([xshift=\s pt]c.north);
+\end{tikzpicture}

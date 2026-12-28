@@ -101,6 +101,7 @@ xnew <- -1
 ``` 
 
 ```{r}
+#| label: fig-probit-density
 #| fig-cap: Standard normal density. The shaded area is the probit model's predicted probability that $y=1$ at $x=-1$.
 u <- seq(-4, 4, length.out = 100)
 nd <- dnorm(u)
@@ -113,6 +114,7 @@ Our prediction is the shaded area which is equal to 0.195.
 Outside fields like behavioral economics, the logistic function is generally preferred over the probit model due to the interpretability of log-odds and its natural extension to multi-class problems.
 After rescaling, the PDF of the logistic distribution is very similar to the normal PDF.
 ```{r}
+#| label: fig-logit-probit
 #| fig-cap: Simulated binary outcomes and the fitted logit (solid) and probit (dashed) probabilities.
 logitModel <- glm(y ~ x, family = binomial(link = "logit"))
 pred_logit <- predict(logitModel, list(x = x), type = "response")
@@ -128,7 +130,7 @@ The two fitted curves are almost identical, as the similarity of the two densiti
 
 ::: {#exm-nba}
 ## College Basketball Point Spread
-We will use college basketball point spread data to illustrate the logistic regression. The data are available in the `NBAspread.csv` file. The data contain the point spread for 553 men's college basketball games of the 1994 and 1995 seasons. The data also contains the outcome of the game, whether the favorite won or not. The point spread is the number of points by which the favorite is expected to win the game and is predicted by the bookmakers. We simply want to see how well the point spread predicts the outcome of the game.
+We will use college basketball point spread data to illustrate the logistic regression. The data are in the file `NBAspread.csv` of [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip). The data contain the point spread for 553 men's college basketball games of the 1994 and 1995 seasons. The data also contains the outcome of the game, whether the favorite won or not. The point spread is the number of points by which the favorite is expected to win the game and is predicted by the bookmakers. We simply want to see how well the point spread predicts the outcome of the game.
 
 ```{r}
 NBA <- read.csv("data/NBAspread.csv")
@@ -166,6 +168,7 @@ nbareg %>%
 ```
 
 ```{r}
+#| label: fig-favorite-spread
 #| fig-cap: Fitted probability that the favorite wins as a function of the point spread.
 s <- seq(0, 30, length = 100)
 fit <- exp(s * nbareg$coef[1]) / (1 + exp(s * nbareg$coef[1]))
@@ -236,7 +239,7 @@ We have data for 943 matches, and for each match we have 44 columns, including n
 ```{r}
 #| label: fig-tennis-bpw
 #| fig-cap: Break points won by the two players in each match. Points are jittered with standard normal noise, so some fall below zero.
-#| fig-height: 2.8
+#| fig-height: 2.2
 set.seed(10) # Lafleur
 n <- dim(d)[1]
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
@@ -274,7 +277,7 @@ This table is called *confusion matrix*. Dividing each row by its total turns th
    Actual: NO         TN               FP
    Actual: YES        FN               TP
 
-: Confusion matrix. TN - true negatives, FP - false positives, FN - false negatives, TP - true positives.
+: Confusion matrix. TN - true negatives, FP - false positives, FN - false negatives, TP - true positives. {#tbl-confusion-entries}
 
 The true positive rate is TPR = TP/(TP+FN) and the false positive rate is FPR = FP/(FP+TN). The other two rates are FNR = 1 - TPR (false negative rate) and TNR = 1 - FPR (true negative rate).
 
@@ -292,7 +295,7 @@ Let's see the line found by the `glm` function (@fig-wta-line):
 ```{r, echo=5:7}
 #| label: fig-wta-line
 #| fig-cap: The same matches (jittered again) with the line where the fitted probability that player 1 wins is one half.
-#| fig-height: 2.8
+#| fig-height: 2.2
 set.seed(91) # Tavares
 plot(d$BPW.1 + rnorm(n), d$BPW.2 + rnorm(n),
   pch = ifelse(d$Result == 1, 1, 17), col = ifelse(d$Result == 1, "grey55", "black"), cex = 0.6, lwd = 0.8,
@@ -397,7 +400,7 @@ glm.fit %>%
 The positive coefficient on `public_prob` confirms that higher implied probability predicts higher actual win probability.
 
 ```{r}
-#| label: betting-prob-plot
+#| label: fig-betting-prob
 #| fig-cap: Fitted win probability of the favorite (solid) against the probability implied by the public odds. The dashed line is perfect calibration.
 
 x <- seq(0.15, 0.45, length.out = 100)
@@ -417,7 +420,8 @@ The curve lies above the 45-degree line over the whole plotted range, but close 
 
 Now we build the confusion matrix. In betting, the threshold choice has financial implications: being too aggressive (low threshold) means betting on too many "favorites" that lose, while being too conservative means missing winners.
 ```{r}
-#| label: betting-confusion
+#| label: tbl-race-rates
+#| tbl-cap: "Share of each row, threshold 0.3."
 pred <- predict(glm.fit, type = "response")
 confusion_matrix <- table(
   factor(race_df$win, levels = c(0, 1), labels = c("Actual: lost", "Actual: won")),
@@ -425,7 +429,7 @@ confusion_matrix <- table(
 )
 # Convert to rates
 cm_rates <- prop.table(confusion_matrix, margin = 1)
-cm_rates %>% kable(digits = 3, caption = "Share of each row, threshold 0.3.")
+cm_rates %>% kable(digits = 3)
 ```
 
 We use a threshold of 0.3 because the baseline win rate for favorites is around 30%. The ROC curve helps us understand the trade-off between correctly identifying winners (sensitivity) and avoiding false predictions on losers (specificity).
@@ -454,7 +458,7 @@ roc <- function(p, y, ...) {
 ```
 
 ```{r}
-#| label: betting-roc-plot
+#| label: fig-betting-roc
 #| fig-cap: ROC curve for predicting whether the favorite wins, with two cutoffs marked. The dashed line is random guessing.
 
 res <- roc(p = pred, y = race_df$win)
@@ -517,7 +521,7 @@ Sha Tin races have larger fields: `r sprintf("%.1f", fs_mean["ST"])` horses on a
 
 To see this more clearly, let's compare predictions across venues for races with the same field size:
 ```{r}
-#| label: betting-adjusted
+#| label: fig-betting-ten
 #| fig-cap: Predicted win probability of the favorite in ten-horse races at Happy Valley (solid) and Sha Tin (dashed).
 
 # Predictions for 10-horse races at each venue
@@ -558,13 +562,13 @@ For betting on favorites at typical odds (say, decimal odds of 2.5, so a winning
 Bet               1.5      -1
 Don't bet          0        0
 
-: Pay-off matrix for betting.
+: Pay-off matrix for betting. {#tbl-betting-payoff}
 
 If we bet \$1 and win at decimal odds of 2.5, we gain \$1.50 profit. If we lose, we lose our \$1 stake. If we don't bet, we neither gain nor lose.
 
 Given this pay-off matrix, we can calculate the expected profit across different thresholds using our horse racing data.
 ```{r}
-#| label: betting-payoff
+#| label: fig-betting-payoff
 #| fig-cap: Expected profit per race of a one dollar bet rule as a function of the threshold, under the fixed pay-off matrix.
 
 # Recalculate predictions using our betting model from the earlier example
@@ -955,7 +959,7 @@ This integral identity leads directly to a simple two-step Gibbs sampler for Bay
 
 This approach requires only Gaussian draws for the main parameters and Polya-Gamma draws for a single layer of latent variables, making it significantly simpler than previous methods [@polson2013bayesian].
 
-![Hierarchical structure of Polya-Gamma Data Augmentation.](fig/mermaid/13-logistic-polya-gamma.png){width=95% fig-alt="Graph of the Polya-Gamma data augmentation model: the coefficients and the data X give the linear predictor, which feeds both the Polya-Gamma auxiliary variable and the observed outcomes."}
+![Hierarchical structure of Polya-Gamma Data Augmentation.](fig/tikz/13-logistic-polya-gamma.svg){#fig-polya-gamma fig-alt="Graph of the Polya-Gamma data augmentation model: the coefficients and the data X give the linear predictor, which feeds both the Polya-Gamma auxiliary variable and the observed outcomes."}
 
 
 The practical success of the Polya-Gamma method depends on efficient simulation of Polya-Gamma random variables [@polson2013bayesian]. The authors developed a sophisticated accept-reject sampler based on the alternating-series method of Devroye [@devroye1986nonuniform]. For the fundamental PG(1,c) case, the sampler uses exponential and inverse-Gaussian draws as proposals, achieving an acceptance probability uniformly bounded below at 0.99919. This high acceptance rate requires no tuning for optimal performance. The acceptance criterion is evaluated using iterative partial sums, making the algorithm both efficient and robust.
@@ -990,7 +994,7 @@ bayesian_logit_pg <- function(y, X, n_iter = 5000, burn_in = 1000) {
 ```
 
 ```{r}
-#| label: bayesian-logit-implementation
+#| label: fig-bayes-logit
 #| fig-cap: Posterior distributions for Bayesian Logistic Regression with Polya-Gamma Data Augmentation. Dashed line shows true value, solid line shows posterior mean.
 
 library("BayesLogit")

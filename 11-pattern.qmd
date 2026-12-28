@@ -52,7 +52,7 @@ $$
 The map $f$ can be viewed as a black box which describes how to find the output $y$ from the input $x$. One of the key requirements of $f$ is that we should be able to efficiently find this function using an algorithm. In the simple case, $y$ and $x$ are both univariate (scalars), and we can view the map as
 
 
-![Black box model.](fig/diagrams/11-pattern-black-box.png){#fig-xfy width=40% fig-alt="Diagram of a black box: the input x goes into a box labelled f, and an arrow leads from f to the output y."}
+![Black box model.](fig/tikz/11-pattern-black-box.svg){#fig-xfy fig-alt="Diagram of a black box: the input x goes into a box labelled f, and an arrow leads from f to the output y."}
 
 The goal of machine learning is to reconstruct this map from observed data. In a multivariate setting $x = (x_1,\ldots,x_p)$ is a list of $p$ variables. This leads to a model of the form $y = f(x_1,\ldots,x_p)$. There are a number of possible goals of analysis, such as estimation, inference or prediction. The main one is prediction. 
 
@@ -73,26 +73,26 @@ $$
 To summarize, we will use the following notation.
 
 |          |                                               |
-|----------|-----------------------------------------------|
+|:---------|:----------------------------------------------|
 | $y$      | output variable (response/outcome)            |
 | $x$      | input variable (predictor/covariate/feature)  |
 | $f(x)$   | predictive rule                               |
 | $\hat y$ | predicted output value                        |
 
-: Notation for prediction problems.
+: Notation for prediction problems. {#tbl-prediction-notation}
 
 We distinguish several types of input or output variables. First, *binary* variables that can only have two possible values, e.g., yes/no, left/right, 0/1, up/down, etc. A generalization of a binary variable is a *categorical* variable that can take a fixed number of possible values, for example, marital status. Additionally, some categorical variables can have a natural order to them, for example, education level or salary range. Those variables are called *ordinal*. Lastly, a *quantitative* variable is described by a real number. 
 
 Depending on the type of the output variable, there are three types of prediction problems. 
 
 | Output Variable Type | Description | Prediction Problem |
-|---------------------|-------------|-------------------|
+|:--------------------|:------------|:------------------|
 | Binary | $y\in \{0,1\}$ | Classification |
 | Categorical | $y\in \{0,\ldots,K-1\}$ for $K$ possible categories | Classification |
 | Quantitative | $y \in \mathbb{R}$ (any real number) | Regression |
 | Ordinal | $y$ has natural ordering | Ordinal regression |
 
-: Types of output variables and corresponding prediction problems. {tbl-colwidths="[22,52,26]"}
+: Types of output variables and corresponding prediction problems. {#tbl-output-types tbl-colwidths="[22,52,26]"}
 
 Here are some examples of prediction problems:
 
@@ -155,7 +155,7 @@ $$
 where composition $f = f_L(f_{L-1}(\ldots f_1(x)))$ creates a "deep" hierarchical structure, as opposed to the "flat" additive structure of models like GAMs.
 
 
-![Composition (top) and addition (bottom) of functions.](fig/diagrams/11-pattern-composition-addition.png){#fig-func-comp-add width=75% fig-alt="Two diagrams: under composition the input x passes through f1, f2 and f3 in turn to give y, while under addition x feeds f1, f2 and f3 in parallel and their outputs are summed to give y."}
+![Composition (top) and addition (bottom) of functions.](fig/tikz/11-pattern-composition-addition.svg){#fig-func-comp-add fig-alt="Two diagrams: under composition the input x passes through f1, f2 and f3 in turn to give y, while under addition x feeds f1, f2 and f3 in parallel and their outputs are summed to give y."}
 
 Each function $f_i$ in the composition is typically a combination of a linear transformation and a non-linear activation function
 $$
@@ -349,11 +349,11 @@ where TP, TN, FP, and FN are the numbers of true positives, true negatives, fals
 A fuller understanding of model performance can be achieved by calculating the sensitivity (recall) and specificity as well as the confusion matrix discussed in @sec-sensitivity. The confusion matrix is 
 
 | Actual/Predicted | Positive | Negative |
-|------------------|----------|----------|
+|:-----------------|:---------|:---------|
 | Positive         | TP       | FN       |
 | Negative         | FP       | TN       |
 
-: Confusion matrix.
+: Confusion matrix. {#tbl-confusion-matrix}
 
 *Precision* measures the proportion of positive predictions that are actually positive. It is useful for evaluating how good the model is at avoiding false positives. *Recall* measures the proportion of actual positives that are correctly identified by the model. It is useful for evaluating how good the model is at not missing actual positives.
 

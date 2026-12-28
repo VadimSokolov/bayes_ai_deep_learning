@@ -663,7 +663,7 @@ d) Three steps of forward selection give the warm start $\{$Hits, Years, CRuns$\
 ::: {#exr-credit-lasso}
 ## Credit Scoring with LASSO
 
-Use the German credit data (`credit.csv`) to predict loan default using regularized logistic regression.
+Use the German credit data (`credit.csv` in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip)) to predict loan default using regularized logistic regression.
 
 a) Fit a standard logistic regression predicting `Default` from loan characteristics (duration, amount, installment, age, history). Interpret key coefficients.
 b) Fit a LASSO logistic regression using `cv.gamlr`. Compare the selected variables to the unregularized model.

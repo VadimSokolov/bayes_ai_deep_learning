@@ -1,0 +1,20 @@
+\begin{tikzpicture}[node distance=10pt, b/.style={box, inner xsep=3.5pt}]
+  \node[io] (o) {Output\\tokens,\\shifted};
+  \node[b, right=of o] (oe) {Embedding,\\positions};
+  \node[b, right=17pt of oe] (d1) {Masked self-\\attention};
+  \node[key, inner xsep=3.5pt, right=of d1] (d2) {Cross-\\attention};
+  \node[b, right=of d2] (d3) {Feed-\\forward};
+  \node[b, right=17pt of d3] (l) {Linear,\\softmax};
+  \node[io, right=of l] (p) {Next\\token};
+  \coordinate (up) at (0,54);
+  \node[b] (ie) at (oe |- up) {Embedding,\\positions};
+  \node[io] (i) at (o |- up) {Input\\tokens};
+  \node[b] (e1) at (d1 |- up) {Self-\\attention};
+  \node[b, right=of e1] (e2) {Feed-\\forward};
+  \node[group, fit=(e1)(e2)] (E) {};
+  \node[group, fit=(d1)(d2)(d3)] (D) {};
+  \node[io, one, anchor=west] at (E.north east) [yshift=-8pt, xshift=1pt] {encoder block $\times N$};
+  \node[io, one, anchor=north east, inner xsep=0pt] at (D.south east) {decoder block $\times N$};
+  \foreach \u/\w in {i/ie, ie/e1, e1/e2, o/oe, oe/d1, d1/d2, d2/d3, d3/l, l/p} \draw[flow] (\u) -- (\w);
+  \draw[flow] (d2 |- E.south) -- node[lab, right=2pt, pos=0.3] {keys, values} (d2);
+\end{tikzpicture}

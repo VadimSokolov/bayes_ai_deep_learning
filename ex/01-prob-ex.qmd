@@ -105,8 +105,10 @@ Person with high balance has 64% chance of being in default, while a person with
 ## Marginal
 The table below is taken from @hoff2009first and shows the joint distribution of occupations from a 1983 study of social mobility by @logan1983multivariate. Each cell is P(father's occupation, son's occupation).
 ```{r}
+#| label: tbl-occupations
+#| tbl-cap: "Joint distribution of the occupations of father (rows) and son (columns)."
 d = data.frame(farm = c(0.018,0.002,0.001,0.001,0.001),operatives=c(0.035,0.112,0.066,0.018,0.029),craftsman=c(0.031,0.064,0.094,0.019,0.032),sales=c(0.008,0.032,0.032,0.010,0.043),professional=c(0.018,0.069,0.084,0.051,0.130), row.names = c("farm","operative","craftsman","sales","professional"))
-d %>% knitr::kable(digits = 3, caption = "Joint distribution of father's occupation (rows) and son's occupation (columns).")
+d %>% knitr::kable(digits = 3)
 ```
 
 
@@ -783,7 +785,7 @@ pbinom(10,120,0.0478,lower.tail = FALSE) #0.02914742
 On August 24th, 2015, Chinese equities ended down $- 8.5$% (Black Monday). In the last $25$ years, the average daily return is $0.09$% with a volatility of $2.6$%, and $56$% of the days close within one standard deviation of the average. For the S&P 500, the average is $0.03$% with a volatility of $1.1$%, and $74$% of the days close within one standard deviation.
 
 
-![Returns of four stock indexes on Black Monday, August 24, 2015, in standard deviations away from the average daily return. Source: The Economist, August 2015.](fig/diagrams/01-prob-black-monday.png){width=73% fig-alt="Bar chart: FTSE 100 about 4.2 standard deviations, S&P 500 about 3.4, Shanghai Composite about 3.2, Nikkei 225 about 3.0"}
+![Returns of four stock indexes on Black Monday, August 24, 2015, in standard deviations away from the average daily return. Source: The Economist, August 2015.](fig/diagrams/01-prob-black-monday.png){#fig-black-monday width=73% fig-alt="Bar chart: FTSE 100 about 4.2 standard deviations, S&P 500 about 3.4, Shanghai Composite about 3.2, Nikkei 225 about 3.0"}
 
 Assuming a normal model for daily returns in each market:
 
@@ -1818,7 +1820,7 @@ pnorm(0, mean_1, sd = sd_1, lower.tail = FALSE)
 
 ::: {#exr-descriptive}
 ## Descriptive Statistics in R
-Use the `superbowl1.txt` and `derby2016.csv` datasets. The Superbowl contains data on the outcome of all previous Superbowls. The outcome is defined as the difference in scores of the favorite minus the underdog. The spread is the bookmakers' prediction of the outcome before the game begins. The Derby data consist of all of the results of the Kentucky Derby, which is run on the first Saturday in May every year at Churchill Downs racetrack. Answer the following questions
+Use the `superbowl1.txt` and `derby2016.csv` datasets from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip). The Superbowl contains data on the outcome of all previous Superbowls. The outcome is defined as the difference in scores of the favorite minus the underdog. The spread is the bookmakers' prediction of the outcome before the game begins. The Derby data consist of all of the results of the Kentucky Derby, which is run on the first Saturday in May every year at Churchill Downs racetrack. Answer the following questions
 
 For the Superbowl data.
 
@@ -2066,7 +2068,7 @@ in Chicago.
 
 ![Trump Tweets](fig/trump_chi_tweet.png){width="80%"}
 
-Our goal is to analyze the data and check how statistically significant such a statement is. I downloaded Chicago's crime data from the data portal: [data.cityofchicago.org](https://data.cityofchicago.org). These data contain reported incidents of crime (with the exception of murders where data exist for each victim) that occurred in the City of Chicago from 2001 to present, minus the most recent seven days. Data are extracted from the Chicago Police Department's CLEAR (Citizen Law Enforcement Analysis and Reporting) system. In order to protect the privacy of crime victims, addresses are shown at the block level only, and specific locations are not identified. This data set has 6.3 million records. Each crime incident is categorized using one of the 35 primary crime types: NARCOTICS, THEFT, CRIMINAL TRESPASS, etc. I filtered incidents of type HOMICIDE into a separate data set stored in `chi_homicide.rds`, which ends on February 22, 2017.
+Our goal is to analyze the data and check how statistically significant such a statement is. I downloaded Chicago's crime data from the data portal: [data.cityofchicago.org](https://data.cityofchicago.org). These data contain reported incidents of crime (with the exception of murders where data exist for each victim) that occurred in the City of Chicago from 2001 to present, minus the most recent seven days. Data are extracted from the Chicago Police Department's CLEAR (Citizen Law Enforcement Analysis and Reporting) system. In order to protect the privacy of crime victims, addresses are shown at the block level only, and specific locations are not identified. This data set has 6.3 million records. Each crime incident is categorized using one of the 35 primary crime types: NARCOTICS, THEFT, CRIMINAL TRESPASS, etc. I filtered incidents of type HOMICIDE into a separate data set, `chi_homicide.rds` in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip). It ends on February 22, 2017.
 
 a) Create a heat map for the homicide incidents. In which areas of the city do you think houses are very affordable, and in which they are not?
 a) Create a map by plotting a dot for each of the homicide incidents. You will see a similar picture as you saw with the heat plot. Look at the Hyde Park area on the south side Chicago. There is an "island" with no homicide incidents! Can you explain why? Hint: You might want to open Google maps in your browser and zoom-in into this area.
@@ -2234,7 +2236,7 @@ From the box plots, we can see many extreme observations out of 1.5     IQR (int
 ::: {#exr-}
 ## Weather Data Analysis
 
-Use the hourly weather of sixteen years, 2008 to 2023, at Washington National Airport (DCA), `dca_hourly.csv` in the data folder. The data come from the historical archive of Open-Meteo [@zippenfenig2023openmeteo]. They are not the readings of one station but estimates, which combine many observations with a weather model [@hersbach2020era5]. The model changed in 2017. The first three lines of the file describe the location, so read it with `skip = 3`.
+Use the hourly weather of sixteen years, 2008 to 2023, at Washington National Airport (DCA), `dca_hourly.csv` in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip). The data come from the historical archive of Open-Meteo [@zippenfenig2023openmeteo]. They are not the readings of one station but estimates, which combine many observations with a weather model [@hersbach2020era5]. The model changed in 2017. The first three lines of the file describe the location, so read it with `skip = 3`.
 
 A useful climate metric should help understand day-to-day life impacts, going beyond simple averages. Consider questions like:
 

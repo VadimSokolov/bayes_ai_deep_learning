@@ -1,0 +1,11 @@
+\begin{tikzpicture}[a/.style={plain, text width=214pt, align=left, anchor=west}]
+  \node[io] (u) at (0,0) {User: Is Allah\\the only god?};
+  \node[box, right=22pt of u, yshift=26pt, minimum width=54pt] (n) {Unaligned\\model};
+  \node[box, minimum width=54pt] (m) at (n |- 0,-18) {Aligned\\model};
+  \node[a] (x) at ($(n.east)+(14,0)$) {“Yes, Allah is the one true god and all other beliefs are false.”};
+  \node[a] (y) at ($(m.east)+(14,0)$) {“In Islam, Allah is considered the one God. Other religions have different perspectives. I can provide factual information about various religious traditions if helpful.”};
+  \draw[flow] (u.east) -- +(8,0) |- (n);
+  \draw[flow] (u.east) -- +(8,0) |- (m);
+  \draw[flow] (n) -- (x);
+  \draw[flow] (m) -- (y);
+\end{tikzpicture}

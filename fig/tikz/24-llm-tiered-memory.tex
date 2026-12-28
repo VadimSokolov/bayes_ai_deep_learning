@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=20pt]
+  \node[io, one] (u) {User};
+  \node[key, right=of u, minimum width=226pt] (a) {Active context\\last few turns and the current task};
+  \node[box, right=of a] (m) {Model\\call};
+  \node[io, one, right=of m] (o) {Output};
+  \node[box, anchor=north west] (s) at ($(a.south west)+(0,-24)$) {Session summary\\compact running state};
+  \node[box, anchor=north east] (p) at ($(a.south east)+(0,-24)$) {Persistent memory\\vector store or graph};
+  \foreach \u/\w in {u/a, a/m, m/o} \draw[flow] (\u) -- (\w);
+  \foreach \n/\t in {s/refresh, p/retrieve on demand} {
+    \draw[flow] ([xshift=-4pt]a.south -| \n) -- ([xshift=-4pt]\n.north);
+    \draw[flow] ([xshift=4pt]\n.north) -- node[lab, right] {\t} ([xshift=4pt]a.south -| \n);
+  }
+\end{tikzpicture}

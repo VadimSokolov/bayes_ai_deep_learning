@@ -1,0 +1,15 @@
+\begin{tikzpicture}[k/.style={plain, one, minimum width=23pt}, w/.style={box, one, minimum width=52pt}]
+  \node[key, one] (q) at (0,-33) {$q$};
+  \node[key] (o) at (266,-33) {$\displaystyle\sum_{i=1}^m\alpha(q,k_i)\,v_i$};
+  \foreach \n/\i/\y in {a/1/0, b/2/-24, c/m/-66} {
+    \node[k] (k\n) at (56,\y) {$k_\i$};
+    \node[w] (w\n) at (114,\y) {$\alpha(q,k_\i)$};
+    \node[k] (v\n) at (178,\y) {$v_\i$};
+    \draw[flow] (q.east) -- (k\n.west);
+    \draw[flow] (k\n) -- (w\n);
+    \draw[back] (w\n) -- (v\n);
+    \draw[flow] (v\n.east) -- (o);
+  }
+  \foreach \x in {56,114,178} \node[io] at (\x,-43.5) {$\vdots$};
+  \foreach \x/\t in {0/query, 56/keys, 114/weights, 178/values, 266/output} \node[io, one] at (\x,18) {\t};
+\end{tikzpicture}

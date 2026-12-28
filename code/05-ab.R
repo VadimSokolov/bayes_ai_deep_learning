@@ -32,7 +32,7 @@ xbar <- mean(survey_sample)
 survey_sample <- sample(allcoins, size = 100, replace = FALSE)
 xbar <- mean(survey_sample)
 
-# [mi-vote-plot]
+# [fig-mi-vote]
 prep <- replicate(2000, mean(sample(allcoins, size = 100, replace = FALSE)))
 hist(prep, breaks = 30, freq = F, main = "", xlab = "Sample mean weight (grams)",
   col = "lightblue")
@@ -64,6 +64,7 @@ curve(n * dnorm(x, rows / 2, sqrt(rows / 4)), add = TRUE, lwd = 2)
 
 # ---- Mythbusters Example ---------------------------------------------------
 
+# [fig-sample-proportions]
 set.seed(1)
 a <- replicate(2000, mean(rbinom(100, 1, 0.3)))
 plot(density(a), main = "", xlab = "Sample proportion", lwd = 2)
@@ -77,14 +78,17 @@ legend("topright", c("simulated", "normal approximation"), col = 1:2, lwd = 2,
 
 # ---- Coke vs Pepsi ---------------------------------------------------------
 
+# [tbl-coke-test]
 prop.test(56, 100, alternative = "greater", conf.level = 0.95) %>% fmt_prop_test()
 
 # ---- Avonex ----------------------------------------------------------------
 
+# [tbl-avonex-test]
 prop.test(45, 75, 0.95, alternative = "less") %>% fmt_prop_test()
 
 # ---- Pfizer ----------------------------------------------------------------
 
+# [tbl-pfizer-test]
 prop.test(x = c(77, 11), n = c(6000000, 1500000), alternative = "greater",
   conf.level = .95) %>%
   fmt_prop_test()
@@ -130,12 +134,12 @@ legend("topright", c("control", "experiment"), col = 1:2, lwd = 2, lty = 1:2)
 
 # ---- Search Algorithm ------------------------------------------------------
 
+# [tbl-algo-intervals]
 p1 <- 1755 / 2500
 p2 <- 1828 / 2500
 Algo1 <- round(p1 + c(-1.96, 1.96) * sqrt(p1 * (1 - p1) / 2500), 3)
 Algo2 <- round(p2 + c(-1.96, 1.96) * sqrt(p2 * (1 - p2) / 2500), 3)
-kable(rbind(Algo1, Algo2), digits = 3, col.names = c("Lower", "Upper"),
-  caption = "95% Confidence Interval for the Proportions")
+kable(rbind(Algo1, Algo2), digits = 3, col.names = c("Lower", "Upper"))
 
 ci_diff <- p1 - p2 + c(-1.96, 1.96) * sqrt(p1 * (1 - p1) / 2500 + p2 * (1 - p2) / 2500)
 print(ci_diff, digits = 5)
@@ -147,7 +151,7 @@ plot(1:100, 1 - (1 - 0.05)^{
   1:100
 }, type = "l", ylab = "P(at least one false positive)", xlab = "Number of tests", lwd = 2)
 
-# [cancer-diad]
+# [tbl-diet-tests]
 d <- read.csv("data/cancer-diet.csv")
 knitr::kable(d[1:7, ], booktabs = TRUE, digits = 3,
              col.names = c("Label", "$p$-value", "Rank", "Critical value"))

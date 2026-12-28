@@ -903,7 +903,7 @@ a. For $i=1, \ldots, 6$:
 - Calculate the posterior shape $\alpha_{i}^{*}=\left(\alpha^{(k-1)}+\right.$ $Y_{i}$ ) for the $i^{\text {th }}$ feeder.
 - Calculate the posterior scale $\beta_{i}{ }^{*}=\left(\alpha^{(k-1)} / m^{(k-1)}+1\right)^{-1}$ for the $i^{\text {th }}$ feeder.
 
-![Plate diagram of the bird feeder model.](fig/diagrams/03-bl-feeder.png){fig-align="center" width=44%} 
+![Plate diagram of the bird feeder model.](fig/tikz/03-bl-feeder.svg){#fig-feeder-plate fig-align="center" fig-alt="Plate diagram: m and alpha lead to lambda i, which leads to the observed y i, for i from 1 to 6."} 
 
 
 - Simulate $\lambda_{i}{ }^{(k)}$ from a gamma distribution with shape $\alpha_{i}^{*}$ and scale $\beta_{i}^{*}$.
@@ -1381,7 +1381,7 @@ We introduce the following random variables:
 
 The conditional independence is given by the following graph
 
-![](fig/mermaid/03-bl-sky-alert.png){#fig-sky-alert width=35% fig-align="center" fig-alt="Directed graph in which M and G both point to C, and C and L both point to R."}
+![](fig/tikz/03-bl-sky-alert.svg){#fig-sky-alert fig-align="center" fig-alt="Directed graph in which M and G both point to C, and C and L both point to R."}
 
 so the joint distribution is
 $$

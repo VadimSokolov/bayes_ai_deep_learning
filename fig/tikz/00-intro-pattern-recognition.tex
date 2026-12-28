@@ -1,0 +1,7 @@
+\begin{tikzpicture}[node distance=18pt]
+  \node[io, one] (x) {Input data $x$};
+  \node[box, one, right=of x] (f) {Algorithm $f$};
+  \node[io, one, right=of f] (y) {Prediction $y$};
+  \draw[flow] (x) -- (f);
+  \draw[flow] (f) -- (y);
+\end{tikzpicture}

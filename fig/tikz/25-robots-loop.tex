@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+  \node[box] (c) {Context\\goal, tools,\\history};
+  \node[key, right=15pt of c] (m) {Language model\\chooses\\an action};
+  \node[box, right=42pt of m] (o) {Orchestrator\\is it\\permitted?};
+  \node[box, right=27pt of o] (e) {Environment\\data, programs,\\people};
+  \node[io, one, above=15pt of m] (a) {Answer};
+  \node[io, one, above=15pt of o] (l) {Log of every action};
+  \draw[flow] (c) -- (m);
+  \draw[flow] (m) -- node[lab, above] {tool call} (o);
+  \draw[flow] (o) -- node[lab, above] {run} (e);
+  \draw[flow] (m) -- node[lab, right=2pt, pos=0.42] {when done} (a);
+  \draw[flow] (o) -- (l);
+  \draw[flow] (o.south) -- +(0,-12) -| node[lab, above, pos=0.25] {refusal} ([xshift=8pt]c.south);
+  \draw[flow] (e.south) -- +(0,-25) -| node[lab, above, pos=0.25] {observation} ([xshift=-8pt]c.south);
+\end{tikzpicture}

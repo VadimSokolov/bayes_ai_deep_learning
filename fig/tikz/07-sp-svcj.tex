@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+  \foreach \s [count=\i from 0] in {t-1, t, t+1} {
+    \node[var] (v\i) at (62*\i,0) {$v_{\s}$};
+    \node[var] (J\i) at (62*\i,-36) {$J_{\s}$};
+    \node[obs] (y\i) at (62*\i,-72) {$y_{\s}$};
+    \draw[flow] (J\i) -- (v\i);
+    \draw[flow] (J\i) -- (y\i);
+  }
+  \foreach \a/\b in {v0/v1, v1/v2, v0/y1, v1/y2} \draw[flow] (\a) -- (\b);
+  \draw[flow] (-34,0) -- (v0);
+  \draw[flow] (v2) -- +(34,0);
+  \draw[flow] (-31,-36) -- (y0);
+  \draw[flow] (v2) -- +(31,-36);
+  \foreach \t/\y in {volatility/0, jump/-36, return/-72} \node[io, one, anchor=west] at (-86,\y) {\t};
+\end{tikzpicture}

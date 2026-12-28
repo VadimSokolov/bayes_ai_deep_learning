@@ -72,6 +72,8 @@ This law is particularly useful in complex probability problems where direct cal
 
 ## Intuition and Simple Examples
 
+The first example shows how easily we forget the prior when we judge a probability by intuition. The examples after it apply Bayes' rule step by step.
+
 ::: {#exm-intuition}
 ## Intuition
 Our intuition is not well trained to make use of Bayes' rule. Suppose I tell you that Steve was selected at random from a representative sample, and that he is 6 feet 2 inches tall and an excellent basketball player. He goes to the gym every day and practices hard playing basketball. Do you think Steve (adapted from the classic example of @tversky1974judgment) is a custodian at a factory or an NBA player? Most people assume Steve is an NBA player, which is wrong. The ratio of NBA players to custodians is very small, probabilistically Steve is more likely to be a custodian. The key is to provide the right conditioning and to consider the prior probability! Even though the ratio of people who practice basketball hard is much higher among NBA players (it is 1) when compared to custodians, the larger number of the population means we still have more custodians in the US than NBA players. 
@@ -367,7 +369,7 @@ In our paper @maharaj2023kramnik, we provide a statistical analysis of the 2023 
 We start by addressing the argument of Kramnik which is based on the fact that the probability of such a streak is very small. This falls into precisely the *Prosecutor's Fallacy*, as discussed in @exm-prosecutors-fallacy. We denote by $G$ the event of being guilty and $I$ the event of innocence. We use $E$ to denote evidence (streak of wins). Kramnik's argument is that because the probability of observing the streak is very low ($P(E\mid I)$ is small), it implies a high probability of cheating ($P(G\mid E)$ is high). As we have seen, this reasoning is flawed because it neglects the prior probability of cheating.
 The prosecutor's fallacy can lead to an overestimation of the strength of the evidence and may result in an unjust conviction. In the cheating problem, at the top level of chess, the prior probability $P(G)$ is small! In a newspaper interview, Viswanathan Anand put the rate of cheating online at about $1/10000$.
 
-![Viswanathan Anand's statement on the prior probability of cheating, as a news headline.](fig/diagrams/02-bayes-anand-prior.png){width=50%}
+![Viswanathan Anand's statement on the prior probability of cheating, as a news headline.](fig/diagrams/02-bayes-anand-prior.png){#fig-anand-prior width=50%}
 
 
 Given the prior ratio of cheaters to non-cheaters is $1/N$, meaning out of $N+1$ players, there is one cheater, the Bayes calculations require two main terms. The first one is the prior odds of innocence:
@@ -579,7 +581,7 @@ Suppose that we record 1000 sightings at a bird feeder. Each bird is a Sparrow, 
 
 The class priors are the shares of the sightings, $P(\text{Sparrow})=0.5$, $P(\text{Finch})=0.3$ and $P(\text{Cardinal})=0.2$, and a feature probability is a count divided by the number of sightings of the species, for example $P(\text{small}\mid\text{Finch})=240/300=0.8$. The model in @fig-naive-bayes has the species pointing to each feature: given the species, the three features are independent.
 
-![The naive Bayes model of the feeder birds: the species points to each feature, and given the species the features are independent.](fig/mermaid/02-bayes-naive-bayes.png){#fig-naive-bayes width=50% fig-align="center" fig-alt="A graph in which the node Species points to the three nodes Small, Red and Crested."}
+![The naive Bayes model of the feeder birds: the species points to each feature, and given the species the features are independent.](fig/tikz/02-bayes-naive-bayes.svg){#fig-naive-bayes fig-align="center" fig-alt="A graph in which the node Species points to the three nodes Small, Red and Crested."}
 
 A new bird is small and red and has no crest. For each species, the score is the prior times one factor per feature, where the absent crest contributes $1-P(\text{crested}\mid\text{species})$:
 $$
@@ -682,6 +684,8 @@ We will extensively use the concepts of errors, specificity, and sensitivity lat
 
 ### Medical Diagnostics
 
+A positive test means something different to a patient when the disease is rare than when it is common.
+
 ::: {#exm-Alice}
 ## Alice Mammogram
 Alice is a 40-year-old woman, what is the chance that she really has breast cancer when she gets a positive mammogram result, given the conditions:
@@ -692,7 +696,7 @@ Alice is a 40-year-old woman, what is the chance that she really has breast canc
 
 We want to calculate the posterior probability $P(\text{cancer} \mid \text{positive mammogram})$.
 
-![Frequency tree of the mammogram example: of 1000 women, 107 test positive and 8 of these have cancer.](fig/mermaid/02-bayes-mammogram.png){#fig-alice-mammogram width=85% fig-alt="A tree: 1000 women split into 10 with cancer and 990 healthy. Of the 10, 8 test positive and 2 negative. Of the 990, 99 test positive and 891 negative. The 107 positive tests include 8 with cancer."}
+![Frequency tree of the mammogram example: of 1000 women, 107 test positive and 8 of these have cancer.](fig/tikz/02-bayes-mammogram.svg){#fig-alice-mammogram fig-alt="A tree: 1000 women split into 10 with cancer and 990 healthy. Of the 10, 8 test positive and 2 negative. Of the 990, 99 test positive and 891 negative. The 107 positive tests include 8 with cancer."}
 
 Using the frequency tree in @fig-alice-mammogram, we can see that out of 1000 cases:
 
@@ -743,6 +747,8 @@ As we see, the test is highly sensitive and specific. However, only 67% of those
 
 
 ## Advanced Applications
+
+So far each example had one or two unknown quantities. Bayes' rule works in the same way with many of them, here the vote shares in all the states.
 
 ::: {#exm-election}
 ## Obama Elections
@@ -819,7 +825,7 @@ win.probs <- win.probs[order(win.probs$EV, win.probs$state), ]
 rownames(win.probs) <- win.probs$state
 ```
  
-```{r obama-map}
+```{r fig-obama-states}
 #| fig-cap: "Probabilities of Obama winning by state. The five states without a poll (Alaska, Delaware, Kansas, Mississippi and Wyoming) are set to the winner of 2008."
 
 library(usmap)
@@ -841,7 +847,7 @@ oprob <- sum(sim.EV >= 270) / length(sim.EV)
 oprob
 ```
 ```{r}
-#| fig-height: 3
+#| fig-height: 2
 #| label: fig-election-ev
 #| fig-cap: "Simulated electoral votes for Barack Obama in the 2012 United States Presidential Election, from the state polls. The solid line marks the 270 votes needed to win and the dashed line the 332 votes that he won."
 hist(sim.EV, breaks = seq(min(sim.EV) - 2.5, max(sim.EV) + 5, by = 5), col = 3,
@@ -948,7 +954,7 @@ The $P(a \mid b,e)$ distribution is defined by @tbl-alarm.
 
 : Conditional probability of alarm given burglary and earthquake. {#tbl-alarm}
 
-![Bayesian network for alarm.](fig/diagrams/02-bayes-alarm-net.png){#fig-bayes-net width=44%}
+![Bayesian network for alarm.](fig/tikz/02-bayes-alarm-net.svg){#fig-bayes-net fig-alt="Directed graph: burglary and earthquake lead to the alarm, and earthquake also leads to the radio message."}
 
 Now we can easily calculate $P(a=0 \mid b,e)$ from the property of a probability distribution $P(a=1 \mid b,e) + P(a=0 \mid b,e) = 1$. In addition, we are given $P(r=1 \mid e=1) = 0.5$ and $P(r=1 \mid e=0) = 0$. Further, based on historic data, we have $P(b) = 2\cdot10^{-4}$ and $P(e) = 10^{-2}$. @fig-bayes-net shows the network. Note that causal relations allowed us to have a more compact representation of the joint probability distribution. The original naive representation requires specifying $2^4 - 1 = 15$ parameters.
 

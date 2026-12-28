@@ -24,6 +24,7 @@ qqline(g)
 qqnorm(b, main = "", ylab = "Weight (g)", ylim = c(1500, 4500))
 qqline(b)
 
+# [fig-births]
 hr <- ceiling(babyboom$running.time / 60)
 BirthsByHour <- tabulate(hr)
 # Number of hours with 0, 1, 2, 3, 4 births
@@ -40,6 +41,7 @@ barplot(ObsExp, names = c(0:3, "4+"), beside = TRUE,
   args.legend = list(bty = "n", cex = 0.7),
   xlab = "Births per hour", ylab = "Number of hours")
 
+# [fig-births-qq]
 # birth intervals
 birthinterval <- diff(babyboom$running.time)
 # quantiles of standard exponential distribution (rate=1)

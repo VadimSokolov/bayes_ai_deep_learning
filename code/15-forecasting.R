@@ -98,7 +98,7 @@ CompareBstsModels <- function(model.list, colors, lwd = 2, xlab = "Time") {
   grid(nx = NA)
   legend("bottomright", names(model.list), lty = 1:ncol(cum), col = colors, lwd = lwd, bg = "white", box.col = "white", cex = 0.7)
   par(mar = c(2.5, 2.5, 0.5, 0.5))
-  plot(model.list[[1]]$original.series, main = "", ylab = "Claims (standardized)", xlab = xlab)
+  plot(model.list[[1]]$original.series, main = "", ylab = "Claims (std.)", xlab = xlab)
   grid(nx = NA)
   par(op)
   invisible(cum)
@@ -114,7 +114,7 @@ CompareBstsModels(
 
 # ---- Long-term Forecasting -------------------------------------------------
 
-# [sp500]
+# [fig-sp500-levels]
 GSPC <- read.csv("data/GSPC.csv")
 GSPC <- xts(GSPC, order.by = as.Date(rownames(GSPC), "%Y-%m-%d"))
 plot(as.Date(index(GSPC)), as.numeric(GSPC$GSPC.Adjusted), type = "l", xlab = "Year", ylab = "S&P 500 closing value")
@@ -136,7 +136,7 @@ plot(pred1, plot.original = 360, ylim = range(pred1), ylab = "S&P 500 closing va
 
 # ---- Recession Modeling Using Non-Gaussian Data ----------------------------
 
-# [nber]
+# [fig-recessions]
 dat <- read.csv("data/timeseries/rec_data_20160613.csv")
 rec <- ts(dat$nber, start = c(1973, 4), end = c(2016, 5), frequency = 12)
 plot(rec, type = "s", xlab = "Year", ylab = "Recession (1 = yes)", yaxt = "n")
@@ -196,7 +196,7 @@ par(op)
 # [fig-nber-predictors]
 incl <- colMeans(ts.model$coefficients[-(1:SuggestBurn(0.1, ts.model)), ] != 0)
 incl <- sort(incl[incl > 0.1], decreasing = TRUE)
-plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 13.5))
+plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 16))
 lines(ts.model$timestamp.info$timestamps, scale(ts.model$original.series), col = 4, lwd = 3)
 legend("top", c("Recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c(palette()[4], gray(1 - incl)), ncol = 3)
 title(xlab = "Month")

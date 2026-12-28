@@ -121,7 +121,7 @@ x1 <- seq(-11, 11, length.out = 100)
 
 As a baseline, we first attempt to classify the data using logistic regression:
     
-```{r circle-lr, echo=T}
+```{r fig-circle-logistic, echo=T}
 #| fig-cap: "Logistic regression boundary on the circle data."
 #| fig-width: 3.2
 #| fig-height: 3
@@ -136,7 +136,7 @@ th <- fit$coefficients
 abline(-th[1] / th[3], -th[2] / th[3], col = 2)
 ```
 Logistic regression fails to distinguish the classes because the data are not linearly separable. However, we can use multiple lines to separate the data.
-```{r sep-lines}
+```{r fig-circle-lines}
 #| fig-cap: "Four lines that separate the inner cluster from the outer ring."
 #| fig-width: 3.2
 #| fig-height: 3
@@ -279,6 +279,7 @@ lines(x, 0.5 + o$z0[, 3], col = "gray30", lwd = 2, lty = 4)
 Let's try the $\tanh$ function.
 
 ```{r}
+#| label: fig-nn-quadratic
 #| fig-cap: "Noisy quadratic function approximated by a neural network with tanh activation function. The broken lines are the hidden units, rescaled and shifted to share the panel."
 set.seed(8) # ovi
 params <- c(0, rnorm(3), 0, rnorm(3))
@@ -300,6 +301,7 @@ y = 0.5 + 0.1x_1 + 0.2x_2  + 0.5x_1x_2+ \epsilon, ~ \epsilon \sim N(0,0.02^2)
 $$
 We can use a network of the same kind, with two input variables and two hidden units with the tanh activation. We simulate 200 observations with $x_1$ and $x_2$ drawn independently from the uniform distribution on $(-1, 1)$. The model approximately learns the interaction term from the data. The points stacked near the fitted value 0.43 mostly have $x_1$ below $-0.6$, where both tanh units are saturated and the fit is almost constant.
 ```{r}
+#| label: fig-nn-fitted
 #| fig-cap: "Observed against fitted values: linear model without interaction (left) and neural network (right)."
 #| fig-height: 2.4
 set.seed(99) # gretzky
@@ -342,7 +344,7 @@ The hyperbolic tangent is related to the sigmoid by $\tanh(z) = 2\,\sigma(2z) - 
 
 ```{r echo=F}
 #| fig-width: 1.74
-#| fig-height: 1.6
+#| fig-height: 1.25
 #| layout-ncol: 3
 #| label: fig-activations
 #| fig-cap: "Six activation functions."

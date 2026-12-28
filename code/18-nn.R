@@ -38,7 +38,7 @@ for (i in (numSamples / 2 + 1):numSamples) {
 colnames(d) <- c("label", "x1", "x2")
 x1 <- seq(-11, 11, length.out = 100)
 
-# [circle-lr]
+# [fig-circle-logistic]
 # Fit a logistic regression model
 fit <- glm(label ~ x1 + x2, data = as.data.frame(d),
   family = binomial(link = "logit"))
@@ -49,7 +49,7 @@ th <- fit$coefficients
 # Plot the decision boundary
 abline(-th[1] / th[3], -th[2] / th[3], col = 2)
 
-# [sep-lines]
+# [fig-circle-lines]
 plot(d[, 2], d[, 3], col = d[, 1] + 2, pch = 16 + d[, 1], xlab = expression(x[1]),
   ylab = expression(x[2]), asp = 1)
 # Plot lines that separate the inner class (dots) from the outer class (triangles)
@@ -145,6 +145,7 @@ lines(x, 0.5 + o$z0[, 1], col = "gray30", lwd = 2, lty = 2)
 lines(x, 0.5 + o$z0[, 2], col = "gray30", lwd = 2, lty = 3)
 lines(x, 0.5 + o$z0[, 3], col = "gray30", lwd = 2, lty = 4)
 
+# [fig-nn-quadratic]
 set.seed(8) # ovi
 params <- c(0, rnorm(3), 0, rnorm(3))
 loss <- function(W) mean((nn(W, f = tanh)$yhat - y)^2)
@@ -156,6 +157,7 @@ lines(x, 0.5 * o$z0[, 1] + 0.9, lwd = 2, lty = 2, col = "gray30")
 lines(x, 0.5 * o$z0[, 2] + 0.9, lwd = 2, lty = 3, col = "gray30")
 lines(x, 0.5 * o$z0[, 3] + 0.9, lwd = 2, lty = 4, col = "gray30")
 
+# [fig-nn-fitted]
 set.seed(99) # gretzky
 x1 <- runif(200, -1, 1)
 x2 <- runif(200, -1, 1)

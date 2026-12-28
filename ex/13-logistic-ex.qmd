@@ -342,7 +342,7 @@ cat("\nLoyalty for P(A) = P(C):", round(loyalty_equal, 2), "\n")
 ::: {#exr-}
 ## Credit Scoring
 
-Use the German loan/default data (`credit.csv`) containing borrower and loan characteristics.
+Use the German loan/default data (`credit.csv` in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip)) containing borrower and loan characteristics.
 
 a) Fit a logistic regression predicting `Default` from loan characteristics.
 b) Use 10-fold cross-validation to estimate the model's out-of-sample error rate.
@@ -439,7 +439,7 @@ The logit coefficients are consistently about 1.6 to 1.7 times the probit coeffi
 ::: {#exr-}
 ## Spam Email Classification
 
-Use the `spam.csv` data containing 4,601 emails with word/character frequencies.
+Use the `spam.csv` data from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip), containing 4,601 emails with word/character frequencies.
 
 a) Fit a logistic regression predicting `spam` from all other variables.
 b) Interpret the coefficients for "word_free" and "word_george". Which words are strong spam/non-spam indicators?
@@ -504,7 +504,7 @@ cat("OOS R² (pseudo):", round(1 - D/D0, 3), "\n")
 ::: {#exr-down-payment-logistic}
 ## Down Payment Logistic Regression
 
-Use the `homes2004.csv` data (the same file as the linear regression exercises in Chapter 12) to model whether a home buyer made a down payment of at least 20% of the purchase price.
+Use the `homes2004.csv` data from [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip) (the same file as the linear regression exercises in Chapter 12) to model whether a home buyer made a down payment of at least 20% of the purchase price.
 
 a) Create a binary response equal to 1 if $(\text{LPRICE} - \text{AMMORT})/\text{LPRICE} \geq 0.2$ (down payment at least 20% of price), 0 otherwise.
 b) Fit a logistic regression of this indicator on `FRSTHO` (first-time buyer) and `BATHS` (number of bathrooms).
@@ -545,7 +545,7 @@ cat("In-sample accuracy at 0.5 cutoff:", round(accuracy, 4), "\n")
 ::: {#exr-circle-kernel-trick}
 ## Kernel Trick for Circularly Separable Data
 
-The `circle.csv` data contain 200 points with a binary `label` and features `x1`, `x2`, built like the `gencircledata()` construction in the Kernel Trick section: one class near the origin, the other in a surrounding ring. This exercise shows how an explicit feature map turns a problem with no linear solution into one that logistic regression solves exactly, and connects that map to the polynomial kernel.
+The `circle.csv` data (in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip)) contain 200 points with a binary `label` and features `x1`, `x2`, built like the `gencircledata()` construction in the Kernel Trick section: one class near the origin, the other in a surrounding ring. This exercise shows how an explicit feature map turns a problem with no linear solution into one that logistic regression solves exactly, and connects that map to the polynomial kernel.
 
 a) Load the data with `read.csv("data/circle.csv")` and scatter-plot `x2` against `x1`, colored by `label`. Confirm visually that no straight line separates the two classes.
 b) Fit `glm(label ~ x1 + x2, family = binomial, data = d)`. Report in-sample accuracy at a 0.5 cutoff and explain, in terms of the linear boundary $\beta_0 + \beta_1 x_1 + \beta_2 x_2 = 0$, why raw logistic regression cannot separate the classes here.
@@ -723,7 +723,7 @@ The slopes are numerically close (duration 0.042 for the Gamma GLM versus 0.043 
 
 @sec-bayes-logistic states a Gibbs sampler for Bayesian logistic regression using Polya-Gamma data augmentation and implements it in the function `bayesian_logit_pg()`. Here we reuse that sampler on the college basketball point spread data from @exm-nba, where the frequentist fit was $\hat\beta = 0.156$ for the no-intercept model $\mathrm{logit}(P(\text{favwin}=1)) = \beta \cdot \text{spread}$.
 
-a) Load `NBAspread.csv` and reuse the chapter's `bayesian_logit_pg()` function to sample from the posterior of $\beta$ for the model `favwin ~ spread - 1`. Run `n_iter = 3000` iterations with a `burn_in` of 500, and set a seed.
+a) Load `NBAspread.csv` (in [`data.zip`](https://github.com/VadimSokolov/bayes_ai_deep_learning/releases/latest/download/data.zip)) and reuse the chapter's `bayesian_logit_pg()` function to sample from the posterior of $\beta$ for the model `favwin ~ spread - 1`. Run `n_iter = 3000` iterations with a `burn_in` of 500, and set a seed.
 b) Report the posterior mean, posterior standard deviation, and a 95% credible interval for $\beta$.
 c) Fit the same model by maximum likelihood with `glm(favwin ~ spread - 1, family = binomial, data = NBA)`. Compare the MLE and its standard error to the posterior mean and standard deviation from (b). Should these agree closely, and why?
 d) Plot a histogram of the posterior draws of $\beta$, marking the posterior mean and the MLE.

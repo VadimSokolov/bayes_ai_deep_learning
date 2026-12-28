@@ -81,7 +81,7 @@ win.probs$Romney <- 1 - win.probs$Obama
 win.probs <- win.probs[order(win.probs$EV, win.probs$state), ]
 rownames(win.probs) <- win.probs$state
 
-# [obama-map]
+# [fig-obama-states]
 library(usmap)
 plot_usmap(data = win.probs, values = "Obama") +
   scale_fill_gradient(low = "white", high = book_colors[4], name = "Obama Win Probability", label = scales::comma) + theme(legend.position = "right") + coord_sf(expand = FALSE)

@@ -1,0 +1,15 @@
+\widest\one{10 with cancer}
+\widest\two{891 negative}
+\begin{tikzpicture}[f/.style={plain, one, anchor=west}]
+  \node[f] (w) at (0,-33) {1000 women};
+  \node[f, minimum width=\one+10pt] (c) at ($(w.east)+(26,22)$) {10 with cancer};
+  \node[f, minimum width=\one+10pt] (h) at ($(w.east)+(26,-22)$) {990 healthy};
+  \node[f, fill=shade, minimum width=\two+10pt] (tp) at ($(c.east)+(26,11)$) {8 positive};
+  \node[f, minimum width=\two+10pt] (fn) at ($(c.east)+(26,-11)$) {2 negative};
+  \node[f, fill=shade, minimum width=\two+10pt] (fp) at ($(h.east)+(26,11)$) {99 positive};
+  \node[f, minimum width=\two+10pt] (tn) at ($(h.east)+(26,-11)$) {891 negative};
+  \node[key, anchor=west] (p) at ($(tp.east)!0.5!(fp.east)+(26,0)$) {107 positive,\\8 with cancer};
+  \foreach \a/\b in {w/c, w/h, c/tp, c/fn, h/fp, h/tn} \draw (\a.east) -- (\b.west);
+  \draw[flow] (tp.east) -| (p.north);
+  \draw[flow] (fp.east) -| (p.south);
+\end{tikzpicture}

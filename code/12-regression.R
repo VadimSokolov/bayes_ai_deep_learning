@@ -42,7 +42,7 @@ beta[, 1]
 keynes <- read.csv("data/keynes.csv", header = T)
 knitr::kable(head(keynes))
 
-# [keynes-returns]
+# [fig-keynes-returns]
 attach(keynes)
 # Plot the data
 plot(Year, Keynes, type = "l", lwd = 1.5, ylab = "Annual return (%)")
@@ -127,6 +127,7 @@ spyret <- as.numeric(dailyReturn(SPY))
 l <- lm(gret ~ spyret)
 tidy(l) %>% knitr::kable(digits = 4)
 
+# [fig-google-spy]
 plot(spyret, gret, pch = 16, cex = 0.5, col = "grey55", xlab = "SPY daily return", ylab = "Google daily return")
 abline(l, lwd = 2)
 
@@ -165,7 +166,7 @@ text(95, exp(r) + 0.05, "e")
 mammals <- read.csv("data/mammals.csv")
 knitr::kable(head(mammals))
 
-# [mammals]
+# [fig-brain-body]
 attach(mammals)
 model <- lm(Brain ~ Body)
 plot(Body, Brain, pch = 21, bg = "lightblue", xlab = "Body weight (kg)",
@@ -268,11 +269,11 @@ oj$brand <- factor(oj$brand)
 boxplot(log(price) ~ brand, data = oj, col = "grey90", xlab = "Brand", ylab = "Log price", names = brandname)
 plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, xlab = "Log price", ylab = "Log ounces sold")
 
-# [plot-oj-lm]
+# [fig-oj-sales]
 plot(exp(logmove) / 1000 ~ price, data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, xlab = "Price ($)", ylab = "Ounces sold (thousands)")
 legend("topright", brandname, col = brandcol, pch = brandpch)
 
-# [lines-smoothed1]
+# [fig-oj-log-sales]
 l1 <- loess(logmove ~ price, data = oj, span = 2)
 smoothed1 <- predict(l1)
 ind <- order(oj$price)
@@ -282,7 +283,7 @@ plot(logmove ~ price, data = oj, col = brandcol[oj$brand],
 lines(smoothed1[ind], x = oj$price[ind], lwd = 2)
 legend("topright", brandname, col = brandcol, pch = brandpch, horiz = TRUE)
 
-# [lines-smoothed2]
+# [fig-oj-log-log]
 plot(logmove ~ log(price), data = oj, col = brandcol[oj$brand], pch = brandpch[oj$brand], cex = 0.4, ylim = c(4, 16), xlab = "Log price", ylab = "Log ounces sold")
 for (i in 1:3) {
   brand_data <- oj[oj$brand == levels(oj$brand)[i], ]
@@ -348,7 +349,7 @@ model00log %>%
   tidy() %>%
   knitr::kable(digits = 2)
 
-# [pga-lm-log-hist]
+# [fig-prize-residuals]
 hist(rstandard(model00log),
   breaks = 20, col = "lightblue",
   xlab = "Standardized Residual", main = ""
@@ -362,17 +363,17 @@ m1 %>%
   tidy() %>%
   knitr::kable(digits = 3)
 
-# [Over-Performers]
+# [tbl-over-performers]
 ind <- which(rstandard(m1) > 2)
 tb <- data.frame(Name = d00$name[ind], Money = d00$money[ind], Predicted = exp(m1$fitted.values[ind]))
 tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Over-Performers", align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
+knitr::kable(tb, align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
 
-# [Under-Performers]
+# [tbl-under-performers]
 ind <- which(rstandard(m1) < -2)
 tb <- data.frame(Name = d00$name[ind], Money = d00$money[ind], Predicted = exp(m1$fitted.values[ind]))
 tb$Ratio <- tb$Money / tb$Predicted
-knitr::kable(tb, caption = "Under-Performers", align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
+knitr::kable(tb, align = "lrrr", digits = c(0, 0, 0, 2), format.args = list(big.mark = ","), row.names = FALSE)
 
 # ---- Posterior Distribution for Simple Linear Regression -------------------
 

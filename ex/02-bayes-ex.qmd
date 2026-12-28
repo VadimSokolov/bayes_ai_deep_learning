@@ -38,7 +38,7 @@ If you learn that a woman has been diagnosed with lung cancer, and you know noth
 
 If we draw the decision tree we get
 
-![Lung Cancer Tree.](fig/diagrams/02-bayes-lungcancer.png){width="51%"}
+![Lung Cancer Tree.](fig/tikz/02-bayes-lungcancer.svg){#fig-lungcancer-tree  fig-alt="Tree: a woman is a smoker with probability y or a nonsmoker with probability 1 - y; the products with cancer are 13xy and x(1 - y)."}
 
 If $y$ is the fraction of women who smoke, and $x$ is the fraction of nonsmokers who get lung cancer, the number of smokers who get cancer is proportional to 13xy, and the number of nonsmokers who get lung cancer is proportional to x(1-y).
 

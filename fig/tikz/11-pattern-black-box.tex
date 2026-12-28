@@ -1,0 +1,7 @@
+\begin{tikzpicture}[node distance=22pt]
+  \node[io, one] (x) {$x$};
+  \node[box, one, fill=black!88, draw=black!88, text=white, minimum width=36pt, right=of x] (f) {$f$};
+  \node[io, one, right=of f] (y) {$y$};
+  \draw[flow] (x) -- (f);
+  \draw[flow] (f) -- (y);
+\end{tikzpicture}

@@ -255,7 +255,7 @@ As part of the model fitting process, the algorithm generates the one-step-ahead
 The one-step prediction errors are a useful diagnostic for comparing several `bsts` models that have been fit to the same data. They are used to implement the function `CompareBstsModels`, which is called as shown below.
 
 ```{r fig-compare-models, echo=-(1:2)}
-#| fig-height: 3.5
+#| fig-height: 2.8
 #| fig-cap: "Comparison of Errors for the three models."
 # bsts::CompareBstsModels with shorter axis titles, a gap between the two panels and an unboxed legend in the lower right
 CompareBstsModels <- function(model.list, colors, lwd = 2, xlab = "Time") {
@@ -269,7 +269,7 @@ CompareBstsModels <- function(model.list, colors, lwd = 2, xlab = "Time") {
   grid(nx = NA)
   legend("bottomright", names(model.list), lty = 1:ncol(cum), col = colors, lwd = lwd, bg = "white", box.col = "white", cex = 0.7)
   par(mar = c(2.5, 2.5, 0.5, 0.5))
-  plot(model.list[[1]]$original.series, main = "", ylab = "Claims (standardized)", xlab = xlab)
+  plot(model.list[[1]]$original.series, main = "", ylab = "Claims (std.)", xlab = xlab)
   grid(nx = NA)
   par(op)
   invisible(cum)
@@ -287,6 +287,8 @@ CompareBstsModels(
 The bottom panel of @fig-compare-models shows the original series. The top panel shows the cumulative total of the mean absolute one-step prediction errors for each model. The final time point in the top plot is proportional to the mean absolute prediction error for each model, but plotting the errors as a cumulative total lets you see particular spots where each model encountered trouble, rather than just giving a single number describing each model's predictive accuracy. This figure shows that the Google data help explain the large spike near 2009, where model 1 accumulates errors at an accelerated rate, but models 2 and 3 continue accumulating errors at about the same rate they had been before. The fact that the lines for models 2 and 3 overlap in this figure means that the additional predictors allowed by the relaxed prior used to fit model 3 do not yield additional predictive accuracy.
 
 ## Choosing a Trend Model
+
+The trend component decides what a structural model predicts far beyond the data.
 
 ::: {#exm-LongTermForecasting}
 ## Long-term Forecasting
@@ -315,7 +317,7 @@ A hybrid model modifies the local linear trend model by replacing the random wal
 \end{align*}
 The $D$ parameter is the long-run slope of the trend component, to which $\delta_t$ will eventually revert. However, $\delta_t$ can have short-term autoregressive deviations from the long-term trend, with memory determined by $\rho$. Values of $\rho$ close to 1 will lead to long deviations from $D$. To see the impact this can have on long-term forecasts, consider the time series of daily closing values for the S&P 500 stock market index over the ten years from 2013 to 2022, shown below.
 ```{r, message=F,results='hide'}
-#| label: sp500
+#| label: fig-sp500-levels
 #| fig-cap: "Daily closing values for the S&P 500 stock market index."
 #| fig-height: 2
 GSPC <- read.csv("data/GSPC.csv")
@@ -356,6 +358,8 @@ Not only are the forecast expectations from the two models different, but the fo
 
 ## Forecasting Recessions
 
+The models so far had a continuous response with Gaussian errors. Whether the economy is in recession is a binary variable.
+
 ::: {#exm-Recession}
 ## Recession Modeling Using Non-Gaussian Data
 Although we have largely skipped details about how the `bsts` software fits models, the Gaussian error assumptions in the observation and transition equations are important for the model fitting process. Part of that process involves running data through the Kalman filter, which assumes Gaussian errors in both the observation and transition equations. In many settings where Gaussian errors are obviously inappropriate, such as for binary or small count data, one can introduce latent variables that give the model a conditionally Gaussian representation. Well known "data augmentation" methods exist for probit regression (@albert1993bayesian) and models with student-T errors (@geweke1993bayesian). Somewhat more complex methods exist for logistic regression (@fruhwirth-schnatter2007auxiliary, @held2006bayesian, @gramacy2012simulationbased) and Poisson regression (@fruhwirth-schnatter2008improved). Additional methods exist for quantile regression (@benoit2012binary), support vector machines (@polson2011data), and multinomial logit regression (@fruhwirth-schnatter2010data). The `bsts` package does not provide these.
@@ -364,7 +368,7 @@ To see how non-Gaussian errors can be useful, consider the analysis done by @ber
 
 The model used in @berge2016which was a probit regression, with Bayesian model averaging used to determine which predictors should be included. The response variable was the presence or absence of a recession (as determined by NBER). 
 
-```{r nber}
+```{r fig-recessions}
 #| fig-cap: "Recession periods identified by NBER."
 #| fig-height: 2
 dat <- read.csv("data/timeseries/rec_data_20160613.csv")
@@ -481,10 +485,10 @@ Notice that the distribution of $\mathrm{logit}(p_t)$ is moving to very large va
 #| label: fig-nber-predictors
 #| fig-cap: "The recession indicator (thick line) and the indicators with inclusion probability above 0.1, all standardized, and with the sign reversed for an indicator whose coefficient is negative, such as payroll employment; a darker line has a higher probability. Month 1 is April 1973."
 #| fig-width: 5.5
-#| fig-height: 4.1
+#| fig-height: 3
 incl <- colMeans(ts.model$coefficients[-(1:SuggestBurn(0.1, ts.model)), ] != 0)
 incl <- sort(incl[incl > 0.1], decreasing = TRUE)
-plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 13.5))
+plot(ts.model, "predictors", show.legend = FALSE, ylim = c(-4.8, 16))
 lines(ts.model$timestamp.info$timestamps, scale(ts.model$original.series), col = 4, lwd = 3)
 legend("top", c("Recession", paste(round(incl, 2), names(incl))), lty = c(1, seq_along(incl)), lwd = c(3, rep(1, length(incl))), col = c(palette()[4], gray(1 - incl)), ncol = 3)
 title(xlab = "Month")

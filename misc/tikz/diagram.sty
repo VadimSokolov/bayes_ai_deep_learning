@@ -1,0 +1,36 @@
+% The look of the box and arrow diagrams of the book. A diagram is a file fig/tikz/ID.tex with one tikzpicture;
+% misc/tikz/render.py ID draws it twice: ID.pdf in the fonts of the printed book, ID.svg in those of the online edition.
+\ProvidesPackage{diagram}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\ifdefined\screen % Palatino text and Computer Modern formulas at the same x-height, as MathJax sets them
+  \setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,BoldFont=*-bold,BoldItalicFont=*-bolditalic]
+  \setmathfont{latinmodern-math.otf}[Scale=MatchLowercase]
+\fi
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric,shapes.misc}
+\colorlet{frame}{black!65}
+\colorlet{shade}{black!8}   % a step, a state, a model
+\colorlet{strong}{black!19} % the one box the eye should find
+\newcommand{\widest}[2]{\newlength#1\settowidth#1{#2}} % \widest\w{text}: the width of the longest label of a column
+\newcommand{\lead}{\vrule height 1.67ex depth 0.5ex width 0pt} % the same height for every first and last line, so that boxes in a row match
+\tikzset{
+  x=1pt, y=1pt, line width=0.5pt, >={Latex[length=4.6pt,width=3.8pt]},
+  every node/.style={align=center, execute at begin node=\lead, execute at end node=\lead},
+  % text without a frame: what goes in and what comes out
+  io/.style={inner xsep=2pt, inner ysep=2pt},
+  one/.style={text height=1.55ex, text depth=0.4ex},
+  % frames
+  box/.style={draw=frame, fill=shade, rounded corners=2.2pt, inner xsep=5pt, inner ysep=3.2pt},
+  plain/.style={box, fill=white},
+  key/.style={box, fill=strong},
+  group/.style={draw=frame, dash pattern=on 2.4pt off 1.6pt, rounded corners=3.5pt, inner sep=5pt},
+  % random variables: an observed one is shaded
+  var/.style={circle, draw=black!80, fill=white, minimum size=24pt, inner sep=0pt},
+  obs/.style={var, fill=black!14},
+  % arrows and what stands on them
+  flow/.style={->, rounded corners=3pt},
+  back/.style={flow, dash pattern=on 2.4pt off 1.6pt},
+  both/.style={flow, <->},
+  lab/.style={font=\small, inner sep=1.6pt, execute at begin node={}, execute at end node={}},
+}

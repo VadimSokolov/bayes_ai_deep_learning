@@ -115,6 +115,7 @@ qqline(b)
 How about the number of births per hour?
   
 ```{r}
+#| label: fig-births
 #| echo: true
 #| fig-cap: "Number of hours with a given number of births: observed and expected under a Poisson distribution."
 #| fig-height: 2.2
@@ -138,6 +139,7 @@ barplot(ObsExp, names = c(0:3, "4+"), beside = TRUE,
 What about the Q-Q plot?
   
 ```{r}
+#| label: fig-births-qq
 #| echo: true
 #| fig-cap: "Exponential Q-Q plot of the times between births."
 # birth intervals
@@ -204,7 +206,7 @@ m5 <- lm(y ~ poly(x, 5))
 ```{r}
 #| label: fig-runge
 #| fig-cap: "Runge function (solid) and polynomial fits of degree 1, 2, 5 and 20. The vertical lines mark the training interval."
-#| fig-height: 3
+#| fig-height: 2.2
 x <- seq(-3, 3, by = 0.01)
 y <- 1 / (1 + 25 * x^2)
 plot(x, y, type = "l", lwd = 2, ylim = c(-0.2, 1))

@@ -1,0 +1,22 @@
+\begin{tikzpicture}[s/.style={box, inner xsep=4pt, minimum width=36pt}, node distance=22.5pt]
+  \node[s] (F) {Facebook\\$R=-1$};
+  \node[s, right=of F] (A) {Class 1\\$R=-2$};
+  \node[s, right=of A] (B) {Class 2\\$R=-2$};
+  \node[s, right=of B] (C) {Class 3\\$R=-2$};
+  \node[s, right=of C] (P) {Pass\\$R=10$};
+  \node[s, right=of P] (Z) {Sleep\\$R=0$};
+  \node[s, below=30pt of B] (U) {Pub\\$R=3$};
+  \node[s, below=30pt of P] (L) {Fail\\$R=-20$};
+  \foreach \a/\b/\p in {A/B/0.5, B/C/0.8, C/P/0.6, P/Z/1.0} \draw[flow] (\a) -- node[lab, above] {\p} (\b);
+  \draw[flow] ([yshift=4pt]F.east) -- node[lab, above] {0.1} ([yshift=4pt]A.west);
+  \draw[flow] ([yshift=-4pt]A.west) -- node[lab, below] {0.5} ([yshift=-4pt]F.east);
+  \draw[flow] (U) -- node[lab, right] {0.3} (B);
+  \draw[flow] ([xshift=3pt]U.north west) -- node[lab, below left] {0.2} (A);
+  \draw[flow] ([xshift=-7pt]U.north east) -- node[lab, above left] {0.3} ([xshift=-7pt]C.south);
+  \draw[flow] ([xshift=7pt]C.south) -- node[lab, below right] {0.4} ([xshift=-2pt]U.north east);
+  \draw[flow] (U.east) -- node[lab, above] {0.2} (U.east -| L.west);
+  \draw[flow] (L) -| node[lab, above, pos=0.25] {1.0} (Z);
+  \draw[flow] (B.north) -- +(0,12) -| node[lab, above, pos=0.25] {0.2} (Z);
+  \draw[flow] ([xshift=-8pt]F.north) -- +(0,12) -| node[lab, above, pos=0.25] {0.9} ([xshift=8pt]F.north);
+  \draw[flow] ([yshift=6pt]Z.east) -- +(11,0) |- node[lab, right, pos=0.25] {1.0} ([yshift=-6pt]Z.east);
+\end{tikzpicture}

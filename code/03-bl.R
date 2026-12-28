@@ -66,7 +66,7 @@ legend("top",
     expression(paste(alpha, " = 2, ", beta, " = 2")),
     expression(paste(alpha, " = 5, ", beta, " = 2"))
   ),
-  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 2,
+  col = colors, lty = 1:5, lwd = 2, bty = "n", ncol = 3,
   seg.len = 3, text.width = 0.16
 )
 
@@ -146,6 +146,7 @@ team_for <- c(
 # Calculate empirical distribution
 for_byscore <- table(factor(team_for, levels = 0:4)) / length(team_for)
 
+# [fig-mu-goals]
 lambda_for <- mean(team_for)
 barplot(rbind(dpois(0:4, lambda = lambda_for), for_byscore), beside = TRUE, col = c(5, 4), xlab = "Goals", ylab = "probability")
 legend("topright", c("Poisson", "MU"), pch = 15, col = c(5, 4))
@@ -178,7 +179,7 @@ sumdf[sumdf$Team %in% c("Manchester United", "Hull"), ] %>%
 lmb_mu <- (26 + 28) / 38
 lmb_h <- (28 + 9) / 38
 
-# [sim]
+# [tbl-simulated-scores]
 set.seed(19) # Yzerman
 x <- rpois(100, lmb_mu)
 y <- rpois(100, lmb_h)
@@ -244,6 +245,7 @@ plotgamma(a = 30, A = 10, N)
 
 # ---- Google Stock 2019 -----------------------------------------------------
 
+# [fig-google-returns]
 p <- read.csv("data/GOOG2019.csv")$Adj.Close
 n <- length(p)
 r <- log(p[2:n] / p[1:(n - 1)])
